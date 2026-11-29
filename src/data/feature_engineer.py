@@ -13,7 +13,9 @@ import numpy as np
 import pandas as pd
 
 from src.core.formula_store import FormulaMetadata, FormulaStore
+from src.data.transform_log import TransformLog
 
+SHEET = "04_Features"
 STEP = "03_feature_engineering"
 LINEAR = ["OLS", "Ridge"]
 ALL_MODELS = ["OLS", "Ridge", "DecisionTree", "RandomForest", "LightGBM"]
@@ -97,9 +99,18 @@ FEATURES: tuple[tuple[FormulaMetadata, callable], ...] = (
 )
 
 
-def run(df: pd.DataFrame, store: FormulaStore) -> pd.DataFrame:
-    """Tính lần lượt từng đặc trưng (đặc trưng sau có thể dùng đặc trưng trước)."""
+def run(df: pd.DataFrame, store: FormulaStore, log: TransformLog | None = None) -> pd.DataFrame:
+    """Tính lần lượt từng đặc trưng (đặc trưng sau có thể dùng đặc trưng trước).
+
+    Mỗi đặc trưng ghi một dòng log (+1 cột) để Sheet 00 không có bước "ẩn" (M1-12).
+    """
     out = df.copy()
     for metadata, transform in FEATURES:
+        before = out
+        out = out.copy()
         out[metadata.output_series_key] = store.apply_and_register(out, transform, metadata)
+        if log is not None:
+            log.record("04_features", SHEET, f"Tạo đặc trưng {metadata.feature_name}",
+                       f"{metadata.expression_plain}. {metadata.theoretical_rationale}",
+                       before, out)
     return out

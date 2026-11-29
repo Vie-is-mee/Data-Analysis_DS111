@@ -81,11 +81,11 @@ def parse_dates(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     out = df.copy()
     posted = pd.to_datetime(out["posting_date"], errors="coerce", utc=True)
     out["posting_year"] = posted.dt.year
-    before = out
     out = out[out["posting_year"].notna()].copy()
     out["posting_year"] = out["posting_year"].astype("int32")
+    # before = df (chưa có posting_year) để log thấy đúng +1 cột.
     log.record("03_format", SHEET, "Tách posting_year từ posting_date",
-               "Cần năm đăng tin để tính car_age; ngày không đọc được thì loại", before, out)
+               "Cần năm đăng tin để tính car_age; ngày không đọc được thì loại", df, out)
     return out
 
 

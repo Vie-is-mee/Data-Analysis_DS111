@@ -110,3 +110,18 @@ def test_selection_table_covers_every_column_with_train_only_evidence(tmp_path):
     texts = [c.value for row in sheet.iter_rows() for c in row if isinstance(c.value, str)]
     assert any(t.startswith("Quyết định chọn biến") for t in texts)
     assert any(t.startswith("• Bộ 2: car_age và car_age²") for t in texts)
+
+
+def test_sheets_00_to_05_have_generated_notes_and_readable_log(tmp_path):
+    out = tmp_path / "Project_Workbook.xlsx"
+    result = _export(tmp_path, out)
+    book = load_workbook(out)
+    for name in ("00_Log", "01_Raw_Profile", "02_Missing", "03_Format", "04_Features", "05_Encoding"):
+        notes = [c.value for row in book[name].iter_rows() for c in row
+                 if isinstance(c.value, str) and c.value.startswith("• ")]
+        assert notes, name
+    texts = [c.value for row in book["00_Log"].iter_rows() for c in row if isinstance(c.value, str)]
+    assert {"Hành động", "Cơ sở (lý do)", "Căn cứ", "Tác động"} <= set(texts)
+    # Số trong câu diễn giải lấy từ dữ liệu: số dòng ABT phải xuất hiện đúng.
+    from src.analysis.eda_summary import vn_number
+    assert any(vn_number(len(result.data)) in t for t in texts)

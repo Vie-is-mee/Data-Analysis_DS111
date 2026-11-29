@@ -38,7 +38,7 @@ from configs.project_config import (
 from src.analysis.correlation_engine import correlate_pairs
 from src.analysis.eda_summary import vn_number
 from src.core.formula_store import FormulaStore
-from src.data import formatter, missing_handler, selector
+from src.data import formatter, missing_handler, selector, workbook_notes
 from src.data.pipeline_m1 import DEFAULT_LOG, DEFAULT_STORE, DEFAULT_VIN_REPORT
 
 M1_SHEETS = (
@@ -327,25 +327,33 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
         ws = book.create_sheet(M3_PLACEHOLDER)
         ws["A1"] = "TV3 ghi sheet này bằng src.models.workbook_sync (Exp 0–4)."
 
-    meta, full_log = build_sheet00(log, clean)
+    meta, _ = build_sheet00(log, clean)
+    nice = workbook_notes.readable_log(log)
     ws = book["00_Log"]
     r = _write_title(ws, 1, "Nhật ký biến đổi dữ liệu TV1")
     r = _write_table(ws, meta, r)
-    _write_table(ws, full_log, r)
+    r = _write_title(ws, r, "Diễn giải (tự sinh từ log)")
+    r = _write_notes(ws, r, workbook_notes.notes_sheet00(log, clean))
+    r = _write_title(ws, r, "Nhật ký đầy đủ — hành động, cơ sở, căn cứ, tác động số dòng/cột (M1-12)")
+    _write_table(ws, nice, r, max_width=70)
 
     ws = book["01_Raw_Profile"]
-    _write_table(ws, profile if profile is not None
-                 else pd.DataFrame({"ghi_chu": ["Chạy src.data.raw_profile để tạo hồ sơ cột"]}))
+    r = _write_table(ws, profile if profile is not None
+                     else pd.DataFrame({"ghi_chu": ["Chạy src.data.raw_profile để tạo hồ sơ cột"]}))
+    r = _write_title(ws, r, "Diễn giải")
+    _write_notes(ws, r, workbook_notes.notes_sheet01(profile))
 
     ws = book["02_Missing"]
     r = _write_title(ws, 1, "Cách xử lý dữ liệu khuyết theo cột")
+    r = _write_notes(ws, r, workbook_notes.notes_sheet02(log, clean))
     r = _write_table(ws, build_sheet02(log, profile), r)
-    r = _write_title(ws, r, "Nhật ký các bước (số dòng trước/sau)")
-    _write_table(ws, log[log["sheet"] == "02_Missing"], r)
+    r = _write_title(ws, r, "Nhật ký các bước (số dòng trước/sau, tác động)")
+    _write_table(ws, nice[nice["Sheet"] == "02_Missing"], r, max_width=70)
 
     ws = book["03_Format"]
     r = _write_title(ws, 1, "Chuẩn hóa, lọc miền, lọc ngoại lệ (số dòng trước/sau)")
-    r = _write_table(ws, log[log["sheet"] == "03_Format"], r)
+    r = _write_notes(ws, r, workbook_notes.notes_sheet03(log, clean, vin_report))
+    r = _write_table(ws, nice[nice["Sheet"] == "03_Format"], r, max_width=70)
     r = _write_title(ws, r, "Gộp tin đăng lại theo VIN — trước/sau theo loại người bán (DATA_CONTRACT 1.1)")
     if vin_report is None:
         ws.cell(r, 1, "Chưa có manifest TV3: ABT này chưa gộp tin đăng lại (bản phát triển).")
@@ -353,16 +361,22 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
         _write_table(ws, vin_report, r)
 
     ws = book["04_Features"]
+    report = store.to_dataframe_report()
     r = _write_title(ws, 1, "Công thức đặc trưng (FormulaStore) — thống kê trước/sau")
-    _write_table(ws, store.to_dataframe_report(), r)
+    r = _write_notes(ws, r, workbook_notes.notes_sheet04(report, clean))
+    r = _write_table(ws, report, r)
+    r = _write_title(ws, r, "Nhật ký tạo đặc trưng (mỗi công thức +1 cột)")
+    _write_table(ws, nice[nice["Sheet"] == "04_Features"], r, max_width=70)
 
     ws = book["05_Encoding"]
+    labels = build_label_table(clean)
     r = _write_title(ws, 1, "Kế hoạch mã hóa — TV1 bàn giao nhãn dạng chuỗi, TV3 mã hóa trong từng fold")
+    r = _write_notes(ws, r, workbook_notes.notes_sheet05(labels))
     r = _write_table(ws, build_sheet05(clean), r)
     ws.cell(r, 1, "Nhánh chính (theo slide Bài 2): One-Hot cho biến không thứ tự, Ordinal cho condition; "
                   "Label Encoding chỉ làm đối chứng. TV3 fit encoder trên train trong pipeline (Exp3A/3B).")
     r = _write_title(ws, r + 2, "Bảng nhãn chuẩn — miền giá trị sau chuẩn hóa, mã Ordinal và nhãn gốc đã gộp")
-    r = _write_table(ws, build_label_table(clean), r)
+    r = _write_table(ws, labels, r)
     ws.cell(r, 1, "Chuẩn hóa chung: chữ thường, bỏ khoảng trắng thừa, rỗng → 'unknown'. "
                   "Mã title_status chỉ là thứ tự thực nghiệm (đối chứng One-Hot ở Exp 3). "
                   "state (51 mã bang) giữ nguyên mã viết thường nên không liệt kê.")

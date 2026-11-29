@@ -503,3 +503,44 @@ Yêu cầu (bảng theo dõi): "Loại cột không có ý nghĩa, phân tích V
 - Hạn chế:
   - R² ở đây là R² OLS **trên train**, chưa phải CV, nên chỉ là căn cứ ban đầu. Kết luận cuối cùng là thí nghiệm của TV3 (Exp 1–4).
   - Ngưỡng 0,99 / 1% / 0,5 điểm / 1.000 nhãn là ngưỡng kinh nghiệm và được ghi ngay dưới bảng.
+
+## 29/11 — M1-12 · Diễn giải Sheet 00–05: mỗi xử lý có hành động, cơ sở và tác động
+Tiêu chí (bảng theo dõi): "Mỗi xử lý có hành động, cơ sở và tác động số dòng/cột".
+
+**1. Log không còn bước ẩn.**
+- Trước đây, bước tạo 6 đặc trưng và bước gán `split_set` không ghi log, nên số cột nhảy 33 → 40 mà không có dòng nào giải thích. Nay:
+  - `feature_engineer.run` ghi một dòng cho mỗi công thức (+1 cột), lý do lấy từ FormulaStore;
+  - pipeline ghi thêm dòng "Gán split_set train/val/test" kèm tỷ lệ và nguồn chia tập (manifest hoặc theo ID).
+- Sửa `parse_dates`: dòng log ghi 31 → 31 cột, nay đúng là 30 → 31.
+- Test `test_log_chain_has_no_hidden_steps_and_every_step_has_basis` kiểm trên cả 2 lượt:
+  - dòng/cột "trước" của mỗi bước bằng dòng/cột "sau" của bước trước;
+  - bước cuối khớp kích thước ABT;
+  - bước nào cũng có căn cứ.
+- Log thật: 39 bước, nối liền 295.451 × 22 → 271.812 × 29.
+
+**2. Sheet 00 có nhật ký đọc được (`workbook_notes.readable_log`).**
+- Các cột: Hành động | Cơ sở (lý do) | **Căn cứ** (slide hoặc hợp đồng, khớp theo loại thao tác) | dòng/cột trước–sau | **Tác động**. Ví dụ tác động: "−12.825 dòng (4,47%)", "+1 cột", "sửa/gắn 6.428 dòng".
+- Sheet 02, 03, 04 dùng cùng bảng này, lọc theo sheet. Sheet 04 có thêm nhật ký tạo đặc trưng.
+
+**3. Câu diễn giải tự sinh ở đầu Sheet 00, 02, 03, 04, 05 và cuối Sheet 01.** Không ghi cứng con số, nên xuất lại trên V1.0 tự đúng. Có thể dùng thẳng cho báo cáo:
+- **Sheet 00:** 295.451 → 271.812 tin (92,0%); 22 → 29 cột. Sheet 02 bỏ 8.242 tin (2,8%), Sheet 03 bỏ 15.397 tin (5,2%). Ba bước bỏ nhiều nhất: lọc miền giá (−12.825), thiếu odometer (−4.023), odometer quay vòng (−2.170).
+- **Sheet 01:** 41 cột gốc, giữ 16, bỏ 25. Liệt kê các cột khuyết ≥ 30% (size, county 100%; condition 45,9%; VIN 41,0%...).
+- **Sheet 02:**
+  - Hãng: 97,0% có sẵn, cứu được 7.361 tin (title 5.596, model 1.256, model_name 509), còn 901 tin `unknown` (0,33%).
+  - condition: thiếu 45,9%.
+  - cylinders: 26,8% giá trị đã điền.
+  - drive: `unknown` 22,5%.
+- **Sheet 03:** lọc tin giả hoặc ngoài phạm vi −751. Giá trung vị 12.995 USD. Cờ IQR 1,64%, đều giữa các tập (train 1,60% / val 1,72% / test 1,72%).
+  - Khi có manifest, Sheet 03 tự thêm câu về gộp VIN theo loại người bán: số dòng, giá trung vị, tỷ trọng tin đại lý.
+  - Câu về hiệu ứng cơ cấu chỉ hiện khi tỷ trọng tin đại lý đổi ≥ 1 điểm.
+- **Sheet 04:**
+  - log_price: skew 2,54 → −0,32.
+  - **log_odometer: skew 0,58 → −4,56**, log làm lệch trái mạnh vì các xe có odometer gần 0. Khớp với phát hiện của Sheet 06.
+  - Phân bố year_era: Classic 6,1%, Old 20,6%, Mid 31,9%, Modern 41,4%.
+- **Sheet 05:** condition `unknown` 45,9%; 70/111 hãng là nhãn hiếm (< 0,1%). Nhắc TV3 kiểm nhãn chưa gặp ở val/test.
+
+**Kiểm tra.**
+- 84/84 test PASS. Số test tăng vì đã gộp `main` có test của TV3. Có thêm test Sheet 00–05 phải có câu diễn giải và có cột Căn cứ/Tác động. md5 cho thấy test không ghi vào `data/processed`.
+- Chạy lại lượt 1: `vin_candidates_local.parquet` và `vehicles_exp0_thin.csv` **giống hệt từng byte** bản đã gửi TV3 (cùng md5), nên không cần gửi lại. Validator 36/36.
+- Workbook xuất lại, đủ 9 sheet.
+- Còn lại của M1-12: khi có ABT V1.0 thì xuất lại và đọc soát câu chữ một lần nữa.

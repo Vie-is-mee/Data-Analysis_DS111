@@ -360,3 +360,24 @@ def test_raw_profile_has_decision_columns(tmp_path):
     # Sheet 01 lên Git → không được lộ SĐT/URL/VIN trong cột ví dụ.
     assert "555-0142" not in profile.loc["description", "example_values"]
     assert "example.invalid" not in profile.loc["url", "example_values"]
+
+
+def test_log_chain_has_no_hidden_steps_and_every_step_has_basis(tmp_path):
+    """M1-12: mỗi xử lý có hành động, cơ sở, tác động; không bước nào làm đổi dòng/cột mà không ghi log."""
+    from src.data.workbook_notes import NO_BASIS, readable_log
+
+    raw_csv = tmp_path / "vehicles.csv"
+    _fake_raw().to_csv(raw_csv, index=False)
+    first, _, second = _two_pass(raw_csv)
+    for result in (first, second):
+        log = result.log.to_dataframe()
+        # Dòng/cột trước của bước sau = dòng/cột sau của bước trước.
+        assert (log["rows_before"].iloc[1:].to_numpy() == log["rows_after"].iloc[:-1].to_numpy()).all()
+        assert (log["cols_before"].iloc[1:].to_numpy() == log["cols_after"].iloc[:-1].to_numpy()).all()
+        assert log["rows_after"].iloc[-1] == len(result.data)
+        assert log["cols_after"].iloc[-1] == result.data.shape[1]
+        assert log["action"].str.startswith("Tạo đặc trưng").sum() == len(FEATURES)
+        assert log["action"].str.contains("Gộp tin đăng lại").any() == (result is second)
+        nice = readable_log(log)
+        assert not nice["Căn cứ"].eq(NO_BASIS).any(), nice.loc[nice["Căn cứ"].eq(NO_BASIS), "Hành động"].tolist()
+        assert nice["Tác động"].str.len().gt(0).all() and log["reason"].str.len().gt(0).all()
