@@ -310,7 +310,8 @@ def _as_text(s: pd.Series) -> pd.Series:
 # ── Ghi file ─────────────────────────────────────────────────────────────────
 def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
                     profile: pd.DataFrame | None, raw: pd.DataFrame | None, path: Path,
-                    vin_report: pd.DataFrame | None = None) -> Path:
+                    vin_report: pd.DataFrame | None = None,
+                    history: pd.DataFrame | None = None) -> Path:
     path = Path(path)
     if path.exists():
         with warnings.catch_warnings():
@@ -335,7 +336,12 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
     r = _write_title(ws, r, "Diễn giải (tự sinh từ log)")
     r = _write_notes(ws, r, workbook_notes.notes_sheet00(log, clean))
     r = _write_title(ws, r, "Nhật ký đầy đủ — hành động, cơ sở, căn cứ, tác động số dòng/cột (M1-12)")
-    _write_table(ws, nice, r, max_width=70)
+    r = _write_table(ws, nice, r, max_width=70)
+    r = _write_title(ws, r, "Lịch sử chạy main_pipeline.py — đối chiếu phiên bản dữ liệu/công thức (M1-14)")
+    if history is None or history.empty:
+        ws.cell(r, 1, "Chưa có lịch sử: chạy python -X utf8 main_pipeline.py để ghi.")
+    else:
+        _write_table(ws, history.tail(20), r, max_width=34)
 
     ws = book["01_Raw_Profile"]
     r = _write_table(ws, profile if profile is not None
@@ -453,6 +459,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--raw", type=Path, default=CONFIG.raw_csv)
     p.add_argument("--out", type=Path, default=CONFIG.workbook_xlsx)
     p.add_argument("--vin-report", type=Path, default=DEFAULT_VIN_REPORT)
+    p.add_argument("--history", type=Path, default=None, help="Bảng lịch sử chạy của main_pipeline")
     args = p.parse_args(argv)
 
     clean = pd.read_parquet(args.parquet)
@@ -462,7 +469,9 @@ def main(argv: list[str] | None = None) -> int:
     raw = (pd.read_csv(args.raw, usecols=["id"] + [c for c, _ in COMPARE_PAIRS], dtype="string")
            if args.raw.is_file() else None)
     vin_report = pd.read_csv(args.vin_report) if args.vin_report.is_file() else None
-    out = export_workbook(clean, log, store, profile, raw, args.out, vin_report)
+    history = (pd.read_csv(args.history, dtype=str, encoding="utf-8-sig")
+               if args.history is not None and args.history.is_file() else None)
+    out = export_workbook(clean, log, store, profile, raw, args.out, vin_report, history)
     print(f"→ {out}")
     return 0
 

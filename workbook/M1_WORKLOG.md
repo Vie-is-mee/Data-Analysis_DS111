@@ -544,3 +544,35 @@ Tiêu chí (bảng theo dõi): "Mỗi xử lý có hành động, cơ sở và t
 - Chạy lại lượt 1: `vin_candidates_local.parquet` và `vehicles_exp0_thin.csv` **giống hệt từng byte** bản đã gửi TV3 (cùng md5), nên không cần gửi lại. Validator 36/36.
 - Workbook xuất lại, đủ 9 sheet.
 - Còn lại của M1-12: khi có ABT V1.0 thì xuất lại và đọc soát câu chữ một lần nữa.
+
+## 29/11 — M1-14 · `main_pipeline.py`: một lệnh chạy từ đầu đến cuối, tự ghi lịch sử
+Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bảng lịch sử biến đổi".
+
+**Lệnh** (từ gốc repo):
+- `python -X utf8 main_pipeline.py`: tự dùng `data/processed/split_manifest_v1.parquet` nếu đã có; chưa có thì chạy bản phát triển.
+- Thêm `--split-manifest <file>` để chỉ định manifest, `--no-manifest` để ép bản phát triển, `--profile` để chạy lại hồ sơ cột gốc (Sheet 01).
+
+**Năm bước** (`src/data/main_pipeline.py`; `main_pipeline.py` ở gốc chỉ gọi vào đây):
+1. Hồ sơ cột gốc. Tùy chọn, vì `workbook/01_Raw_Profile.csv` có trên Git, mặc định không ghi đè.
+2. Làm sạch (`pipeline_m1`): bản chính thức nếu có manifest, bản phát triển nếu chưa.
+3. Kiểm định bàn giao của TV3. **Lỗi thì dừng**, không xuất Workbook.
+4. Xuất Workbook Sheet 00–07, giữ nguyên sheet 08 của TV3.
+5. **Kiểm mọi file đầu ra tồn tại và không rỗng** (0 byte hoặc Parquet 0 dòng đều báo lỗi). Bước này rút từ lần test ghi đè file thật ngày 26/11.
+
+**Lịch sử chạy** `data/processed/m1_run_history.csv` (cục bộ, không lên Git):
+- Mỗi lần chạy thêm một dòng: thời điểm, commit, có sửa chưa commit hay không, chế độ, manifest kèm md5, số dòng gốc/ABT, số cột, số công thức, kết quả kiểm định, md5 của ABT/FormulaStore/VIN/Exp0/Workbook, thời gian, trạng thái.
+- Sheet 00 hiển thị 20 lần chạy gần nhất. Bảng này dùng để đối chiếu phiên bản ở M1-16.
+- Lần chạy lỗi cũng được ghi lại: "LỖI làm sạch" (ví dụ manifest cũ), "LỖI kiểm định", "LỖI file rỗng".
+- Không chứa dữ liệu xe hay VIN, chỉ có đường dẫn tương đối và mã băm.
+
+**Chạy thật (29/11):**
+- Bản phát triển, 31 giây; 295.451 → 271.812 dòng × 29 cột; 6 công thức; kiểm định 36/36; trạng thái OK.
+- md5 của file VIN và Exp0 trùng bản đã gửi TV3.
+- Khi có manifest v1 chỉ cần chạy lại đúng lệnh trên là ra ABT V1.0 (M1-11).
+
+**Kiểm tra.**
+- `tests/test_m1_main_pipeline.py` có 3 test, mọi đầu ra đều trỏ vào tmp:
+  - chạy phát triển rồi chính thức: lịch sử 2 dòng, md5 khớp file, Sheet 00 có bảng lịch sử;
+  - manifest cũ: dừng với mã 2, có ghi lịch sử, không tạo Workbook;
+  - file rỗng hoặc Parquet 0 dòng bị từ chối.
+- 87/87 test PASS (chạy với `-W error::FutureWarning`). md5 cho thấy test không đụng `data/processed` và `workbook/`.

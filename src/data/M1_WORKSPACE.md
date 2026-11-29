@@ -23,6 +23,8 @@ python -m src.core.bootstrap_and_validate validate --path data/processed/used_ca
 | `formatter.py` | M1-05 · Bước 2 chuẩn hóa, lọc giá 2 tầng, cylinders | 03 |
 | `feature_engineer.py` | M1-07 · Bước 3 đặc trưng qua FormulaStore | 04 |
 | `selector.py` | M1-10 · Bước 5 giữ 22 cột hợp đồng, VIF | 06 |
-| `pipeline_m1.py` | Chạy toàn bộ: `python -X utf8 -m src.data.pipeline_m1` | — |
+| `pipeline_m1.py` | Làm sạch 2 lượt (VIN → manifest TV3 → ABT): `python -X utf8 -m src.data.pipeline_m1` | — |
+| `workbook_notes.py` | M1-12 · nhật ký có căn cứ/tác động, câu diễn giải tự sinh | 00–05 |
+| `main_pipeline.py` | M1-14 · một lệnh: làm sạch → kiểm định → Workbook → kiểm file rỗng → lịch sử chạy (`python -X utf8 main_pipeline.py`) | 00 |
 
 Các chỗ còn quyết định được đánh dấu `TODO(M1-xx)`. Kiểm thử: `python -X utf8 -m pytest -q tests/test_m1_pipeline_smoke.py`.
