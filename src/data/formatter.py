@@ -14,6 +14,7 @@ from configs.project_config import (
     CONFIG,
     TITLE_STATUS_ORDINAL_EXPERIMENTAL,
 )
+from src.analysis.eda_summary import vn_number
 from src.data.transform_log import TransformLog
 
 SHEET = "03_Format"
@@ -100,7 +101,8 @@ def filter_ranges(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     for col, lo, hi, reason in rules:
         before = out
         out = out[out[col].between(lo, hi)]
-        log.record("03_format", SHEET, f"Lọc miền {col} [{lo}, {hi}]", reason, before, out)
+        bounds = (str(int(lo)), str(int(hi))) if col == "year" else (vn_number(lo), vn_number(hi))
+        log.record("03_format", SHEET, f"Lọc miền {col} [{bounds[0]}; {bounds[1]}]", reason, before, out)
     # Hợp đồng 1.1: năm model tối đa posting_year + 1 (xe đời sau bán sớm 1 năm là bình thường).
     before = out
     out = out[out["year"] <= out["posting_year"] + 1]
@@ -211,9 +213,9 @@ def flag_price_outliers(df: pd.DataFrame, log: TransformLog, k: float = 1.5,
     flag = ~logp.between(q1 - k * iqr, q3 + k * iqr)
     out["price_outlier_iqr"] = flag.astype(bool)
     fallback = int((~brand.isin(stats.index)).sum())
-    log.record("03_format", SHEET, f"Gắn cờ price_outlier_iqr: IQR (k={k}) log(price) theo hãng",
+    log.record("03_format", SHEET, f"Gắn cờ price_outlier_iqr: IQR (k = {vn_number(k, 1)}) log(price) theo hãng",
                f"Ngưỡng học trên train; {len(stats)} hãng đủ ≥{min_group} mẫu, "
-               f"{fallback} dòng dùng ngưỡng chung; chỉ gắn cờ, không lọc",
+               f"{vn_number(fallback)} dòng dùng ngưỡng chung; chỉ gắn cờ, không lọc",
                df, out, affected=int(flag.sum()))
     return out
 

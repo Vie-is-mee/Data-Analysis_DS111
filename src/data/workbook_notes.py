@@ -63,7 +63,8 @@ def impact_of(row: pd.Series) -> str:
     parts = []
     removed = int(row["rows_before"] - row["rows_after"])
     if removed:
-        parts.append(f"−{_n(removed)} dòng ({_pct(removed, row['rows_before'], 2)})")
+        share = removed / row["rows_before"]
+        parts.append(f"−{_n(removed)} dòng ({'< 0,01%' if share < 0.0001 else _pct(removed, row['rows_before'], 2)})")
     dc = int(row["cols_after"] - row["cols_before"])
     if dc:
         parts.append(f"{'+' if dc > 0 else '−'}{abs(dc)} cột")
@@ -116,13 +117,18 @@ def notes_sheet00(log: pd.DataFrame, clean: pd.DataFrame) -> list[str]:
 def notes_sheet01(profile: pd.DataFrame | None) -> list[str]:
     if profile is None or profile.empty:
         return ["Chưa có hồ sơ cột: chạy src.data.raw_profile."]
-    keep = profile["keep_drop"].astype(str).str.lower().eq("giữ")
+    decision = profile["keep_drop"].fillna("").astype(str).str.strip().str.lower()
+    keep, helper = decision.eq("giữ"), decision.str.startswith("giữ (")
+    drop, undecided = decision.eq("bỏ"), decision.eq("")
     miss = profile.sort_values("missing_pct", ascending=False)
     heavy = miss[miss["missing_pct"] >= 30]
     notes = [
-        f"File gốc có {len(profile)} cột, {_n(int(profile['n_rows'].iloc[0]))} dòng; giữ {int(keep.sum())} cột, "
-        f"bỏ {int((~keep).sum())} cột (lý do ở cột 'reason').",
+        f"File gốc có {len(profile)} cột, {_n(int(profile['n_rows'].iloc[0]))} dòng; giữ {int(keep.sum())} cột "
+        f"làm dữ liệu, {int(helper.sum())} cột phụ trợ làm sạch (không bàn giao), bỏ {int(drop.sum())} cột "
+        "(lý do ở cột 'reason').",
     ]
+    if undecided.any():
+        notes.append("Chưa có quyết định giữ/bỏ: " + ", ".join(profile.loc[undecided, "column"]) + ".")
     if len(heavy):
         notes.append("Cột khuyết ≥ 30%: " + ", ".join(
             f"{c} {_n(p, 1)}%" for c, p in zip(heavy["column"], heavy["missing_pct"])) + ".")
@@ -142,16 +148,17 @@ def notes_sheet02(log: pd.DataFrame, clean: pd.DataFrame) -> list[str]:
         rescued = int(src.drop(["original", "none"], errors="ignore").sum())
         unknown = int(clean["manufacturer_clean"].eq("unknown").sum())
         detail = ", ".join(f"{k} {_n(v)}" for k, v in src.items() if k not in ("original", "none"))
-        notes.append(f"Hãng: {_pct(src.get('original', 0), n)} có sẵn; cứu được {_n(rescued)} tin ({detail}); "
-                     f"còn {_n(unknown)} tin 'unknown' ({_pct(unknown, n, 2)}).")
+        notes.append(f"Hãng (đếm trên ABT): {_pct(src.get('original', 0), n)} có sẵn; cứu được {_n(rescued)} tin "
+                     f"({detail}); còn {_n(unknown)} tin 'unknown' ({_pct(unknown, n, 2)}). Nhật ký đếm lúc cứu, "
+                     "trước các bước lọc phía sau, nên số ở đó lớn hơn.")
     if "condition_missing" in clean:
         cm = int(clean["condition_missing"].sum())
         cu = int(clean["condition_clean"].eq("unknown").sum())
         odd = f" (gồm cả {_n(cu - cm)} nhãn lạ ngoài miền)" if cu > cm else ""
-        notes.append(f"condition: thiếu gốc {_pct(cm, n)} → nhãn 'unknown' {_pct(cu, n)}{odd}; cờ "
+        notes.append(f"condition (trên ABT): thiếu gốc {_pct(cm, n)} → nhãn 'unknown' {_pct(cu, n)}{odd}; cờ "
                      "condition_missing tách phần thiếu thật để TV3 thử qua CV.")
     if "cylinders_was_missing" in clean:
-        notes.append(f"cylinders: {_pct(clean['cylinders_was_missing'].sum(), n)} giá trị đã điền median theo "
+        notes.append(f"cylinders (trên ABT): {_pct(clean['cylinders_was_missing'].sum(), n)} giá trị đã điền median theo "
                      "(hãng, dòng xe); TV3 điền lại trong từng fold theo cờ cylinders_was_missing.")
     high = [f"{c} {_pct(clean[c].eq('unknown').sum(), n)}" for c in ("drive", "type", "title_status_clean",
                                                                      "fuel", "transmission")

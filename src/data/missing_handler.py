@@ -13,6 +13,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.analysis.eda_summary import vn_number
 from src.data.transform_log import TransformLog
 
 SHEET = "02_Missing"
@@ -255,21 +256,21 @@ def rescue_manufacturer(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     by_name, by_no_year = int(from_name_mask.sum()), int(from_no_year_mask.sum())
     log.record("02_missing", SHEET, "Cứu manufacturer từ title",
                f"Tiêu đề bắt đầu bằng năm + tên hãng (gồm hãng thương mại, hãng cổ, lỗi chính tả); "
-               f"cứu {rescued}/{missing_before} dòng thiếu; lưu nguồn ở manufacturer_source",
+               f"cứu {vn_number(rescued)}/{vn_number(missing_before)} dòng thiếu; lưu nguồn ở manufacturer_source",
                df, out, affected=rescued)
     log.record("02_missing", SHEET, "Cứu manufacturer từ model",
-               f"Đầu cột model là tên hãng (gồm hãng xe tải thương mại); cứu thêm {by_model} dòng",
+               f"Đầu cột model là tên hãng (gồm hãng xe tải thương mại); cứu thêm {vn_number(by_model)} dòng",
                out, out, affected=by_model)
     log.record("02_missing", SHEET, "Suy manufacturer từ tên dòng xe",
                f"Tên dòng xe chỉ thuộc một hãng (corvette → chevrolet, tacoma → toyota); "
-               f"suy thêm {by_name} dòng, nguồn 'model_name'; tên dùng chung (sprinter, 1500) giữ unknown",
+               f"suy thêm {vn_number(by_name)} dòng, nguồn 'model_name'; tên dùng chung (sprinter, 1500) giữ unknown",
                out, out, affected=by_name)
     log.record("02_missing", SHEET, "Cứu manufacturer từ title không có năm",
-               f"Tiêu đề mở đầu bằng tên hãng nhưng không có năm (TV3 đồng ý 01/12); cứu thêm {by_no_year} "
+               f"Tiêu đề mở đầu bằng tên hãng nhưng không có năm (TV3 đồng ý 01/12); cứu thêm {vn_number(by_no_year)} "
                "dòng, nguồn 'title_no_year'; bỏ tên mơ hồ (smart, mini, mercury...) và viết tắt < 4 ký tự",
                out, out, affected=by_no_year)
     log.record("02_missing", SHEET, "Gắn cờ manufacturer_title_conflict",
-               f"Hãng gốc khác hãng trong title ở {int(conflict.sum())}/{int(both.sum())} dòng "
+               f"Hãng gốc khác hãng trong title ở {vn_number(conflict.sum())}/{vn_number(both.sum())} dòng "
                "đọc được cả hai; chỉ gắn cờ, không sửa", out, out, affected=int(conflict.sum()))
     return out
 
@@ -311,7 +312,7 @@ def handle_odometer(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     """
     out = df[df["odometer"].notna()]
     log.record("02_missing", SHEET, "Loại dòng thiếu odometer",
-               "Chưa thống nhất quy tắc điền theo nhóm với TV3", df, out)
+               "Điền theo nhóm trước khi chia tập là học cả từ val/test (rò rỉ); tỷ lệ thiếu nhỏ nên xóa dòng", df, out)
     return out
 
 

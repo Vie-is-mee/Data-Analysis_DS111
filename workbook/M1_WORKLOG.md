@@ -633,3 +633,31 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
     - Sheet 01 có đủ 41 quyết định;
     - md5 ABT (`7d728efc…`) và báo cáo VIN không đổi so với dòng 2, cho thấy pipeline tất định.
   - md5 của `formula_store_v1.joblib` khác giữa hai lần chạy dù nội dung không đổi, vì joblib/pickle không cho ra cùng byte. Khi đối chiếu phiên bản (M1-16) nên dựa vào md5 ABT, không dựa vào md5 FormulaStore.
+- **Bản V1.0 chốt để bàn giao** (lịch sử chạy dòng 4, 01/12 17:19):
+  - chạy trên commit sạch `d2207d0`, cột "có sửa chưa commit" ghi "không";
+  - kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1;
+  - md5 ABT `7d728efc…` không đổi so với các lần chạy trước;
+  - Sheet 01 đủ 41 quyết định giữ/bỏ; `01_Raw_Profile.csv` không đổi so với git.
+  - Gửi TV2/TV3 qua Drive riêng: `used_cars_clean_v1.parquet`, `formula_store_v1.joblib`, `m1_vin_report.csv`, `Project_Workbook.xlsx`.
+
+## 01/12 (tối) — M1-12: đọc soát Sheet 00–06 trên Workbook V1.0
+Đọc toàn bộ chữ của 7 sheet trên Workbook V1.0. Số liệu chính khớp nhau giữa các sheet: 295.451 → 193.399, Sheet 02 bỏ 8.242 + Sheet 03 bỏ 93.810 = 102.052, gộp VIN −78.413, `unknown` 762. Các lỗi tìm thấy đều đã sửa ở phần code sinh câu chữ, không sửa tay trong Workbook:
+
+| # | Sheet | Lỗi | Sửa |
+|---|---|---|---|
+| 1 | 01 | Câu "giữ 16 cột, bỏ 25 cột" **sai**: 6 cột "giữ (phụ trợ làm sạch)" bị đếm là bỏ | Câu mới: "giữ 17 cột làm dữ liệu, 5 cột phụ trợ làm sạch (không bàn giao), bỏ 19 cột"; liệt kê cột chưa có quyết định nếu có |
+| 2 | 01 | Lý do `seller_type` đã cũ ("chưa có trong hợp đồng, đề xuất thêm") | "đã vào hợp đồng 1.1 (cột tùy chọn), owner → private". Quyết định đổi từ "giữ (phụ trợ làm sạch)" thành "giữ", vì seller_type có trong ABT bàn giao (phát hiện ở lần kiểm tra lại) |
+| 3 | 00/02 | Lý do loại dòng thiếu odometer đã cũ ("chưa thống nhất với TV3") | Ghi đúng lý do: điền theo nhóm trước khi chia tập sẽ rò rỉ; tỷ lệ thiếu nhỏ |
+| 4 | 00/03 | Nhãn miền lọc khó đọc: `[500.0, 150000.0]` | `[500; 150.000]`; số trong lý do có dấu chấm nghìn (6.428/10.766, 738/241.427, 1.486) |
+| 5 | 00/03 | Bước bỏ 12 tin hiện "(0,00%)" | "(< 0,01%)" |
+| 6 | 00 | "Tỷ lệ giữ 65.5%" dùng dấu chấm thập phân | 65,5% |
+| 7 | 02 | Số cứu hãng (6.316, đếm trên ABT) không khớp nhật ký (8.763, đếm lúc cứu), không có lời giải thích | Ghi rõ "đếm trên ABT", nhật ký đếm trước các bước lọc và gộp VIN; condition/cylinders cũng ghi "trên ABT" để khỏi lẫn với % khuyết gốc |
+| 8 | 02 | Dòng "fuel / transmission / drive / type" chỉ hiện % khuyết của fuel (0,38) | Hiện khoảng 0,38–23,82; cả cột ghi một kiểu số Việt Nam (45,86 thay vì 45.86) |
+| 9 | 05 | seller_type ghi "3 nhãn" trong khi dữ liệu có 2; manufacturer_clean ghi "~60 hãng" trong khi có 111 nhãn | "ít nhãn" / "nhiều nhãn"; ghi chú hợp đồng cho phép private/dealer/unknown |
+| 10 | 05/06 | seller_type ghi "TV3 chưa thử", vai trò "Mô tả (EDA)" | Thêm kết quả CV của TV3 (01/12) ủng hộ odometer + year_era + seller_type cho nhánh tuyến tính, chờ xác nhận trên V1.0; vai trò "Đặc trưng (thử qua CV)". Cột quyết định vẫn "Thử" cho tới khi TV3 xác nhận |
+| 11 | 00/06 | "7 cột cờ bổ sung", nhưng seller_type và car_age_squared không phải cờ | "7 cột bổ sung" |
+
+- Kiểm tra lại lần 2 (rà toàn bộ diff) tìm thêm 2 lỗi: seller_type bị xếp là phụ trợ (dòng 1–2), cột % khuyết trộn số và chữ (dòng 8). Đã sửa.
+- Test mới `test_proofread_fixes_v1`. 90/90 test PASS với `-W error::FutureWarning`, test không đụng file thật.
+- Xuất lại V1.0 (lịch sử dòng 7): kiểm định 36/36, md5 ABT `7d728efc…` **không đổi**, vì các sửa chỉ chạm vào chữ.
+- **Việc tiếp:** sau khi commit, chạy lại một lần trên commit sạch rồi mới gửi Workbook. Khi TV3 xác nhận CV trên V1.0 thì đổi "Thử" → "Giữ" cho year_era và seller_type ở cột OLS/Ridge của Sheet 06.

@@ -91,7 +91,7 @@ for _c in HIGH_CARDINALITY_CATEGORICAL:
     ENCODING_PLAN[_c] = ("Định tính không thứ tự, nhiều nhãn", "One-Hot; đối chứng Label Encoding",
                          "Target Encoding theo fold chỉ ở phần mở rộng (ngoài slide)")
 # TV3 chốt 24/11: One-Hot cho hãng, Ordinal cho tình trạng, Label Encoding làm đối chứng.
-ENCODING_PLAN["manufacturer_clean"] = ("Định tính không thứ tự (~60 hãng)", "One-Hot (nhánh chính)",
+ENCODING_PLAN["manufacturer_clean"] = ("Định tính không thứ tự, nhiều nhãn", "One-Hot (nhánh chính)",
                                        "Label Encoding làm đối chứng; Target Encoding = mở rộng")
 ENCODING_PLAN["condition_clean"] = ("Định tính có thứ tự", "Ordinal (salvage=0 … new=5)",
                                     "'unknown' tách cờ riêng; thêm condition_missing để thử qua CV")
@@ -99,8 +99,9 @@ for _c, _v in {
     "condition_missing": ("Cờ boolean", "Giữ nguyên 0/1", "Thiếu gốc (khác nhãn lạ); phục vụ EDA"),
     "cylinders_was_missing": ("Cờ boolean", "Không đưa vào mô hình",
                               "TV3 dùng để điền lại cylinders trong từng fold (học trên train)"),
-    "seller_type": ("Định tính không thứ tự, 3 nhãn", "One-Hot (nếu dùng)",
-                    "private/dealer/unknown; hiện phục vụ EDA và báo cáo VIN theo người bán"),
+    "seller_type": ("Định tính không thứ tự, ít nhãn", "One-Hot",
+                    "Hợp đồng 1.1 cho phép private/dealer/unknown; CV của TV3 (01/12) ủng hộ cho nhánh "
+                    "tuyến tính, chờ xác nhận trên train V1.0"),
     "manufacturer_title_conflict": ("Cờ boolean", "Không đưa vào mô hình", "Dùng để kiểm tra dữ liệu"),
     "price_outlier_iqr": ("Cờ boolean", "Không đưa vào mô hình (dùng để lọc thử train)",
                           "Ngưỡng học trên train; test giữ nguyên"),
@@ -112,7 +113,7 @@ COLUMN_ROLES: dict[str, str] = {
     "split_set": "Chia tập (TV3)", "year_era": "Nhóm phân tích (TV2)",
     "model_clean": "Mô tả (quá nhiều nhãn)", "region": "Mô tả", "posting_year": "Trung gian",
     "condition_missing": "Cờ (EDA, thử qua CV)", "cylinders_was_missing": "Cờ (TV3 điền lại trong fold)",
-    "seller_type": "Mô tả (EDA)", "manufacturer_source": "Truy vết",
+    "seller_type": "Đặc trưng (thử qua CV)", "manufacturer_source": "Truy vết",
     "manufacturer_title_conflict": "Cờ kiểm tra", "price_outlier_iqr": "Cờ kiểm tra (TV3 thử lọc train)",
 }
 NUMERIC_FEATURES = ["car_age", "car_age_squared", "year", "odometer", "log_odometer", "miles_per_year", "cylinders_num"]
@@ -164,7 +165,7 @@ def build_sheet00(log: pd.DataFrame, clean: pd.DataFrame) -> tuple[pd.DataFrame,
         ("Phiên bản dữ liệu", CONFIG.clean_parquet.name),
         ("Số dòng gốc", raw_rows),
         ("Số dòng sạch (ABT)", len(clean)),
-        ("Tỷ lệ giữ", f"{len(clean) / raw_rows:.1%}"),
+        ("Tỷ lệ giữ", f"{vn_number(100 * len(clean) / raw_rows, 1)}%"),
         ("Số cột bàn giao", clean.shape[1]),
         ("Quy trình", "CRISP-DM: Sheet 01 = Data Understanding; 02–06 = Data Preparation; parquet = ABT"),
     ], columns=["Mục", "Giá trị"])
@@ -175,8 +176,11 @@ def build_sheet02(log: pd.DataFrame, profile: pd.DataFrame | None) -> pd.DataFra
     pct = {} if profile is None else dict(zip(profile["column"], profile["missing_pct"]))
     rows = []
     for col, method, reason, ref in MISSING_METHODS:
-        first = col.split(" / ")[0]
-        rows.append({"Cột gốc": col, "% khuyết (gốc)": pct.get(first), "Cách xử lý": method,
+        found = [pct[c] for c in col.split(" / ") if c in pct]
+        # Một kiểu chữ cho cả cột (dòng gộp nhiều cột gốc ghi khoảng thấp nhất–cao nhất).
+        share = (None if not found else vn_number(found[0], 2) if len(found) == 1
+                 else f"{vn_number(min(found), 2)}–{vn_number(max(found), 2)}")
+        rows.append({"Cột gốc": col, "% khuyết (gốc)": share, "Cách xử lý": method,
                      "Lý do": reason, "Căn cứ (slide)": ref})
     return pd.DataFrame(rows)
 
@@ -393,7 +397,7 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
 
     s06 = build_sheet06(clean)
     ws = book["06_Selection"]
-    r = _write_title(ws, 1, "Từ điển cột bàn giao (22 cột hợp đồng + cột cờ bổ sung)")
+    r = _write_title(ws, 1, "Từ điển cột bàn giao (22 cột hợp đồng + cột bổ sung)")
     r = _write_table(ws, s06["dictionary"], r)
     r = _write_title(ws, r, "Quyết định chọn biến (M1-10) — đề xuất của TV1, tính trên tập train")
     decisions, d_start = s06["decisions"], r
@@ -405,6 +409,8 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
     r = _write_notes(ws, r - 1, [
         "Giữ = đưa vào mô hình; Bỏ = không đưa vào (có lý do định lượng); Thử = TV3 quyết bằng CV; "
         "Mục tiêu = biến cần dự báo.",
+        "CV của TV3 trên v0.9 (01/12) ủng hộ odometer + year_era + seller_type cho nhánh tuyến tính; "
+        "TV3 xác nhận lại trên train V1.0, sau đó TV1 cập nhật cột OLS/Ridge của các dòng 'Thử'.",
         "Thước đo: r² = Pearson r bình phương (biến số); ω² = η² hiệu chỉnh theo số nhãn (biến phân loại, "
         "bộ máy TV2); R² tăng thêm = R² OLS khi thêm biến trừ R² khi chưa thêm (Bài 5).",
         f"Ngưỡng kinh nghiệm: |r| ≥ {vn_number(selector.DUPLICATE_R, 2)} → trùng thông tin; "

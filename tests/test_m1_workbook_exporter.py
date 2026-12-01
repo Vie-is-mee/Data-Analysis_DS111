@@ -125,3 +125,32 @@ def test_sheets_00_to_05_have_generated_notes_and_readable_log(tmp_path):
     # Số trong câu diễn giải lấy từ dữ liệu: số dòng ABT phải xuất hiện đúng.
     from src.analysis.eda_summary import vn_number
     assert any(vn_number(len(result.data)) in t for t in texts)
+
+
+def test_proofread_fixes_v1(tmp_path):
+    """M1-12 đọc soát V1.0 (01/12): đếm Sheet 01 đúng, tác động rất nhỏ không hiện 0,00%, nhãn miền dễ đọc."""
+    import pandas as pd
+
+    from src.data.workbook_notes import impact_of, notes_sheet01
+
+    profile = pd.DataFrame({"column": ["id", "VIN", "url", "size"], "n_rows": 10,
+                            "missing_pct": [0.0, 40.0, 0.0, 100.0],
+                            "keep_drop": ["giữ", "giữ (phụ trợ làm sạch)", "bỏ", ""]})
+    text = notes_sheet01(profile)
+    assert "giữ 1 cột làm dữ liệu, 1 cột phụ trợ làm sạch (không bàn giao), bỏ 1 cột" in text[0]
+    assert any(t.startswith("Chưa có quyết định giữ/bỏ: size") for t in text)
+
+    row = pd.Series({"rows_before": 272563, "rows_after": 272551, "cols_before": 31, "cols_after": 31})
+    assert impact_of(row) == "−12 dòng (< 0,01%)"
+
+    result = _export(tmp_path, tmp_path / "wb.xlsx")
+    actions = result.log.to_dataframe()["action"].tolist()
+    assert any(a.startswith("Lọc miền price [500; 150.000]") for a in actions)
+    assert any(a.startswith("Lọc miền year [1950; ") for a in actions)
+    assert not any("cột cờ bổ sung" in a for a in actions)
+
+    from src.data.workbook_exporter import build_sheet02
+    shares = build_sheet02(result.log.to_dataframe(),
+                           pd.DataFrame({"column": ["price", "fuel", "drive"], "missing_pct": [0.0, 0.38, 23.82]}))
+    shares = shares.set_index("Cột gốc")["% khuyết (gốc)"]
+    assert shares["price"] == "0,00" and shares["fuel / transmission / drive / type"] == "0,38–23,82"
