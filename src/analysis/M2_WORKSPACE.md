@@ -34,3 +34,11 @@ python -X utf8 -m pytest -q tests/test_m2_correlation.py tests/test_m2_associati
 ```
 
 Đầu ra nằm ở `outputs/reports/m2/` (Git bỏ qua). Mô hình dữ liệu và DAX ở [dashboard/dax_measures.md](../../dashboard/dax_measures.md).
+
+## Bàn giao cập nhật 01/12/2026
+
+Xem [M2_HANDOFF.md](M2_HANDOFF.md) để chạy lại trên ABT đã chốt và dựng Power BI.
+Thêm `--drafts` vào `run_m2` để sinh `m2_report_draft.md` và `m2_slide_outline.md`
+từ số của chính lần chạy. Nội dung vấn đáp ở [M2_DEFENSE_QA.md](M2_DEFENSE_QA.md).
+Người dùng phụ trách `.pbix`; sau khi điền DAX vào CSV, dùng
+`python -m src.analysis.parity_check --csv dashboard/dax_parity_check.csv` để đối chiếu.

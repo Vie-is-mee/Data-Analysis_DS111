@@ -364,23 +364,33 @@ def partial_correlation(
         return base
     if method == "spearman":
         matrix = np.column_stack([stats.rankdata(matrix[:, j]) for j in range(matrix.shape[1])])
+    # Đưa từng cột về tâm 0 và chuẩn 1 trước lstsq: ngưỡng phần dư không
+    # phụ thuộc đơn vị (USD, dặm, ...), tránh đọc sai số làm tròn thành tín hiệu.
+    matrix = matrix - matrix.mean(axis=0)
+    scales = np.linalg.norm(matrix, axis=0)
+    if np.any(scales[:2] == 0):
+        base["note"] = "Biến đầu vào hằng số: hệ số không xác định"
+        return base
+    matrix = matrix / np.where(scales > 0, scales, 1.0)
     design = np.column_stack([np.ones(n), matrix[:, 2:]])
+    effective_k = int(np.linalg.matrix_rank(design)) - 1
 
     def residual(values: np.ndarray) -> np.ndarray:
         beta, *_ = np.linalg.lstsq(design, values, rcond=None)
         return values - design @ beta
 
     ex, ey = residual(matrix[:, 0]), residual(matrix[:, 1])
-    denom = math.sqrt(float(ex @ ex) * float(ey @ ey))
-    if denom == 0:
-        base["note"] = "Phần dư hằng số: hệ số không xác định"
+    nx, ny = np.linalg.norm(ex), np.linalg.norm(ey)
+    tolerance = 10.0 * np.finfo(float).eps * max(design.shape)
+    if nx <= tolerance or ny <= tolerance:
+        base["note"] = "Phần dư bằng 0 trong sai số số học: hệ số không xác định"
         return base
-    r = float(np.clip(float(ex @ ey) / denom, -1.0, 1.0))
-    dof = n - 2 - k
+    r = float(np.clip(float((ex / nx) @ (ey / ny)), -1.0, 1.0))
+    dof = n - 2 - effective_k
     with np.errstate(divide="ignore"):
         t_stat = r * math.sqrt(dof / max(1.0 - r * r, 1e-300))
     p_value = float(2.0 * stats.t.sf(abs(t_stat), dof))
-    low, high = fisher_ci(r, n, ci_level, n_controls=k)
+    low, high = fisher_ci(r, n, ci_level, n_controls=effective_k)
     base.update(partial_r=r, p_value=p_value, ci_low=low, ci_high=high)
     return base
 

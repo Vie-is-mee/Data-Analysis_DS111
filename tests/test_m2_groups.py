@@ -101,3 +101,22 @@ def test_confounding_tables_on_small_frame():
     assert np.allclose(mix.groupby("cluster")["share_pct"].sum(), 100.0)
     with pytest.raises(KeyError):
         confounding.condition_by_seller(df.drop(columns="seller_type"))
+
+
+def test_brand_lookup_covers_canonical_labels_added_by_m1():
+    from src.analysis.group_analysis import load_brand_lookup
+    from src.data.missing_handler import (
+        CLASSIC_BRANDS, COMMERCIAL_TRUCK_BRANDS, EXTRA_BRANDS,
+        MISSPELLED_BRANDS, OTHER_COMMERCIAL_BRANDS,
+    )
+
+    lookup = load_brand_lookup()
+    labels = set().union(*(set(mapping.values()) for mapping in (
+        CLASSIC_BRANDS, COMMERCIAL_TRUCK_BRANDS, EXTRA_BRANDS,
+        MISSPELLED_BRANDS, OTHER_COMMERCIAL_BRANDS,
+    )))
+    assert labels <= set(lookup["manufacturer_clean"])
+    focus = lookup[lookup["analysis_cluster"].isin(["JP", "US", "DE"])]
+    assert set(focus["manufacturer_clean"]) == {
+        "toyota", "honda", "ford", "chevrolet", "bmw", "mercedes-benz", "audi"
+    }

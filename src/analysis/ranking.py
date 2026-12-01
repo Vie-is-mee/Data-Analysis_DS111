@@ -28,10 +28,25 @@ def ranking_with_marginal(
     target: str = "log_price",
     dataset_version: str | None = None,
 ) -> pd.DataFrame:
-    """Bảng ranking của TV3 cộng thêm Pearson/Spearman biên trên đúng các dòng đó."""
+    """Bảng ranking TV3 và liên hệ biên trên cùng train, chỉ xi-lanh quan sát.
+
+    Khớp nhánh production của scripts/run_m3_baseline.py: loại các giá trị
+    cylinders do TV1 điền trước khi chọn tập dòng hữu hạn chung.
+    """
     features = list(features)
-    ranking = rank_features_on_common_support(train_df, features, target_col=target)
-    rows = train_df.loc[:, [*features, target]].replace([np.inf, -np.inf], np.nan).dropna()
+    frame = train_df
+    note = ""
+    if "cylinders_num" in features:
+        if "cylinders_was_missing" in frame:
+            flag = frame["cylinders_was_missing"]
+            if not pd.api.types.is_bool_dtype(flag) or flag.isna().any():
+                raise ValueError("Ranking cần cylinders_was_missing là boolean không khuyết")
+            frame = frame.loc[~flag]
+            note = "Chỉ xi-lanh quan sát; cùng tập dòng ranking production TV3"
+        else:
+            note = "Thiếu cờ nguồn xi-lanh: có thể gồm giá trị TV1 đã điền"
+    ranking = rank_features_on_common_support(frame, features, target_col=target)
+    rows = frame.loc[:, [*features, target]].replace([np.inf, -np.inf], np.nan).dropna()
     if len(rows) != int(ranking["n_samples"].iloc[0]):
         raise AssertionError("Tập dòng của ranking TV3 và liên hệ biên không trùng nhau")
     marginal = {f: compute_series_correlation(rows[f], rows[target], f, target, min_n=4) for f in features}
@@ -40,7 +55,7 @@ def ranking_with_marginal(
     ranking["abs_rho_marginal"] = ranking["spearman_rho_marginal"].abs()
     ranking["rank_marginal_rho"] = ranking["abs_rho_marginal"].rank(ascending=False, method="min")
     ranking["note"] = np.where(
-        ranking["feature"].eq("cylinders_num"), "cylinders_num gồm giá trị TV1 đã điền", ""
+        ranking["feature"].eq("cylinders_num"), note, ""
     )
     ranking.insert(0, "scope", "train")
     ranking.insert(0, "dataset_version", dataset_version)
