@@ -89,4 +89,7 @@ n hiển thị = "n = " & FORMAT ( [Số tin], "#,0" )
 1. Mở `bi/dax_parity_check.csv`: mỗi dòng là một tổ hợp lọc (toàn bộ; toyota; bmw; suv; Modern; tuổi 1–20), có sẵn cột `*_python`.
 2. Trong Power BI, tạo một Table visual gồm `Số tin`, `Giá trung vị`, hai measure Pearson và `% giá thay đổi mỗi năm tuổi`.
 3. Áp đúng bộ lọc của từng dòng bằng slicer, chép giá trị vào các cột `*_dax`, lưu file vào `dashboard/dax_parity_check.csv`.
+   Riêng `pct_per_year_dax`, nhập **đơn vị phần trăm** giống Python: measure thô `-0.02003`
+   được Power BI hiển thị `-2.003%` thì nhập `-2.003` vào CSV (nhân giá trị thô với 100).
+   Không so trực tiếp `-0.02003` với `-2.003`. Hai cột Pearson nhập hệ số thô, không nhân 100.
 4. Đạt khi: `n` và trung vị khớp tuyệt đối; Pearson và %/năm lệch < 0,005. Cùng dữ liệu và cùng công thức thì lệch phải gần 0.

@@ -204,3 +204,32 @@ def test_no_dataframe_corr_call_in_analysis_package():
         if path.suffix in {".py", ".md"} and pattern in path.read_text(encoding="utf-8")
     ]
     assert offenders == []
+
+
+@pytest.mark.parametrize("method", ["pearson", "spearman"])
+@pytest.mark.parametrize("side", ["x", "y", "both"])
+def test_partial_correlation_does_not_report_roundoff_as_signal(method, side):
+    rng = _rng(19)
+    z = np.arange(100, dtype=float)
+    frame = pd.DataFrame({"z": z, "x": rng.normal(size=100), "y": rng.normal(size=100)})
+    if side in {"x", "both"}:
+        frame["x"] = 3 * z + 7
+    if side in {"y", "both"}:
+        frame["y"] = -2 * z + 1
+    result = partial_correlation(frame, "x", "y", ["z"], method=method)
+    for field in ("partial_r", "p_value", "ci_low", "ci_high"):
+        assert np.isnan(result[field])
+    assert result["note"]
+
+
+def test_partial_correlation_is_unit_invariant_and_counts_independent_controls():
+    rng = _rng(20)
+    z = rng.normal(size=500)
+    frame = pd.DataFrame({"z": z, "z_copy": 2 * z,
+                          "x": z + rng.normal(size=500), "y": z + rng.normal(size=500)})
+    expected = partial_correlation(frame, "x", "y", ["z"], method="pearson")
+    frame["x"] *= 1e-15
+    frame["y"] *= 1e15
+    result = partial_correlation(frame, "x", "y", ["z", "z_copy"], method="pearson")
+    for field in ("partial_r", "p_value", "ci_low", "ci_high"):
+        assert result[field] == pytest.approx(expected[field], abs=1e-12)

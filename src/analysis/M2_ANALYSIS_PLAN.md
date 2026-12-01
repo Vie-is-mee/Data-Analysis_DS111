@@ -47,7 +47,8 @@
 
 1. Thư mục hình cuối cho slide: `reports/figures/` (lên Git) hay giữ `outputs/reports/m2/figures/` và chia sẻ qua Drive.
 2. Trang 3 (dự báo): cần TV3 xuất thêm một mô hình tuyến tính nếu muốn so Linear với mô hình tốt nhất.
-3. Sheet 06 của Workbook dùng bảng `correlation_results.csv` của TV2 thay cho ma trận tính trong exporter của TV1.
+3. Đã xử lý ở `main` ngày 28/11: Sheet 06 gọi `correlate_pairs` của TV2.
+   Khi chốt ABT vẫn cần đối chiếu cùng phiên bản và cùng tập dòng.
 4. Rubric chính thức của giảng viên (dashboard, Power BI, quy tắc tương quan, báo cáo viết).
 
 ## 5. Cách chạy
@@ -55,15 +56,16 @@
 ```powershell
 # Từ gốc repo, sau khi có ABT của TV1
 python -X utf8 -m src.analysis.run_m2 --abt data/processed/used_cars_clean_v1.parquet `
-    --dataset-version v1.0 --transform-log data/processed/m1_transform_log.csv --bi
+    --dataset-version v1.0 --transform-log data/processed/m1_transform_log.csv --bi --drafts
 python -X utf8 -m pytest -q tests/test_m2_correlation.py tests/test_m2_association.py `
     tests/test_m2_groups.py tests/test_m2_pipeline_smoke.py
 # So số chính giữa hai phiên bản (ví dụ v0.9 với V1.0)
 python -X utf8 -m src.analysis.key_numbers compare --old old/m2_key_numbers.csv --new new/m2_key_numbers.csv
 ```
 
-Máy cá nhân của TV2 không đủ tài nguyên nên các lần chạy trên dữ liệu thật dùng Kaggle
-(kernel riêng của TV2: `00_DS111` chạy pytest, `01_DS111` dựng ABT phát triển bằng pipeline TV1 rồi chạy `run_m2`).
+Có thể chạy cục bộ hoặc trên Kaggle. Các lần chạy ngày 25/11 dùng kernel riêng của TV2:
+`00_DS111` chạy pytest, `01_DS111` dựng ABT phát triển bằng pipeline TV1 rồi chạy `run_m2`.
+Lần kiểm tra cục bộ ngày 01/12 được ghi trong [M2_VALIDATION_20261201.md](M2_VALIDATION_20261201.md).
 Số liệu từ ABT phát triển mang `dataset_version` bắt đầu bằng `dev-` và **không dùng làm kết quả chính thức**.
 
 ## 6. Giới hạn cần ghi trong báo cáo

@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from configs.project_config import CONDITION_ORDINAL, CONFIG, TITLE_STATUS_ORDINAL_EXPERIMENTAL
-from src.analysis import association, bi_export, confounding, eda_summary, figures
+from src.analysis import association, bi_export, confounding, eda_summary, figures, reporting
 from src.analysis import group_analysis as ga
 from src.analysis.correlation_engine import correlate_by_group, correlate_pairs, partial_table
 from src.analysis.key_numbers import KeyNumbers
@@ -317,6 +317,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--no-figures", action="store_true")
     parser.add_argument("--no-kendall", action="store_true", help="Bỏ Kendall τ (kiểm tra độ bền)")
     parser.add_argument("--bi", action="store_true", help="Xuất bảng Power BI vào <out>/bi")
+    parser.add_argument("--drafts", action="store_true", help="Sinh bản nháp báo cáo và nội dung slide từ số của lần chạy này")
     return parser.parse_args(argv)
 
 
@@ -352,6 +353,10 @@ def main(argv: list[str] | None = None) -> int:
         make_figures(out, version, df, t, log)
     if args.bi:
         export_bi(df, lookup, out, version, log)
+    if args.drafts:
+        paths = reporting.write_analysis_drafts(out, t, version=version, abt_sha256=sha256_of(Path(args.abt)))
+        log.outputs.extend(path.name for path in paths)
+        log.step("Bản nháp báo cáo và slide", "OK", "Luôn ghi phiên bản và nhãn chưa nghiệm thu")
     write_manifest(out, Path(args.abt), version, df, uncovered, log, started_at, time.perf_counter() - start)
     print(t["m2_key_numbers"][["key", "value", "unit"]].to_string(index=False), flush=True)
     return 1 if log.failed else 0

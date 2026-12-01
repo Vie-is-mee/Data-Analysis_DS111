@@ -38,7 +38,7 @@ def _run(abt_path, out, *extra):
 
 
 def test_run_m2_writes_all_outputs(abt_path, tmp_path):
-    out = _run(abt_path, tmp_path / "full", "--bi")
+    out = _run(abt_path, tmp_path / "full", "--bi", "--drafts")
     for name in ("correlation_results", "partial_correlations", "group_depreciation", "median_curves",
                  "categorical_association", "level_summaries", "common_scale_ranking", "eda_numeric",
                  "eda_categorical", "cleaning_funnel", "m2_key_numbers", "feature_ranking_m2",
@@ -57,6 +57,16 @@ def test_run_m2_writes_all_outputs(abt_path, tmp_path):
     assert "VIN" not in tables["Fact_Listings"].columns
     parity = pd.read_csv(out / "bi" / "dax_parity_check.csv")
     assert parity.loc[parity["filter_name"] == "Toàn bộ", "n_python"].iloc[0] == len(tables["Fact_Listings"])
+    for name in ("m2_report_draft.md", "m2_slide_outline.md"):
+        draft = (out / name).read_text(encoding="utf-8")
+        assert "CHƯA NGHIỆM THU" in draft and "smoke" in draft
+        assert manifest["abt_sha256"] in draft
+        assert "khong-phai-vin-that" not in draft
+        assert name in manifest["outputs"]
+    ranking = pd.read_csv(out / "feature_ranking_m2.csv")
+    source = pd.read_parquet(abt_path)
+    expected_n = ((source["split_set"] == "train") & ~source["cylinders_was_missing"]).sum()
+    assert ranking["n_samples"].eq(expected_n).all()
 
 
 def test_run_m2_is_reproducible(abt_path, tmp_path):
