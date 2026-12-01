@@ -576,3 +576,60 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
   - manifest cũ: dừng với mã 2, có ghi lịch sử, không tạo Workbook;
   - file rỗng hoặc Parquet 0 dòng bị từ chối.
 - 87/87 test PASS (chạy với `-W error::FutureWarning`). md5 cho thấy test không đụng `data/processed` và `workbook/`.
+
+## 01/12 — Sửa PR #9 theo review TV3; cứu 118 tin có title không năm; TV3 khóa manifest V1.0
+**Phản hồi của TV3 (01/12):**
+- Đã khóa manifest V1.0: 193.399 tin, khớp từng byte với bản TV3 tạo lại từ file VIN gửi ngày 28/11.
+- Sheet 06 (M1-10) được duyệt. Kết quả CV ủng hộ dùng **odometer + year_era + seller_type** cho nhánh tuyến tính, TV3 sẽ xác nhận lại trên tập train của V1.0.
+- Đồng ý cứu ~151 tin có title không năm, với điều kiện chỉ điền hãng đang `unknown` và ID, VIN, ngày đăng, split giữ nguyên.
+- PR #9: **yêu cầu sửa** (request changes) 2 điểm, xem dưới.
+
+**1. PR #9 · Lỗi ghi đè V1.0 (TV3 tái hiện được).**
+- Lỗi: chạy `main_pipeline.py --no-manifest` sau khi đã có V1.0 thì cả hai lần đều trả 0, nhưng ABT và Workbook V1.0 bị ghi đè, báo cáo gộp VIN bị xóa. Nguyên nhân: hai chế độ dùng chung đường dẫn đầu ra mặc định.
+- Sửa: đường dẫn mặc định tách theo chế độ.
+  - Bản chính thức ghi vào đường dẫn V1.0.
+  - Bản phát triển ghi vào `data/processed/dev/` và `workbook/Project_Workbook_dev.xlsx`.
+  - Nếu truyền tay đường dẫn V1.0 ở chế độ phát triển, lệnh bị từ chối với mã 4 và không ghi gì.
+- Test hồi quy `test_dev_run_after_v1_never_overwrites_v1_outputs`, dùng đúng đường dẫn mặc định nhưng trỏ vào thư mục tạm:
+  - chạy V1.0 (tự nhận manifest), rồi chạy `--no-manifest`: md5 của cả 7 file V1.0 giữ nguyên, báo cáo VIN vẫn còn;
+  - truyền `--out` V1.0 ở chế độ phát triển: trả mã 4, ABT không đổi.
+
+**2. PR #9 · Trạng thái trong Sheet 00.**
+- Trước đây Workbook ghi trạng thái lần chạy hiện tại là "đang xuất Workbook", trong khi CSV ghi "OK".
+- Nay ghi "OK" trước khi xuất, vì mọi kiểm tra trước đó đã đạt. Ô md5 Workbook ghi "xem m1_run_history.csv", vì một file không chứa được mã băm của chính nó.
+- Nếu bước kiểm file sau khi xuất phát hiện lỗi, CSV được ghi lại thành "LỖI file rỗng".
+- Dưới bảng lịch sử ở Sheet 00 có thêm một câu nói rõ CSV là bản cuối.
+
+**3. Cứu hãng từ title không có năm** (bước cuối của `rescue_manufacturer`, nguồn riêng `title_no_year`).
+- Chỉ điền hãng còn thiếu, khớp tên hãng ở đầu title đã làm sạch.
+- Bỏ các tên mơ hồ: smart (smart key), mini (mini bike), mercury (động cơ thuyền), austin (thành phố), ram, international, workhorse... Bỏ thêm các khóa ngắn dưới 4 ký tự (mg, ud, kw, mb, geo...).
+- **Giữ nguyên tập dòng ngay trong code:** `title_no_year` vẫn thuộc phạm vi bộ lọc "không phải ô tô" như khi còn là `none`. Kiểm trên dữ liệu thật: `vin_candidates` **giống hệt** bản đã gửi TV3 (271.812 dòng), nên manifest V1.0 vẫn khớp.
+- Kết quả: cứu **118 tin**, chủ yếu mercedes-benz 26, chevrolet 14, ford 13, toyota 8. `unknown` giảm 901 → **783** (0,29%). Ước tính 151 tin ban đầu tính cả các tên mơ hồ, giờ bị loại có chủ đích.
+- Hạn chế: "honda ct90" là xe máy nhưng được gán honda, và một tin quảng cáo liệt kê nhiều hãng được gán jeep. Cả hai không chứa từ khóa phi ô tô nên trước đây cũng không bị loại; tập dòng không đổi.
+- Test thêm 3 ca: title không năm được cứu; title không năm nhưng là RV vẫn bị loại; tên mơ hồ "smart" không được cứu.
+
+**Kiểm tra.**
+- 88/88 test PASS với `-W error::FutureWarning`. md5 cho thấy test không đụng `data/processed` và `workbook/`.
+
+**Việc tiếp:** nhận file `split_manifest_v1.parquet` của TV3, đặt vào `data/processed/`, chạy `python -X utf8 main_pipeline.py` để ra ABT V1.0 (M1-11). Kiểm 193.399 dòng, validator, báo cáo gộp VIN, rồi gửi TV2/TV3.
+
+## 01/12 (chiều) — M1-11: xuất ABT V1.0 với manifest của TV3
+- Nhận `split_manifest_v1.parquet` (md5 `da16316d…`): 193.399 tin, 3 cột (`listing_id`, `vehicle_group_id`, `split_set`), không trùng ID, tỉ lệ 70,0/15,0/15,0. Mọi ID đều có trong `vin_candidates`; 78.413 ID của `vin_candidates` không có trong manifest (là các tin bị gộp theo VIN).
+- Chạy `python -X utf8 main_pipeline.py --profile` (chế độ chính thức, tự nhận manifest): thoát mã 0, 41,8 giây, lịch sử chạy dòng 2 ghi "OK".
+- **Kết quả kiểm tra:**
+  - ABT `used_cars_clean_v1.parquet`: **193.399 × 29**. Khớp 1–1 với manifest: không thừa, không thiếu ID, `split_set` trùng manifest ở mọi dòng (train 135.352 · val 29.048 · test 28.999). Không có cột VIN.
+  - Validator 36/36, READY FOR HOT-SWAP.
+  - `vin_candidates_local.parquet` và `vehicles_exp0_thin.csv` giống hệt bản gửi 28/11 (md5 `4ab19ef5…`, `d75efa10…`), nên tập dòng trước khi gộp không đổi.
+  - Báo cáo gộp VIN `m1_vin_report.csv`: dealer 200.578 → 123.590 (−38,4%), private 71.234 → 69.809 (−2,0%), tổng 271.812 → 193.399 (−28,85%). Giá trung vị tổng 12.995 → 10.999 USD: tin đăng lại phần lớn là xe dealer đắt hơn.
+  - Hãng `unknown` còn 762 tin (0,39%). Nguồn hãng: original 186.321 · title 4.586 · model 1.106 · model_name 506 · title_no_year 118.
+  - Mọi file đầu ra khác rỗng. Workbook có 9 sheet. Sheet 00 ghi "OK" kèm ghi chú md5. Sheet 03 có nhận xét gộp VIN theo loại người bán. Sheet 08 chỉ có tiêu đề, phần này của TV3.
+- **Lưu ý truy vết:** lịch sử ghi commit `b9f748c` kèm "có sửa chưa commit", vì bản sửa PR #9 và bước cứu `title_no_year` chưa commit. Sau khi commit nên chạy lại một lần để dòng lịch sử V1.0 trỏ đúng commit sạch. ABT dự kiến không đổi md5.
+- **Sự cố khi xuất (đã sửa):** chạy `--profile` ghi lại `workbook/01_Raw_Profile.csv` từ `profile_raw`, mà hàm này để trống hai cột `keep_drop` và `reason`. Kết quả là toàn bộ quyết định viết tay ở M1-02 (41 cột) bị xóa, Sheet 01 của Workbook mất cột lý do. Phát hiện qua `git status` khi rà diff trước commit.
+  - Khôi phục file từ git.
+  - Thêm `carry_decisions`/`write_profile` trong `raw_profile.py`: ô quyết định trống ở bản mới lấy lại giá trị của bản cũ theo tên cột gốc. Cột gốc mới xuất hiện vẫn để trống và được in cảnh báo. `main_pipeline --profile` và `python -m src.data.raw_profile` đều dùng hàm này.
+  - Test hồi quy `test_profile_rerun_keeps_handwritten_decisions`. Kết quả 89/89 PASS, test không đụng file thật.
+  - Chạy lại V1.0 (lịch sử dòng 3, OK):
+    - `01_Raw_Profile.csv` giữ nguyên từng byte so với git;
+    - Sheet 01 có đủ 41 quyết định;
+    - md5 ABT (`7d728efc…`) và báo cáo VIN không đổi so với dòng 2, cho thấy pipeline tất định.
+  - md5 của `formula_store_v1.joblib` khác giữa hai lần chạy dù nội dung không đổi, vì joblib/pickle không cho ra cùng byte. Khi đối chiếu phiên bản (M1-16) nên dựa vào md5 ABT, không dựa vào md5 FormulaStore.

@@ -153,7 +153,8 @@ NON_CAR_PATTERN = (
 )
 # Chỉ xét dòng chưa xác định được hãng từ tên hãng: 'none' hoặc hãng chỉ suy từ tên model
 # ('charger bass boat' → dodge). Ô tô có hãng rõ mà nhắc 'trailer hitch' không bị đụng tới.
-NON_CAR_SCOPE: frozenset[str] = frozenset({"none", "model_name"})
+# 'title_no_year' cũng xét như trước khi được cứu (vốn là 'none') → tập dòng không đổi, manifest V1.0 vẫn khớp.
+NON_CAR_SCOPE: frozenset[str] = frozenset({"none", "model_name", "title_no_year"})
 
 
 # 'f150 ... trade for motorhome', 'f650 with available trailers': từ khóa sau 'trade for' (thứ

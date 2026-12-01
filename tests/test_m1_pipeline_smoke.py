@@ -246,7 +246,8 @@ def test_condition_missing_and_manufacturer_source(tmp_path):
     assert data.loc[ids[205], "manufacturer_source"] == "none"
     assert data.loc[ids[207], ["manufacturer_clean", "manufacturer_source"]].tolist() == ["peterbilt", "title"]
     assert data.loc[ids[208], ["manufacturer_clean", "manufacturer_source"]].tolist() == ["freightliner", "model"]
-    assert set(data["manufacturer_source"]) <= {"original", "title", "model", "model_name", "none"}
+    assert set(data["manufacturer_source"]) <= {"original", "title", "model", "model_name", "title_no_year",
+                                                "none"}
 
 
 def test_fake_listings_are_dropped_before_vin_export(tmp_path):
@@ -284,6 +285,9 @@ BRAND_CASES: dict[int, tuple[object, str, object]] = {
     409: (pd.NA, "1987 Charger bass boat", "charger bass boat"),  # hãng chỉ suy từ model → vẫn xét
     410: ("ford", "2015 Ford F-250 with camper shell", "f-250"),  # hãng rõ → không đụng tới
     411: (pd.NA, "Yamaha golf cart", "yamaha drive2"),            # nhóm 5: xe golf
+    412: (pd.NA, "Mercedes Benz Sprinter 2004", "sprinter"),      # title không năm (TV3 01/12)
+    413: (pd.NA, "Ford E350 motorhome", pd.NA),                   # title không năm nhưng là RV → vẫn loại
+    414: (pd.NA, "Smart car runs great", pd.NA),                  # tên mơ hồ ('smart key') → không cứu
 }
 
 
@@ -308,7 +312,9 @@ def test_brand_groups_model_name_and_non_car_filter(tmp_path):
     assert got(406) == ["unknown", "none"]
     assert got(408) == ["ford", "model_name"]
     assert got(410) == ["ford", "original"]
-    dropped = {ids[r] for r in (407, 409, 411)}
+    assert got(412) == ["mercedes-benz", "title_no_year"]
+    assert got(414) == ["unknown", "none"]
+    dropped = {ids[r] for r in (407, 409, 411, 413)}
     assert not dropped & set(data.index)
     # Lọc trước bước VIN → xe không phải ô tô không vào danh sách gửi TV3.
     assert not dropped & set(result.vin_candidates["listing_id"])

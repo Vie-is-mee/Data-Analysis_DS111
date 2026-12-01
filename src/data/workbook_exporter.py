@@ -62,7 +62,7 @@ MISSING_METHODS: list[tuple[str, str, str, str]] = [
      "Điền theo nhóm là học từ dữ liệu trước khi chia tập; số dặm tự báo sai không tin cậy",
      "Bài 2 · Xóa dòng"),
     ("manufacturer", "Cứu từ title, rồi từ đầu cột model (gồm hãng xe tải/bus thương mại, hãng cổ, "
-     "sửa lỗi chính tả), rồi suy từ tên dòng xe chỉ thuộc một hãng; còn lại → "
+     "sửa lỗi chính tả), rồi suy từ tên dòng xe chỉ thuộc một hãng, rồi title không có năm; còn lại → "
      "'unknown'; lưu nguồn ở manufacturer_source, "
      "gắn cờ manufacturer_title_conflict khi hãng gốc ≠ hãng trong title",
      "Thiếu không ngẫu nhiên: hãng ngoài danh sách 42 hãng của Craigslist",
@@ -341,7 +341,11 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
     if history is None or history.empty:
         ws.cell(r, 1, "Chưa có lịch sử: chạy python -X utf8 main_pipeline.py để ghi.")
     else:
-        _write_table(ws, history.tail(20), r, max_width=34)
+        r = _write_table(ws, history.tail(20), r, max_width=34)
+        _write_notes(ws, r - 1, [
+            "Bản cuối của lịch sử là data/processed/m1_run_history.csv: có md5 Workbook (Workbook không chứa "
+            "được mã băm của chính nó) và trạng thái được ghi lại nếu bước kiểm file sau khi xuất phát hiện lỗi.",
+        ])
 
     ws = book["01_Raw_Profile"]
     r = _write_table(ws, profile if profile is not None
