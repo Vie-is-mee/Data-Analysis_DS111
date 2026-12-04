@@ -49,11 +49,11 @@ _METRICS = [
     ),
     (
         "Exp5 — Phần dư hao mòn phân cấp",
-        "Khớp đường hao mòn cơ sở (tuổi gãy khúc 15/25, số dặm, xi-lanh) trong từng fold train rồi co mượt Bayes phân cấp 4 tầng (Hãng → Hãng|Kiểu → Hãng|Gốc dòng xe → Hãng|Dòng) theo GroupKFold; so trực tiếp với Target Encoding phẳng.",
+        "Khớp đường hao mòn cơ sở (tuổi gãy khúc 15/25, odometer gốc, xi-lanh) trong từng fold train rồi co mượt Bayes phân cấp 5 tầng (Hãng → Hãng|Kiểu → Hãng|Gốc1 → Hãng|Gốc2 → Hãng|Dòng) kèm nhánh đời xe (Hãng|Gốc1|Đời xe) theo GroupKFold; so trực tiếp với Target Encoding phẳng.",
     ),
     (
         "Tuyến tính theo tham số & Đa thức",
-        "ln(P) = ln(P₀) − k × car_age − β × ln(1 + odometer). Bổ sung car_age² (hồi quy đa thức bậc 2 theo tuổi xe) vẫn tuyến tính theo hệ số và bắt được vùng xe cổ tăng giá.",
+        "Thực nghiệm V1.0 xác nhận ln(P) = ln(P₀) − k×car_age + k₂×car_age² − γ×odometer vượt trội giả thuyết log_odometer ban đầu (tránh điểm đòn bẩy của 1,6% xe <1.000 dặm) và bắt được vùng xe cổ tăng giá.",
     ),
     (
         "VIF và ranking",

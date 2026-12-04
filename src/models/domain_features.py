@@ -12,7 +12,7 @@
      Toàn tập -> Hãng -> Hãng|Kiểu -> Hãng|Gốc1 -> Hãng|Gốc2 -> Hãng|Dòng,
      kèm nhánh phân tầng theo đời xe (`Hãng|Gốc1 -> Hãng|Gốc1|Đời xe`) và địa lý (`Bang -> Vùng`),
      hoàn toàn Out-of-Fold theo `GroupKFold(vehicle_group_id)` -> 0% rò rỉ.
-   - Bước 3: bổ sung độ lệch số dặm so với xe cùng tuổi (`rel_log_odometer_by_age`),
+   - Bước 3: bổ sung độ lệch số dặm so với xe cùng tuổi (`rel_odometer_by_age`),
      độ lệch tuổi trong cùng dòng xe (`rel_age_within_stem`), tần suất & độ phân tán giá nội tại,
      và tương tác tuổi × mỏ neo giá trị.
 """
@@ -49,12 +49,11 @@ WEAR_ADJ_HIER_FEATURES: tuple[str, ...] = (
     "wear_adj_model_premium",
     "wear_adj_stem_era_premium",
     "wear_adj_region_premium",
-    "rel_log_odometer_by_age",
+    "rel_odometer_by_age",
     "rel_age_within_stem",
     "stem_log_freq",
     "stem_price_disp",
     "age_x_model_anchor",
-    "age_x_log_odometer",
 )
 
 _WEAR_BASELINE_COLS: tuple[str, ...] = (
@@ -62,7 +61,7 @@ _WEAR_BASELINE_COLS: tuple[str, ...] = (
     "car_age_squared",
     "age_hinge_15",
     "age_hinge_25",
-    "log_odometer",
+    "odometer",
     "cylinders_num",
 )
 
@@ -190,7 +189,7 @@ class WearAdjustedHierarchicalEncoder(TransformerMixin, BaseEstimator):
         "car_age_squared",
         "age_hinge_15",
         "age_hinge_25",
-        "log_odometer",
+        "odometer",
         "cylinders_num",
     )
 
@@ -295,8 +294,8 @@ class WearAdjustedHierarchicalEncoder(TransformerMixin, BaseEstimator):
         ps = state.map(map_state).fillna(global_mean).to_numpy()
         map_reg = _smooth_toward_parent(region, residual, ps, self.m_fine)
 
-        age_med_odo = frame.groupby("car_age")["log_odometer"].median().to_dict()
-        global_med_odo = float(frame["log_odometer"].median())
+        age_med_odo = frame.groupby("car_age")["odometer"].median().to_dict()
+        global_med_odo = float(frame["odometer"].median())
         stem_med_age = frame.groupby(make_stem1)["car_age"].median().to_dict()
         global_med_age = float(frame["car_age"].median())
         stem_counts = make_stem1.value_counts().to_dict()
@@ -377,8 +376,8 @@ class WearAdjustedHierarchicalEncoder(TransformerMixin, BaseEstimator):
             .fillna(state_dict["global_med_odo"])
             .to_numpy(dtype=float)
         )
-        log_odo = frame["log_odometer"].to_numpy(dtype=float)
-        rel_odo = log_odo - expected_odo
+        odo = frame["odometer"].to_numpy(dtype=float)
+        rel_odo = odo - expected_odo
         age = frame["car_age"].to_numpy(dtype=float)
         rel_age_stem = age - (
             make_stem1.map(state_dict["stem_med_age"])
@@ -401,12 +400,11 @@ class WearAdjustedHierarchicalEncoder(TransformerMixin, BaseEstimator):
                 "wear_adj_model_premium": v_mm.to_numpy(dtype=float),
                 "wear_adj_stem_era_premium": v_s1_era.to_numpy(dtype=float),
                 "wear_adj_region_premium": v_reg.to_numpy(dtype=float),
-                "rel_log_odometer_by_age": rel_odo,
+                "rel_odometer_by_age": rel_odo,
                 "rel_age_within_stem": rel_age_stem,
                 "stem_log_freq": stem_freq,
                 "stem_price_disp": stem_disp,
                 "age_x_model_anchor": age * (v_s1_era.to_numpy(dtype=float) - g),
-                "age_x_log_odometer": age * log_odo,
             },
             index=frame.index,
         )

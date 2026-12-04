@@ -51,7 +51,7 @@ from src.models.split_manifest import (
     validate_split_manifest,
 )
 
-LINEARIZED_NUMERIC = ("car_age", "log_odometer", "miles_per_year", "cylinders_num")
+LINEARIZED_NUMERIC = ("car_age", "odometer", "miles_per_year", "cylinders_num")
 LINEARIZED_NUMERIC_QUADRATIC = (*LINEARIZED_NUMERIC, "car_age_squared")
 _RAW_FEATURES = ("year", "odometer")
 _CV_FIELDS = (
@@ -175,9 +175,11 @@ class AblationExperimentSuite:
         dataset_version: str | None = None,
     ) -> "AblationExperimentSuite":
         """Đọc Parquet đã qua validator và áp dụng cách chia của TV3."""
+        schema_names = set(pq.read_schema(path).names)
         columns = list(REQUIRED_CLEAN_SCHEMA)
-        if "cylinders_was_missing" in pq.read_schema(path).names:
-            columns.append("cylinders_was_missing")
+        for optional_col in ("cylinders_was_missing", "seller_type"):
+            if optional_col in schema_names and optional_col not in columns:
+                columns.append(optional_col)
         data = pd.read_parquet(path, engine="pyarrow", columns=columns)
         raw = None
         if mock:
@@ -516,7 +518,7 @@ class AblationExperimentSuite:
             "OLS",
             LinearRegression(),
             LINEARIZED_NUMERIC,
-            notes="Tuổi và log(1+số dặm), dự báo log(giá).",
+            notes="Tuổi và số dặm gốc (thay log_odometer theo Sheet 06 & CV), dự báo log(giá).",
         )
         quadratic = self._fit(
             "Exp2_Linearized",
@@ -524,18 +526,27 @@ class AblationExperimentSuite:
             LinearRegression(),
             LINEARIZED_NUMERIC_QUADRATIC,
             variant="OLS_AgeSquared",
-            notes="Đối chứng bổ sung car_age², giữ mô hình tuyến tính theo hệ số.",
+            notes="Bổ sung car_age² cùng odometer gốc, giữ mô hình tuyến tính theo hệ số.",
         )
         return primary, quadratic
 
-    def _nominal_columns(self):
+    def _nominal_columns(self, *, is_linear: bool = False):
+        extras: list[str] = []
+        if "seller_type" in self._data.columns:
+            extras.append("seller_type")
+        if is_linear and "year_era" in self._data.columns:
+            extras.append("year_era")
         if self._course_encoding:
-            return (*LOW_CARDINALITY_CATEGORICAL, *HIGH_CARDINALITY_CATEGORICAL), ()
-        return LOW_CARDINALITY_CATEGORICAL, HIGH_CARDINALITY_CATEGORICAL
+            return (
+                *LOW_CARDINALITY_CATEGORICAL,
+                *extras,
+                *HIGH_CARDINALITY_CATEGORICAL,
+            ), ()
+        return (*LOW_CARDINALITY_CATEGORICAL, *extras), HIGH_CARDINALITY_CATEGORICAL
 
     def run_exp3_encoding_comparison(self):
         ordinal = ("condition_clean",)
-        low, high = self._nominal_columns()
+        low, high = self._nominal_columns(is_linear=True)
         nominal = (*low, "title_status_clean")
         naive = self._fit(
             "Exp3A_Naive_Label",
@@ -610,15 +621,15 @@ class AblationExperimentSuite:
             ),
         )
         entries = []
-        low, high = self._nominal_columns()
         for name, estimator in candidates:
             is_linear = name in ("OLS", "Ridge")
+            low, high = self._nominal_columns(is_linear=is_linear)
             strategy = "principled_linear" if is_linear else "principled_tree"
             numeric = LINEARIZED_NUMERIC_QUADRATIC if is_linear else LINEARIZED_NUMERIC
             note = (
-                "Tuyến tính kèm car_age² trên cùng cột nguồn và các fold train của benchmark."
+                "Tuyến tính kèm car_age², odometer gốc, year_era và seller_type trên cùng fold CV."
                 if is_linear
-                else "Dùng cùng cột nguồn và các fold train của benchmark."
+                else "Cây dùng odometer gốc và seller_type (bỏ year_era/car_age² trùng đơn điệu) trên cùng fold CV."
             )
             entries.append(
                 self._fit(
@@ -639,8 +650,10 @@ class AblationExperimentSuite:
         """Đối chứng 2×2: Target Encoding phẳng vs Phần dư hao mòn phân cấp (Group-OOF + Binned Duan)."""
         seed = self.config.random_state
         jobs = 1 if self.fast_mode else -1
-        low, high = self._nominal_columns()
-        nominal = (*low, "title_status_clean")
+        low_lin, high_lin = self._nominal_columns(is_linear=True)
+        low_tree, high_tree = self._nominal_columns(is_linear=False)
+        nominal_lin = (*low_lin, "title_status_clean")
+        nominal_tree = (*low_tree, "title_status_clean")
         lin_numeric = (
             *LINEARIZED_NUMERIC_QUADRATIC,
             *DOMAIN_HINGE_FEATURES,
@@ -737,8 +750,8 @@ class AblationExperimentSuite:
                 numeric,
                 strategy=strategy,
                 ordinal=("condition_clean",),
-                low=nominal,
-                high=high,
+                low=nominal_lin if strategy == "principled_linear" else nominal_tree,
+                high=high_lin if strategy == "principled_linear" else high_tree,
                 notes=note,
                 domain_encoder_mode=enc_mode,
                 use_binned_duan=binned,
