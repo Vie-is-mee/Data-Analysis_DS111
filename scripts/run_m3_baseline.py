@@ -105,6 +105,12 @@ def main(argv=None, *, config: ProjectConfig = CONFIG) -> int:
     summary.to_csv(
         output_config.models_dir / "ablation_summary.csv", index=False, encoding="utf-8-sig"
     )
+    vif.assign(dataset_version=suite.dataset_version).to_csv(
+        output_config.reports_dir / "m3_vif.csv", index=False, encoding="utf-8-sig"
+    )
+    ranking.assign(dataset_version=suite.dataset_version).to_csv(
+        output_config.reports_dir / "m3_feature_ranking.csv", index=False, encoding="utf-8-sig"
+    )
     split_output = output_config.models_dir / "split_assignments.parquet"
     if (
         args.split_manifest is None

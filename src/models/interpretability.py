@@ -52,16 +52,22 @@ def compute_depreciation_slopes(
         mode="wear_adjusted_hierarchical", n_splits=n_splits, random_state=random_state
     )
     oof = encoder.fit_transform(enriched, y_log, groups=groups)
+    oof["odometer_10k"] = oof["odometer"].astype(float) / 10_000.0
+    oof["rel_odometer_10k"] = oof["rel_odometer_by_age"].astype(float) / 10_000.0
     cols = [
         "car_age",
         "age_hinge_15",
         "age_hinge_25",
-        "log_odometer",
-        "rel_log_odometer_by_age",
+        "odometer_10k",
+        "rel_odometer_10k",
         "cylinders_num",
         "wear_adj_model_premium",
         *DOMAIN_TOKEN_FEATURES,
     ]
+    has_dealer = "seller_type" in oof.columns and oof["seller_type"].eq("dealer").any()
+    if has_dealer:
+        oof["is_dealer"] = oof["seller_type"].eq("dealer").astype(float)
+        cols.append("is_dealer")
     X = oof[cols].fillna(0.0)
     model = Ridge(alpha=1.0).fit(X, y_log)
     coefs = dict(zip(cols, model.coef_))
@@ -69,14 +75,22 @@ def compute_depreciation_slopes(
     s0_15 = float(coefs["car_age"])
     s15_25 = float(coefs["car_age"] + coefs["age_hinge_15"])
     s25_plus = float(coefs["car_age"] + coefs["age_hinge_15"] + coefs["age_hinge_25"])
+    c_odo = float(coefs["odometer_10k"])
+    c_rel = float(coefs["rel_odometer_10k"])
     rows = [
         ("Khấu hao tuổi 0–15 năm", "slope_age_0_15", s0_15, (np.exp(s0_15) - 1.0) * 100.0, "%/năm"),
         ("Khấu hao tuổi 15–25 năm", "slope_age_15_25", s15_25, (np.exp(s15_25) - 1.0) * 100.0, "%/năm"),
         ("Tăng giá xe cổ >25 năm", "slope_age_25_plus", s25_plus, (np.exp(s25_plus) - 1.0) * 100.0, "%/năm"),
-        ("Độ lệch số dặm so với xe cùng tuổi", "rel_log_odometer_by_age", float(coefs["rel_log_odometer_by_age"]), np.nan, "log/đơn vị"),
+        ("Khấu hao số dặm (+10.000 dặm)", "odometer_10k", c_odo, (np.exp(c_odo) - 1.0) * 100.0, "%/10k dặm"),
+        ("Độ lệch số dặm so với xe cùng tuổi (+10.000 dặm)", "rel_odometer_10k", c_rel, (np.exp(c_rel) - 1.0) * 100.0, "%/10k dặm"),
         ("Số xi-lanh động cơ", "cylinders_num", float(coefs["cylinders_num"]), (np.exp(coefs["cylinders_num"]) - 1.0) * 100.0, "%/xi-lanh"),
         ("Giá trị nội tại dòng xe (trừ hao mòn)", "wear_adj_model_premium", float(coefs["wear_adj_model_premium"]), np.nan, "hệ số co giãn"),
     ]
+    if has_dealer:
+        c_dealer = float(coefs["is_dealer"])
+        rows.append(
+            ("Phụ trội đại lý so với chính chủ (Dealer vs Private)", "is_dealer", c_dealer, (np.exp(c_dealer) - 1.0) * 100.0, "% giá")
+        )
     token_labels = {
         "tok_performance": "Phụ trội bản thể thao (AMG/GT/911/Raptor...)",
         "tok_heavy_duty": "Phụ trội tải nặng (2500/3500/HD/Cummins...)",
@@ -134,9 +148,9 @@ def _pillar_for_feature(name: str) -> str:
     clean = name.split("__", 1)[-1]
     if clean.startswith(("wear_adj_", "flat_", "stem_", "age_x_model")):
         return "Mã hóa phân cấp phần dư dòng xe & vùng (Exp5)"
-    if clean in ("car_age", "car_age_squared", "age_hinge_15", "age_hinge_25", "rel_age_within_stem"):
+    if clean in ("car_age", "car_age_squared", "age_hinge_15", "age_hinge_25", "rel_age_within_stem") or clean.startswith("year_era_"):
         return "Tuổi xe & Khấu hao 3 chế độ"
-    if clean in ("log_odometer", "miles_per_year", "rel_log_odometer_by_age", "age_x_log_odometer"):
+    if clean in ("odometer", "log_odometer", "miles_per_year", "rel_odometer_by_age", "rel_log_odometer_by_age", "age_x_log_odometer"):
         return "Số dặm & Độ lệch cùng tuổi"
     if clean.startswith("tok_"):
         return "Tín hiệu phiên bản / tải nặng từ tên dòng xe"
@@ -144,6 +158,8 @@ def _pillar_for_feature(name: str) -> str:
         return "Thông số kỹ thuật (động cơ, kiểu dáng, dẫn động)"
     if clean.startswith(("manufacturer_clean_", "state_")):
         return "Hãng xe & Bang (One-Hot)"
+    if clean.startswith("seller_type_"):
+        return "Loại người bán (Dealer vs Private)"
     if clean.startswith(("condition_clean_", "title_status_clean_")):
         return "Tình trạng xe & Pháp lý (Title)"
     return "Khác"

@@ -54,12 +54,12 @@ def test_wear_adjusted_hierarchical_encoder_backoff_and_zero_group_leakage():
     for i in range(60):
         is_porsche = i < 30
         age = int(rng.integers(1, 20))
-        odo = float(np.log1p(age * 10_000 + rng.integers(1_000, 15_000)))
+        odo_raw = float(age * 10_000 + rng.integers(1_000, 15_000))
         model = "911 carrera" if is_porsche else "versa s"
         if i in (0, 1):
             model = "911 rare_trim"
         premium = 0.9 if is_porsche else -0.5
-        log_p = 10.2 - 0.06 * age - 0.1 * odo + premium
+        log_p = 10.2 - 0.06 * age - 0.000004 * odo_raw + premium
         rows.append(
             {
                 "manufacturer_clean": "porsche" if is_porsche else "nissan",
@@ -68,7 +68,8 @@ def test_wear_adjusted_hierarchical_encoder_backoff_and_zero_group_leakage():
                 "state": "ca" if i % 2 == 0 else "tx",
                 "region": "sf bay" if i % 2 == 0 else "dallas",
                 "car_age": age,
-                "log_odometer": odo,
+                "odometer": odo_raw,
+                "log_odometer": float(np.log1p(odo_raw)),
                 "cylinders_num": 6.0 if i % 2 == 0 else 4.0,
                 "group": f"g:{i // 2}",
                 "y": log_p,
@@ -109,6 +110,7 @@ def test_wear_adjusted_hierarchical_encoder_backoff_and_zero_group_leakage():
                     "state": "ca",
                     "region": "unknown_city",
                     "car_age": 5,
+                    "odometer": 25_000.0,
                     "log_odometer": np.log1p(25_000),
                     "cylinders_num": 6.0,
                 },
@@ -119,6 +121,7 @@ def test_wear_adjusted_hierarchical_encoder_backoff_and_zero_group_leakage():
                     "state": "tx",
                     "region": "unknown_city",
                     "car_age": 5,
+                    "odometer": 25_000.0,
                     "log_odometer": np.log1p(25_000),
                     "cylinders_num": 4.0,
                 },
@@ -159,6 +162,11 @@ def test_exp5_runs_with_groups_and_isolates_test(tmp_path):
     path = tmp_path / "mock.parquet"
     data = generate_mock_clean_sample(tmp_path / "absent.csv", path, n_samples=360)
     data["vehicle_group_id"] = "g:" + (data["listing_id"] // 2).astype(str)
+    data["seller_type"] = pd.Series(
+        np.where(data["listing_id"] % 2 == 0, "dealer", "private"),
+        index=data.index,
+        dtype="string",
+    )
     # Re-assign clean group splits
     from src.models.split_manifest import make_split_manifest
 
@@ -180,6 +188,11 @@ def test_exp5_runs_with_groups_and_isolates_test(tmp_path):
     assert entries[1].binned_smearing is not None
     assert entries[3].binned_smearing is not None
     assert entries[4].binned_smearing is not None
+    # Verify V1.0 Sheet 06 feature routing: odometer + seller_type for both, year_era linear-only
+    assert "odometer" in entries[1].feature_names and "seller_type" in entries[1].feature_names
+    assert "year_era" in entries[1].feature_names
+    assert "odometer" in entries[4].feature_names and "seller_type" in entries[4].feature_names
+    assert "year_era" not in entries[4].fitted_pipeline["preprocess"].transformers[1][2]
     winner = suite.evaluate_final()
     assert winner.test_metrics is not None and np.isfinite(winner.test_metrics.rmse)
 
