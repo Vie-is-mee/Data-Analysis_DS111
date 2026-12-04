@@ -686,3 +686,12 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
 - Test `test_selection_table...` kiểm thêm quyết định của year_era và seller_type. 90/90 test PASS, test không đụng file thật.
 - Kiểm trên ABT V1.0 thật: còn 5 dòng "Thử" ở OLS/Ridge và 4 dòng ở cây.
 - TV3 nhờ đổi `RANKING_FEATURES` trong `src/analysis/ranking.py` từ `log_odometer` sang `odometer` cho khớp `LINEARIZED_NUMERIC` mới trên `main`. File này của TV2, nên làm sau khi gộp PR #9, trên nhánh riêng tạo từ `main`, và báo TV2.
+- **Bản V1.0 chốt để bàn giao, thay bản lần chạy 8** (lịch sử chạy dòng 9, 04/12 19:48):
+  - chạy trên commit sạch `a4a3474`; kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1;
+  - md5 ABT `7d728efc…` và báo cáo VIN `1c1b6240…` **không đổi**, vì lần sửa này chỉ chạm vào chữ ở Sheet 05/06;
+  - md5 `m1_transform_log.csv` đổi (`c253b53f…` → `f394c7ee…`): đối chiếu từng ô thì chỉ cột `timestamp` khác;
+  - md5 FormulaStore đổi (`b12a4e1c…` → `edd1a3d2…`): so nội dung thì chỉ khác `created_at`;
+  - md5 Workbook `ca85ff06…`; Sheet 06 ra đúng year_era Giữ/Bỏ, seller_type Giữ/Giữ, odometer Giữ/Giữ;
+  - cập nhật `data/processed/ABT_V1.0_ma_bam.txt` cho lần chạy 9.
+  - Gửi lại TV2/TV3: Workbook, nhật ký, FormulaStore và file mã băm. Parquet và báo cáo VIN không cần gửi lại.
+- Bài học: md5 nhật ký cũng đổi theo mỗi lần chạy (cột `timestamp`), không riêng FormulaStore, nên đối chiếu phiên bản chỉ dựa vào md5 ABT.
