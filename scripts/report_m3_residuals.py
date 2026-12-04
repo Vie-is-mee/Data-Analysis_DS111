@@ -15,7 +15,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
-from matplotlib.ticker import StrMethodFormatter
+from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 import numpy as np
 import pandas as pd
 from scipy.stats import gaussian_kde
@@ -252,7 +252,11 @@ def plot_ablation_summary(summary, out, version):
             for _, row in frame.iterrows()
         ]
         rmses = frame["cv_rmse_mean"].to_numpy(dtype=float)
-        bars = ax_rmse.barh(y_pos, rmses, color=colors, height=0.62)
+        sorted_rmses = np.sort(rmses)
+        second_max = float(sorted_rmses[-2]) if len(sorted_rmses) >= 2 else float(sorted_rmses[-1])
+        clip_rmse = second_max * 1.28 if float(rmses.max()) > second_max * 1.65 else None
+        plot_rmses = np.minimum(rmses, clip_rmse) if clip_rmse is not None else rmses
+        bars = ax_rmse.barh(y_pos, plot_rmses, color=colors, height=0.62)
         ax_rmse.set_yticks(y_pos, labels)
         ax_rmse.invert_yaxis()
         stages = [str(s).split("_", 1)[0] for s in frame.get("experiment_stage", []) if pd.notna(s)]
@@ -262,7 +266,8 @@ def plot_ablation_summary(summary, out, version):
             title=f"Đối chứng {stage_span} ({version})",
         )
         ax_rmse.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
-        ax_rmse.set_xlim(0, float(rmses.max()) * 1.18)
+        x_rmse_max = float(clip_rmse if clip_rmse is not None else rmses.max())
+        ax_rmse.set_xlim(0, x_rmse_max * 1.24)
         ax_rmse.grid(axis="x", linestyle=":", alpha=0.35)
         ax_rmse.legend(
             handles=[
@@ -276,27 +281,49 @@ def plot_ablation_summary(summary, out, version):
             facecolor="white",
             framealpha=0.9,
         )
-        for bar, value in zip(bars, rmses):
+        for bar, value, plotted in zip(bars, rmses, plot_rmses):
+            is_clipped = clip_rmse is not None and value > clip_rmse
             ax_rmse.text(
-                value + float(rmses.max()) * 0.015,
+                plotted + x_rmse_max * 0.015,
                 bar.get_y() + bar.get_height() / 2,
-                f"{value:,.0f}",
+                f"{value:,.0f} →" if is_clipped else f"{value:,.0f}",
                 va="center",
                 fontsize=8.5,
+                color="#991b1b" if is_clipped else "#111827",
+                fontweight="bold" if is_clipped else "normal",
             )
 
         if ncols == 2:
             ax_r2 = axes[1]
             cv_r2 = frame["cv_r2_mean"].to_numpy(dtype=float)
-            if has_train_r2:
-                tr_r2 = frame["train_r2"].to_numpy(dtype=float)
+            tr_r2 = frame["train_r2"].to_numpy(dtype=float) if has_train_r2 else None
+            all_r2 = np.concatenate([cv_r2, tr_r2]) if tr_r2 is not None else cv_r2
+            r2_floor = -0.25 if float(np.nanmin(all_r2)) < -0.35 else None
+            cv_plot = np.maximum(cv_r2, r2_floor) if r2_floor is not None else cv_r2
+            if tr_r2 is not None:
+                tr_plot = np.maximum(tr_r2, r2_floor) if r2_floor is not None else tr_r2
                 h = 0.34
-                ax_r2.barh(y_pos - h / 2, tr_r2, height=h, color="#94a3b8", label="Train R² (USD)")
-                ax_r2.barh(y_pos + h / 2, cv_r2, height=h, color="#0f766e", label="CV R² (USD)")
+                ax_r2.barh(y_pos - h / 2, tr_plot, height=h, color="#94a3b8", label="Train R² (USD)")
+                ax_r2.barh(y_pos + h / 2, cv_plot, height=h, color="#0f766e", label="CV R² (USD)")
                 ax_r2.set_title("Chẩn đoán Underfit / Overfit (Train vs CV R²)")
             else:
-                ax_r2.barh(y_pos, cv_r2, height=0.58, color="#0f766e", label="CV R² (USD)")
+                ax_r2.barh(y_pos, cv_plot, height=0.58, color="#0f766e", label="CV R² (USD)")
                 ax_r2.set_title("Hệ số giải thích CV R² (USD)")
+            if r2_floor is not None:
+                ax_r2.set_xlim(r2_floor - 0.05, max(1.02, float(np.nanmax(all_r2)) + 0.14))
+                for idx, val in enumerate(cv_r2):
+                    if val < r2_floor:
+                        ax_r2.text(
+                            0.02,
+                            y_pos[idx],
+                            f"← CV R²={val:.2f} (thiếu car_age²)",
+                            va="center",
+                            fontsize=8.0,
+                            color="#991b1b",
+                            fontweight="bold",
+                        )
+            else:
+                ax_r2.set_xlim(min(0.0, float(np.nanmin(all_r2)) - 0.05), max(1.02, float(np.nanmax(all_r2)) + 0.14))
             ax_r2.axvline(0, color="#aa3439", linestyle="--", linewidth=1)
             ax_r2.set_yticks(y_pos, [""] * len(labels))
             ax_r2.invert_yaxis()
@@ -327,6 +354,8 @@ def plot_errors(data, out, subtitle):
                 ax.plot([0, upper], [0, upper], color="#aa3439", linestyle="--", linewidth=1)
                 ax.set_aspect("equal", adjustable="box")
             ax.set(xlabel=x_label, ylabel=y_label, title=subtitle)
+            ax.xaxis.set_major_locator(MaxNLocator(nbins=6))
+            ax.yaxis.set_major_locator(MaxNLocator(nbins=6))
             ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
             ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
             fig.colorbar(points, ax=ax, label="Số tin trong ô (thang log)")
