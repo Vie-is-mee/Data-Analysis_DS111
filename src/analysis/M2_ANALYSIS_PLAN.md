@@ -5,6 +5,11 @@
 > Căn cứ: `docs/DATA_CONTRACT.md` 1.1 trên `main` (năm đến 2027, gộp tin đăng lại theo VIN,
 > cờ `condition_missing`, `cylinders_was_missing`, cột `seller_type`).
 
+> **Cập nhật dữ liệu 04/12/2026:** đã tiếp nhận gói ABT V1.0 của M1, kiểm mã băm,
+> chạy lại và đối chiếu Workbook. Xem [kết quả V1.0](M2_V1_RESULTS_20261204.md)
+> và [hướng dẫn chạy có phiếu nhận](M2_HANDOFF.md). Trạng thái kế hoạch phân tích
+> chờ nhóm duyệt ở trên không đồng nghĩa phần Python chưa được triển khai.
+
 ## 1. Câu hỏi nghiên cứu
 
 | Mã | Câu hỏi | Người | Bằng chứng chính |

@@ -23,7 +23,8 @@ def _number(value: object, digits: int = 3) -> str:
 
 
 def write_analysis_drafts(
-    out_dir: Path, tables: dict[str, pd.DataFrame], *, version: str, abt_sha256: str
+    out_dir: Path, tables: dict[str, pd.DataFrame], *, version: str, abt_sha256: str,
+    handoff_verified: bool = False,
 ) -> list[Path]:
     """Chỉ nhận bảng tổng hợp của run_m2, không đọc hoặc sao chép tin đăng gốc."""
     keys = tables["m2_key_numbers"].set_index("key")["value"]
@@ -56,10 +57,18 @@ def write_analysis_drafts(
     if classic is not None:
         direction = "dương" if classic > 0 else "âm" if classic < 0 else "bằng 0"
         era_insight = f"Trong nhóm Classic, hệ số quan sát {direction}; đây là mô tả liên hệ trong mẫu, chưa phải bằng chứng nguyên nhân sưu tầm."
+    source_status = (
+        "Đã đối chiếu mã băm và nhật ký gói bàn giao M1; bản thảo chưa nghiệm thu Gate 3."
+        if handoff_verified else "Chạy lại khi nhận ABT chính thức."
+    )
+    closing_status = (
+        "Đã nhận gói V1.0 của M1 và chạy lại trên ABT đã kiểm mã băm. Còn đối chiếu mô hình TV3,"
+        if handoff_verified else "M1/M3 cần chốt ABT và manifest; M2 chạy lại, đối chiếu key numbers với"
+    )
     header = (
         f"> **BẢN NHÁP — CHƯA NGHIỆM THU.** Dataset: `{version}`.\n"
         f"> SHA-256 ABT: `{abt_sha256}`.\n> Số liệu chỉ có giá trị cho đúng phiên bản này; "
-        "chạy lại khi nhận ABT chính thức. Power BI chưa được kiểm chứng bởi script.\n"
+        f"{source_status} Power BI chưa được kiểm chứng bởi script.\n"
     )
     clusters = tables["group_depreciation"]
     clusters = clusters[(clusters["group_type"] == "cluster") & (clusters["controls"] == "odometer_type")]
@@ -84,7 +93,8 @@ def write_analysis_drafts(
 ## Dữ liệu và phương pháp
 
 Phân tích dùng {value('n_listings', 0)} tin trong ABT do pipeline M1 tạo. Đơn vị là tin
-sau quy tắc lọc/gộp của phiên bản đầu vào; cần M1/M3 xác nhận manifest khi bàn giao.
+sau quy tắc lọc/gộp của phiên bản đầu vào. Nhãn chia tập lấy nguyên từ ABT M1;
+không tự chia lại train/val/test trong pipeline M2.
 Giá là giá rao bán USD, không phải giá giao dịch. Toàn ABT dùng mô tả; ranking hỗ trợ
 lựa chọn mô hình dùng train và chỉ xi-lanh quan sát khi có cờ nguồn hợp lệ.
 
@@ -162,9 +172,10 @@ Dữ liệu cắt ngang trong khoảng thu thập năm 2026: “mất giá” l�
 khai, thiếu trim/option, lịch sử tai nạn và giá giao dịch. Liên hệ không chứng minh
 nhân quả. KTC dùng giả định cấp tin, chưa điều chỉnh mọi phụ thuộc theo người bán.
 
-M1/M3 cần chốt ABT và manifest; M2 chạy lại, đối chiếu key numbers với Workbook,
+{closing_status} Workbook,
 dashboard và slide. Người dùng tự dựng Power BI và kiểm chứng DAX trước Gate 2.
-Tài liệu này chưa chứng nhận V1.0, dashboard hay Gate 3.
+Tài liệu này chưa chứng nhận dashboard hay Gate 3. Việc kiểm mã băm gói M1
+không thay thế kiểm độc lập manifest nhóm xe của TV3.
 """
     slides = f"""# Nội dung slide M2 — ghép theo khung chung của M3
 

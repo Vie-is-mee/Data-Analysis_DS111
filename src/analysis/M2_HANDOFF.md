@@ -1,7 +1,9 @@
 # Bàn giao M2 — phân tích Python và phần người dùng làm trong Power BI
 
-Cập nhật 01/12/2026. Mã dựa trên `main@3e89a68`; kết quả chạy thử là **dev**,
-không chứng nhận ABT V1.0, Gate 2 hoặc Gate 3. Người dùng phụ trách Power BI Desktop.
+Cập nhật 04/12/2026. **Đã tiếp nhận và chạy lại trên ABT V1.0 của M1** từ thư mục
+Drive `4/12`, commit nguồn `ce4ce35`. Năm file khớp MD5 M1 công bố; validator 36/36;
+đối chiếu Workbook 15/15. Chi tiết ở [M2_V1_RESULTS_20261204.md](M2_V1_RESULTS_20261204.md).
+Gate 2 và Gate 3 còn chờ phần BI/mô hình/tích hợp. Người dùng phụ trách Power BI Desktop.
 
 ## Đầu ra đã chuẩn bị
 
@@ -19,25 +21,33 @@ không chứng nhận ABT V1.0, Gate 2 hoặc Gate 3. Người dùng phụ trác
 - Sổ tay [M2_DEFENSE_QA.md](M2_DEFENSE_QA.md) có 12 câu hỏi, câu trả lời ngắn và
   nơi mở bằng chứng. Nội dung slide ghép vào mẫu chung của M3, không cố định số trang.
 
-## Chạy sau khi nhận ABT được M1/M3 xác nhận
+## Chạy với gói V1.0 đã nhận
 
 Từ gốc repo, dùng môi trường đã cài `requirements.txt`. Ví dụ dưới đây dành cho
-ABT thật sự được nhóm gắn phiên bản `v1.0`; thay nhãn nếu tên phiên bản bàn giao khác.
+ABT được M1 gắn phiên bản `v1.0`; thay nhãn và đặc tả kiểm nhận nếu bản bàn giao đổi.
 Lưu đầu ra mỗi phiên bản ở thư mục riêng để còn so sánh, không ghi đè số dev.
 
 ```powershell
+python -X utf8 -m src.analysis.handoff --input-dir data/interim/m1_handoff_20261204 --out data/processed/m1_handoff_receipt.json
 python -X utf8 -m src.core.bootstrap_and_validate validate --parquet data/processed/used_cars_clean_v1.parquet --formula-store data/processed/formula_store_v1.joblib
-python -X utf8 -m src.analysis.run_m2 --abt data/processed/used_cars_clean_v1.parquet --dataset-version v1.0 --transform-log data/processed/m1_transform_log.csv --out outputs/reports/m2_v1 --bi --drafts
-python -X utf8 -m src.analysis.key_numbers compare --old outputs/reports/m2_dev/m2_key_numbers.csv --new outputs/reports/m2_v1/m2_key_numbers.csv --out outputs/reports/m2_v1/version_comparison.csv
+python -X utf8 -m src.analysis.run_m2 --abt data/processed/used_cars_clean_v1.parquet --dataset-version v1.0 --transform-log data/processed/m1_transform_log.csv --handoff-receipt data/processed/m1_handoff_receipt.json --out outputs/reports/m2_v1_20261204 --bi --drafts
+python -X utf8 -m src.analysis.key_numbers compare --old outputs/reports/m2_validation_20261201/m2_dev/m2_key_numbers.csv --new outputs/reports/m2_v1_20261204/m2_key_numbers.csv --out outputs/reports/m2_v1_20261204/dev_to_v1_comparison.csv
 ```
 
-Đường dẫn bản cũ trong lệnh so sánh là ví dụ; dùng đúng bản dev đã lưu. Chỉ chạy
+Đặc tả mã băm ở `M1_V1_HANDOFF_20261204.json`; gói nguồn đủ năm file được giữ trong
+`data/interim/m1_handoff_20261204/`. ABT/log/FormulaStore đã đặt ở `data/processed/`.
+`handoff` kiểm cả mã băm, kích thước và chuỗi dòng/cột trong nhật ký. `run_m2`
+kiểm lại SHA-256 ABT/log, yêu cầu đúng phiên bản và giữ phiếu nhận trong manifest.
+Chỉ chạy
 phân tích sau khi validator PASS. Kiểm tra `run_manifest.json`: không có FAIL;
 mọi SKIP/WARN được giải thích; `uncovered_brands` rỗng hoặc bảng tra được cập nhật.
 Validator PASS là điều kiện kỹ thuật, chưa tự động biến ABT thành bản chính thức.
 
-Kiểm tra log làm sạch kết thúc ở số dòng ABT; phiên bản, SHA và số dòng trong
-manifest khớp dữ liệu bàn giao. Ranking đối chiếu Sheet 08b của TV3 khi cùng ABT,
+Gói hiện tại có 41 bước, 295.451 → 193.399 dòng × 29 cột. Nhãn chia tập lấy nguyên
+từ ABT M1. **Không dùng lại manifest dev**: so với lần 01/12, 89.389 tin đổi nhãn
+chia tập dù tập ID và số dòng bằng nhau. Ranking V1.0 có 100.667 dòng train quan sát.
+Manifest TV3 gốc chưa nằm trong thư mục bàn giao; mã băm của nó được M1 công bố,
+chưa được kiểm độc lập tại M2. Ranking đối chiếu Sheet 08b của TV3 khi cùng ABT,
 manifest, train và bộ biến; mô tả toàn ABT không dùng làm số ranking train.
 
 ## Những file đưa sang Power BI
@@ -62,7 +72,7 @@ quan hệ 1–nhiều lọc một chiều và các measure. Trang dự báo tùy
 Sau khi điền các cột DAX từ Power BI:
 
 ```powershell
-python -X utf8 -m src.analysis.parity_check --csv dashboard/dax_parity_check.csv --out outputs/reports/m2_v1/dax_parity_result.csv
+python -X utf8 -m src.analysis.parity_check --csv dashboard/dax_parity_check.csv --out outputs/reports/m2_v1_20261204/dax_parity_result.csv
 ```
 
 Mã thoát 0 = các ô đạt; 1 = sai số/đầu vào sai; 2 = còn ô DAX chưa điền. Không
@@ -81,15 +91,15 @@ Model View, tương tác và thời gian lọc trên máy demo; xuất ảnh sau
 |---|---|
 | M2-01 | Có kế hoạch; còn xác nhận của nhóm |
 | M2-03 | Gate 1 đã đạt; đã bổ sung sửa phần dư suy biến |
-| M2-04/05/06/07/18/19/20 | Có mã và kiểm thử; số dev; chạy lại và diễn giải trên ABT chốt |
+| M2-04/05/06/07/18/19/20 | Đã chạy trên ABT V1.0 đã kiểm mã băm; còn biên tập diễn giải và đối chiếu M3 |
 | M2-02/08/09 | Dữ liệu/DAX/tài liệu sẵn; người dùng dựng và kiểm chứng Power BI |
-| M2-10 | Chờ ABT chính thức rồi chạy lại theo lệnh trên |
+| M2-10 | Đã đổi nguồn Python và xuất dữ liệu BI V1.0; người dùng refresh `.pbix` |
 | M2-11 | Tùy chọn, chờ dự báo test TV3; không chặn hai trang lõi |
-| M2-12/13/21 | Có tài liệu, hình và key numbers dev; hoàn thiện theo số đã khóa |
-| M2-22 | Có báo cáo/slide nháp tự sinh và 12 câu vấn đáp; còn biên tập/tích hợp |
+| M2-12/13/21 | Có tài liệu, 12 hình và key numbers V1.0; Gate 3 chung chưa khóa |
+| M2-22 | Có báo cáo/slide nháp V1.0 và 12 câu vấn đáp; còn biên tập/tích hợp |
 | M2-14/15/16 | Chờ kiểm tra hiệu năng Power BI, diễn tập và đóng gói cuối |
 
 M2-17…M2-22 là mã bổ sung trong kế hoạch, chưa được thêm vào bảng 16 việc hiện tại.
 Không quy đổi “có mã” thành 100% cho các việc còn nghiệm thu, BI hoặc dữ liệu thật.
-Kế hoạch: nhận V1.0 ngày 05/12, đối chiếu DAX trước 07/12, khóa số 11/12,
+Đã nhận V1.0 ngày 04/12. Kế hoạch còn lại: đối chiếu DAX trước 07/12, khóa số 11/12,
 kiểm tra demo 15/12, diễn tập trước 19/12 và nộp 20/12.

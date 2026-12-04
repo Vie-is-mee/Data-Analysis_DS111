@@ -1,0 +1,19 @@
+{
+  "dataset_version": "v1.0",
+  "source_folder": "https://drive.google.com/drive/folders/1wmPXwP2XGNK0xDRwEMkAw2bqskD91IxE",
+  "source_commit": "ce4ce35",
+  "source_run": "main_pipeline run 8, 2026-12-01 17:39 Asia/Bangkok",
+  "manifest_md5_declared_by_m1": "da16316ded4e510f7f3e8f761af75bec",
+  "files": {
+    "used_cars_clean_v1.parquet": {"md5": "7d728efc010e83386da6f2f4b555188b", "bytes": 6819019},
+    "m1_transform_log.csv": {"md5": "c253b53fcddfce8d6256d3f572d813d3", "bytes": 8537},
+    "formula_store_v1.joblib": {"md5": "b12a4e1ccb8d964ee8557c80bc20a922", "bytes": 5765111},
+    "m1_vin_report.csv": {"md5": "1c1b62404cea4f28de4108eaf39fcb66", "bytes": 458},
+    "Project_Workbook.xlsx": {"md5": "049f3822590280e4203edd6b223b96ca", "bytes": 85629}
+  },
+  "abt": {
+    "filename": "used_cars_clean_v1.parquet", "rows": 193399, "columns": 29,
+    "split_counts": {"train": 135352, "val": 29048, "test": 28999}
+  },
+  "transform_log": {"filename": "m1_transform_log.csv", "steps": 41, "raw_rows": 295451}
+}

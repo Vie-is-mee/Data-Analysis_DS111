@@ -1,5 +1,10 @@
 # Power BI · Mô hình dữ liệu và DAX measures (TV2)
 
+Nguồn V1.0 đã kiểm nhận ngày 04/12/2026: `outputs/reports/m2_v1_20261204/bi/`.
+Khi dựng/refresh dashboard, dùng toàn bộ bảng cùng thư mục này và ghi phiên bản `v1.0`.
+Phiếu nhận M1 và mã băm ABT nằm trong `run_manifest.json` ở thư mục cha.
+Các cột DAX chưa được điền; phần này vẫn cần kiểm chứng trực tiếp trong Power BI.
+
 > Bản văn bản của mọi measure trong `UsedCars_Analytics.pbix`. File `.pbix` là nhị phân và bị Git bỏ qua,
 > nên nhóm review DAX qua file này. Dữ liệu nạp từ `outputs/reports/m2/bi/`, do
 > `python -X utf8 -m src.analysis.run_m2 --bi` tạo (hoặc thư mục `m2_dev/bi/` trong output của kernel Kaggle `01_DS111`).

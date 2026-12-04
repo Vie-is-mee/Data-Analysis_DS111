@@ -8,6 +8,7 @@ import pytest
 
 from src.analysis import bi_export, run_m2
 from src.analysis.key_numbers import compare_key_numbers
+from src.analysis.handoff import file_hash, verify_handoff
 from src.core.bootstrap_and_validate import generate_mock_clean_sample
 
 
@@ -26,6 +27,7 @@ def abt_path(tmp_path_factory):
     pd.DataFrame({
         "step": ["01_load", "02_missing"], "sheet": ["00_Log", "02_Missing"], "action": ["Đọc", "Lọc"],
         "reason": ["", ""], "rows_before": [2000, 2000], "rows_after": [2000, 1500],
+        "cols_before": [len(frame.columns)] * 2, "cols_after": [len(frame.columns)] * 2,
     }).to_csv(root / "log.csv", index=False)
     return path
 
@@ -38,7 +40,18 @@ def _run(abt_path, out, *extra):
 
 
 def test_run_m2_writes_all_outputs(abt_path, tmp_path):
-    out = _run(abt_path, tmp_path / "full", "--bi", "--drafts")
+    source = pd.read_parquet(abt_path)
+    log_path = abt_path.parent / "log.csv"
+    spec = {"dataset_version": "smoke",
+            "files": {p.name: {"bytes": p.stat().st_size, "md5": file_hash(p, "md5")}
+                      for p in (abt_path, log_path)},
+            "abt": {"filename": abt_path.name, "rows": len(source), "columns": len(source.columns),
+                    "split_counts": source["split_set"].value_counts().to_dict()},
+            "transform_log": {"filename": log_path.name, "steps": 2, "raw_rows": 2000}}
+    receipt = verify_handoff(abt_path.parent, spec)
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+    out = _run(abt_path, tmp_path / "full", "--bi", "--drafts", "--handoff-receipt", str(receipt_path))
     for name in ("correlation_results", "partial_correlations", "group_depreciation", "median_curves",
                  "categorical_association", "level_summaries", "common_scale_ranking", "eda_numeric",
                  "eda_categorical", "cleaning_funnel", "m2_key_numbers", "feature_ranking_m2",
@@ -47,6 +60,7 @@ def test_run_m2_writes_all_outputs(abt_path, tmp_path):
     manifest = json.loads((out / "run_manifest.json").read_text(encoding="utf-8"))
     assert manifest["dataset_version"] == "smoke" and "VIN" not in manifest["abt_columns"]
     assert not [step for step in manifest["steps"] if step["status"] == "FAIL"]
+    assert manifest["handoff_receipt"] == receipt
     assert len(list((out / "figures").glob("eda_*.png"))) >= 10
     key = pd.read_csv(out / "m2_key_numbers.csv")
     assert set(key["dataset_version"]) == {"smoke"} and key["key"].is_unique
@@ -63,8 +77,8 @@ def test_run_m2_writes_all_outputs(abt_path, tmp_path):
         assert manifest["abt_sha256"] in draft
         assert "khong-phai-vin-that" not in draft
         assert name in manifest["outputs"]
+        assert "Đã đối chiếu mã băm" in draft
     ranking = pd.read_csv(out / "feature_ranking_m2.csv")
-    source = pd.read_parquet(abt_path)
     expected_n = ((source["split_set"] == "train") & ~source["cylinders_was_missing"]).sum()
     assert ranking["n_samples"].eq(expected_n).all()
 
