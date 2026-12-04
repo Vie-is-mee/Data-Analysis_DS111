@@ -28,6 +28,7 @@ from src.analysis import association, bi_export, confounding, eda_summary, figur
 from src.analysis import group_analysis as ga
 from src.analysis.correlation_engine import correlate_by_group, correlate_pairs, partial_table
 from src.analysis.key_numbers import KeyNumbers
+from src.analysis.handoff import bind_receipt
 
 DEFAULT_OUT = CONFIG.reports_dir / "m2"
 REQUIRED_COLUMNS: tuple[str, ...] = (
@@ -290,7 +291,7 @@ def export_bi(df: pd.DataFrame, lookup: pd.DataFrame, out_dir: Path, version: st
 
 
 def write_manifest(out: Path, abt: Path, version: str, df: pd.DataFrame, uncovered: list[str],
-                   log: RunLog, started_at: str, seconds: float) -> None:
+                   log: RunLog, started_at: str, seconds: float, receipt: dict | None = None) -> None:
     import matplotlib
     import scipy
     import statsmodels
@@ -303,6 +304,7 @@ def write_manifest(out: Path, abt: Path, version: str, df: pd.DataFrame, uncover
         "versions": {"pandas": pd.__version__, "numpy": np.__version__, "scipy": scipy.__version__,
                      "statsmodels": statsmodels.__version__, "matplotlib": matplotlib.__version__},
         "steps": log.steps, "outputs": sorted(log.outputs),
+        "handoff_receipt": receipt,
     }
     (out / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -318,6 +320,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--no-kendall", action="store_true", help="Bỏ Kendall τ (kiểm tra độ bền)")
     parser.add_argument("--bi", action="store_true", help="Xuất bảng Power BI vào <out>/bi")
     parser.add_argument("--drafts", action="store_true", help="Sinh bản nháp báo cáo và nội dung slide từ số của lần chạy này")
+    parser.add_argument("--handoff-receipt", type=Path, help="Phiếu nhận do src.analysis.handoff tạo; kiểm lại hash ABT/log trước khi chạy")
     return parser.parse_args(argv)
 
 
@@ -327,6 +330,13 @@ def main(argv: list[str] | None = None) -> int:
     log, out = RunLog(), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     version = args.dataset_version or Path(args.abt).stem
+    receipt = None
+    if args.handoff_receipt:
+        receipt = json.loads(args.handoff_receipt.read_text(encoding="utf-8"))
+        bind_receipt(receipt, args.abt, args.transform_log, version)
+        (out / "m1_handoff_receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
+        log.outputs.append("m1_handoff_receipt.json")
+        log.step("Đối chiếu phiếu nhận M1", "OK", "Đúng phiên bản và SHA-256 của ABT/nhật ký")
     df = load_abt(args.abt, log)
     lookup = ga.load_brand_lookup(args.brand_lookup)
     df, uncovered = ga.attach_brand_lookup(df, lookup)
@@ -354,10 +364,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.bi:
         export_bi(df, lookup, out, version, log)
     if args.drafts:
-        paths = reporting.write_analysis_drafts(out, t, version=version, abt_sha256=sha256_of(Path(args.abt)))
+        paths = reporting.write_analysis_drafts(out, t, version=version, abt_sha256=sha256_of(Path(args.abt)),
+                                               handoff_verified=receipt is not None)
         log.outputs.extend(path.name for path in paths)
         log.step("Bản nháp báo cáo và slide", "OK", "Luôn ghi phiên bản và nhãn chưa nghiệm thu")
-    write_manifest(out, Path(args.abt), version, df, uncovered, log, started_at, time.perf_counter() - start)
+    write_manifest(out, Path(args.abt), version, df, uncovered, log, started_at, time.perf_counter() - start, receipt)
     print(t["m2_key_numbers"][["key", "value", "unit"]].to_string(index=False), flush=True)
     return 1 if log.failed else 0
 

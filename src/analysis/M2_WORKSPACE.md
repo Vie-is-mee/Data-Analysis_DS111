@@ -42,3 +42,10 @@ Thêm `--drafts` vào `run_m2` để sinh `m2_report_draft.md` và `m2_slide_out
 từ số của chính lần chạy. Nội dung vấn đáp ở [M2_DEFENSE_QA.md](M2_DEFENSE_QA.md).
 Người dùng phụ trách `.pbix`; sau khi điền DAX vào CSV, dùng
 `python -m src.analysis.parity_check --csv dashboard/dax_parity_check.csv` để đối chiếu.
+
+## ABT V1.0 tiếp nhận ngày 04/12/2026
+
+Đã nhận gói M1, kiểm năm mã băm và chạy lại toàn bộ phần phân tích. Kết quả ở
+`outputs/reports/m2_v1_20261204/`; số liệu, nguồn và giới hạn đối chiếu ở
+[M2_V1_RESULTS_20261204.md](M2_V1_RESULTS_20261204.md). Dùng `handoff.py` và cờ
+`--handoff-receipt` theo hướng dẫn bàn giao để không lẫn ABT/log hoặc nhãn phiên bản.
