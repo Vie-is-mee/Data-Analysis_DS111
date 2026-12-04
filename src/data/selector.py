@@ -48,6 +48,8 @@ MAX_ONEHOT_LEVELS = 1000   # > 1.000 nhãn → One-Hot quá thưa ở nhánh ch�
 CURVE_DELTA = 0.10         # |ρ| − |r| > 0,10 → quan hệ cong (cùng quy tắc với TV2)
 RARE_LEVEL_ROWS = 10       # nhãn < 10 dòng train coi là hiếm
 LOW_ODOMETER = 1_000       # số dặm rất nhỏ: điểm đòn bẩy của log_odometer (TV2 đã nêu)
+# Kết quả CV của TV3 trên train V1.0 (04/12): TV1 không tự đo lại được từ bảng căn cứ nên ghi cố định.
+CV_V1 = "CV của TV3 trên train V1.0 (04/12)"
 ALL_NUMERIC = ["car_age", "car_age_squared", "year", "odometer", "log_odometer",
                "miles_per_year", "cylinders_num"]
 CATEGORICAL = ["manufacturer_clean", "model_clean", "condition_clean", "title_status_clean",
@@ -234,12 +236,12 @@ def selection_evidence(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, li
             r2_era = _r2(y, age, age ** 2, pd.get_dummies(t[col], drop_first=True))
             add(col, group, "ω²", w,
                 f"{text}; thêm vào car_age + car_age²: R² {_pct(r2_poly)} → {_pct(r2_era)} (trùng một phần "
-                "thông tin tuổi xe); CV của TV3 (01/12) ủng hộ cho nhánh tuyến tính, chờ xác nhận trên train V1.0. "
-                "Cây: chỉ là car_age chia khoảng → thừa", TRY, DROP)
+                f"thông tin tuổi xe); {CV_V1}: giảm rõ sai số nhánh tuyến tính. "
+                "Cây: chỉ là car_age chia khoảng → thừa", KEEP, DROP)
         elif col == "seller_type":
             add(col, group, "ω²", w,
-                f"{text}; cột mới của hợp đồng 1.1; CV của TV3 (01/12) ủng hộ cho nhánh tuyến tính, chờ xác nhận trên train V1.0; đại lý và cá nhân bán cơ cấu xe "
-                "khác nhau (xem báo cáo gộp VIN ở Sheet 03)", TRY, TRY)
+                f"{text}; cột mới của hợp đồng 1.1; {CV_V1}: cả hai nhánh mô hình đều tốt lên rõ; "
+                "đại lý và cá nhân bán cơ cấu xe khác nhau (xem báo cáo gộp VIN ở Sheet 03)", KEEP, KEEP)
         elif col == "condition_missing":
             add(col, group, "ω²", w,
                 f"{text}; cờ thiếu (Bài 2 · Missingness Indicator), TV3 đồng ý thử qua CV", TRY, TRY)

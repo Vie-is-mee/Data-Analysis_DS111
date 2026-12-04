@@ -100,8 +100,8 @@ for _c, _v in {
     "cylinders_was_missing": ("Cờ boolean", "Không đưa vào mô hình",
                               "TV3 dùng để điền lại cylinders trong từng fold (học trên train)"),
     "seller_type": ("Định tính không thứ tự, ít nhãn", "One-Hot",
-                    "Hợp đồng 1.1 cho phép private/dealer/unknown; CV của TV3 (01/12) ủng hộ cho nhánh "
-                    "tuyến tính, chờ xác nhận trên train V1.0"),
+                    "Hợp đồng 1.1 cho phép private/dealer/unknown; CV của TV3 trên train V1.0 (04/12) "
+                    "xác nhận giữ cho cả OLS/Ridge và cây"),
     "manufacturer_title_conflict": ("Cờ boolean", "Không đưa vào mô hình", "Dùng để kiểm tra dữ liệu"),
     "price_outlier_iqr": ("Cờ boolean", "Không đưa vào mô hình (dùng để lọc thử train)",
                           "Ngưỡng học trên train; test giữ nguyên"),
@@ -110,10 +110,10 @@ for _c, _v in {
 
 COLUMN_ROLES: dict[str, str] = {
     "listing_id": "Khóa", "price": "Mục tiêu (USD)", "log_price": "Mục tiêu (log)",
-    "split_set": "Chia tập (TV3)", "year_era": "Nhóm phân tích (TV2)",
+    "split_set": "Chia tập (TV3)", "year_era": "Nhóm phân tích (TV2); đặc trưng OLS/Ridge",
     "model_clean": "Mô tả (quá nhiều nhãn)", "region": "Mô tả", "posting_year": "Trung gian",
     "condition_missing": "Cờ (EDA, thử qua CV)", "cylinders_was_missing": "Cờ (TV3 điền lại trong fold)",
-    "seller_type": "Đặc trưng (thử qua CV)", "manufacturer_source": "Truy vết",
+    "seller_type": "Đặc trưng", "manufacturer_source": "Truy vết",
     "manufacturer_title_conflict": "Cờ kiểm tra", "price_outlier_iqr": "Cờ kiểm tra (TV3 thử lọc train)",
 }
 NUMERIC_FEATURES = ["car_age", "car_age_squared", "year", "odometer", "log_odometer", "miles_per_year", "cylinders_num"]
@@ -409,8 +409,9 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
     r = _write_notes(ws, r - 1, [
         "Giữ = đưa vào mô hình; Bỏ = không đưa vào (có lý do định lượng); Thử = TV3 quyết bằng CV; "
         "Mục tiêu = biến cần dự báo.",
-        "CV của TV3 trên v0.9 (01/12) ủng hộ odometer + year_era + seller_type cho nhánh tuyến tính; "
-        "TV3 xác nhận lại trên train V1.0, sau đó TV1 cập nhật cột OLS/Ridge của các dòng 'Thử'.",
+        "CV của TV3 trên train V1.0 (04/12) xác nhận 3 đề xuất: odometer gốc và seller_type làm cả hai nhánh "
+        "tốt lên; year_era giảm rõ sai số OLS/Ridge, cây không cần → đã đổi 'Thử' thành 'Giữ' tương ứng. "
+        "Kết quả chốt trên test V1.0 xem Sheet 08.",
         "Thước đo: r² = Pearson r bình phương (biến số); ω² = η² hiệu chỉnh theo số nhãn (biến phân loại, "
         "bộ máy TV2); R² tăng thêm = R² OLS khi thêm biến trừ R² khi chưa thêm (Bài 5).",
         f"Ngưỡng kinh nghiệm: |r| ≥ {vn_number(selector.DUPLICATE_R, 2)} → trùng thông tin; "

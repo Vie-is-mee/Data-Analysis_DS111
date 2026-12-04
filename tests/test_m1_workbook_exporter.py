@@ -96,6 +96,11 @@ def test_selection_table_covers_every_column_with_train_only_evidence(tmp_path):
     assert pick.loc["price_outlier_iqr", LINEAR] == DROP  # tính từ price → rò rỉ
     assert pick.loc["car_age", LINEAR] == KEEP
     assert pick.loc["car_age_squared", TREE] == DROP   # biến đổi đơn điệu: thừa với cây
+    # CV của TV3 trên train V1.0 (04/12): year_era giữ cho tuyến tính, seller_type giữ cho cả hai nhánh.
+    if "year_era" in pick.index:
+        assert (pick.loc["year_era", LINEAR], pick.loc["year_era", TREE]) == (KEEP, DROP)
+    if "seller_type" in pick.index:
+        assert (pick.loc["seller_type", LINEAR], pick.loc["seller_type", TREE]) == (KEEP, KEEP)
     assert set(vif["Bộ biến"].str[:2]) == {"1.", "2.", "3."} and len(notes) >= 3
 
     # Căn cứ chọn biến chỉ dùng train: đổi giá val/test không làm đổi số liệu (trừ split_set, đo toàn ABT).

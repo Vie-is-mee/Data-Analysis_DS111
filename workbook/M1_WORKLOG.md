@@ -661,3 +661,28 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
 - Test mới `test_proofread_fixes_v1`. 90/90 test PASS với `-W error::FutureWarning`, test không đụng file thật.
 - Xuất lại V1.0 (lịch sử dòng 7): kiểm định 36/36, md5 ABT `7d728efc…` **không đổi**, vì các sửa chỉ chạm vào chữ.
 - **Việc tiếp:** sau khi commit, chạy lại một lần trên commit sạch rồi mới gửi Workbook. Khi TV3 xác nhận CV trên V1.0 thì đổi "Thử" → "Giữ" cho year_era và seller_type ở cột OLS/Ridge của Sheet 06.
+- **Bản V1.0 chốt để bàn giao, thay bản 17:19** (lịch sử chạy dòng 8, 01/12 17:39):
+  - chạy trên commit sạch `ce4ce35`, gồm cả phần đọc soát M1-12;
+  - kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1; md5 ABT `7d728efc…` không đổi;
+  - md5 Workbook `049f3822…`; Sheet 01 đủ 41 quyết định.
+  - Gửi TV2/TV3 bản này, không gửi bản 17:19.
+
+## 04/12 — Gửi gói ABT V1.0 cho TV2
+- TV2 xin gói V1.0 để chạy lại phân tích và Power BI: Parquet, transform log cùng lần chạy, FormulaStore, Workbook, kèm nhãn phiên bản, mã băm và xác nhận đã dùng manifest chính thức của TV3.
+- Kiểm lại: cả 5 file đều từ lần chạy 8 (01/12 17:39, commit `ce4ce35`) và chưa đổi từ đó. Nhật ký 41 bước kết thúc ở 193.399 dòng, đúng bằng số dòng ABT, nên là cùng một lần chạy.
+- Tạo `data/processed/ABT_V1.0_ma_bam.txt` (gitignored) ghi nhãn phiên bản, md5 manifest, số dòng theo split, md5 và kích thước từng file, để gửi kèm gói. Thêm `m1_transform_log.csv` (md5 `c253b53f…`) vào gói, vì trước đó chưa có trong danh sách gửi.
+
+## 04/12 (chiều) — TV3 xác nhận CV trên V1.0, cập nhật Sheet 06
+- TV3 chạy CV trên train V1.0 cho 3 đề xuất của TV1 ở Sheet 06:
+  - `odometer` gốc: cả hai nhánh mô hình tốt lên; TV3 bỏ giả thuyết `log_odometer` (điểm đòn bẩy của 1,6% xe < 1.000 dặm), đúng như Sheet 06 đã chỉ ra;
+  - `seller_type`: cả hai nhánh tốt lên rõ;
+  - `year_era`: giảm mạnh sai số OLS/Ridge, cây không cần.
+- Kết quả TV3 chốt trên test V1.0 (28.999 xe): R² = 81,5%, RMSE = 6.375 USD, MAE = 3.244 USD (tốt hơn bản cũ khoảng 137 USD).
+- Sửa ở code sinh Sheet 06, không sửa tay trong Workbook:
+  - `year_era`: OLS/Ridge "Thử" → "Giữ", cây vẫn "Bỏ";
+  - `seller_type`: "Thử" → "Giữ" ở cả hai nhánh; vai trò "Đặc trưng (thử qua CV)" → "Đặc trưng";
+  - `odometer` đã là "Giữ/Giữ" từ trước; `log_odometer` giữ "Thử/Bỏ" vì TV3 chưa yêu cầu đổi;
+  - ghi chú Sheet 06 và Sheet 05 ghi kết quả CV ngày 04/12 thay cho câu "chờ xác nhận".
+- Test `test_selection_table...` kiểm thêm quyết định của year_era và seller_type. 90/90 test PASS, test không đụng file thật.
+- Kiểm trên ABT V1.0 thật: còn 5 dòng "Thử" ở OLS/Ridge và 4 dòng ở cây.
+- TV3 nhờ đổi `RANKING_FEATURES` trong `src/analysis/ranking.py` từ `log_odometer` sang `odometer` cho khớp `LINEARIZED_NUMERIC` mới trên `main`. File này của TV2, nên làm sau khi gộp PR #9, trên nhánh riêng tạo từ `main`, và báo TV2.
