@@ -246,7 +246,8 @@ def test_condition_missing_and_manufacturer_source(tmp_path):
     assert data.loc[ids[205], "manufacturer_source"] == "none"
     assert data.loc[ids[207], ["manufacturer_clean", "manufacturer_source"]].tolist() == ["peterbilt", "title"]
     assert data.loc[ids[208], ["manufacturer_clean", "manufacturer_source"]].tolist() == ["freightliner", "model"]
-    assert set(data["manufacturer_source"]) <= {"original", "title", "model", "model_name", "none"}
+    assert set(data["manufacturer_source"]) <= {"original", "title", "model", "model_name", "title_no_year",
+                                                "none"}
 
 
 def test_fake_listings_are_dropped_before_vin_export(tmp_path):
@@ -284,6 +285,9 @@ BRAND_CASES: dict[int, tuple[object, str, object]] = {
     409: (pd.NA, "1987 Charger bass boat", "charger bass boat"),  # hãng chỉ suy từ model → vẫn xét
     410: ("ford", "2015 Ford F-250 with camper shell", "f-250"),  # hãng rõ → không đụng tới
     411: (pd.NA, "Yamaha golf cart", "yamaha drive2"),            # nhóm 5: xe golf
+    412: (pd.NA, "Mercedes Benz Sprinter 2004", "sprinter"),      # title không năm (TV3 01/12)
+    413: (pd.NA, "Ford E350 motorhome", pd.NA),                   # title không năm nhưng là RV → vẫn loại
+    414: (pd.NA, "Smart car runs great", pd.NA),                  # tên mơ hồ ('smart key') → không cứu
 }
 
 
@@ -308,7 +312,9 @@ def test_brand_groups_model_name_and_non_car_filter(tmp_path):
     assert got(406) == ["unknown", "none"]
     assert got(408) == ["ford", "model_name"]
     assert got(410) == ["ford", "original"]
-    dropped = {ids[r] for r in (407, 409, 411)}
+    assert got(412) == ["mercedes-benz", "title_no_year"]
+    assert got(414) == ["unknown", "none"]
+    dropped = {ids[r] for r in (407, 409, 411, 413)}
     assert not dropped & set(data.index)
     # Lọc trước bước VIN → xe không phải ô tô không vào danh sách gửi TV3.
     assert not dropped & set(result.vin_candidates["listing_id"])
@@ -360,3 +366,24 @@ def test_raw_profile_has_decision_columns(tmp_path):
     # Sheet 01 lên Git → không được lộ SĐT/URL/VIN trong cột ví dụ.
     assert "555-0142" not in profile.loc["description", "example_values"]
     assert "example.invalid" not in profile.loc["url", "example_values"]
+
+
+def test_log_chain_has_no_hidden_steps_and_every_step_has_basis(tmp_path):
+    """M1-12: mỗi xử lý có hành động, cơ sở, tác động; không bước nào làm đổi dòng/cột mà không ghi log."""
+    from src.data.workbook_notes import NO_BASIS, readable_log
+
+    raw_csv = tmp_path / "vehicles.csv"
+    _fake_raw().to_csv(raw_csv, index=False)
+    first, _, second = _two_pass(raw_csv)
+    for result in (first, second):
+        log = result.log.to_dataframe()
+        # Dòng/cột trước của bước sau = dòng/cột sau của bước trước.
+        assert (log["rows_before"].iloc[1:].to_numpy() == log["rows_after"].iloc[:-1].to_numpy()).all()
+        assert (log["cols_before"].iloc[1:].to_numpy() == log["cols_after"].iloc[:-1].to_numpy()).all()
+        assert log["rows_after"].iloc[-1] == len(result.data)
+        assert log["cols_after"].iloc[-1] == result.data.shape[1]
+        assert log["action"].str.startswith("Tạo đặc trưng").sum() == len(FEATURES)
+        assert log["action"].str.contains("Gộp tin đăng lại").any() == (result is second)
+        nice = readable_log(log)
+        assert not nice["Căn cứ"].eq(NO_BASIS).any(), nice.loc[nice["Căn cứ"].eq(NO_BASIS), "Hành động"].tolist()
+        assert nice["Tác động"].str.len().gt(0).all() and log["reason"].str.len().gt(0).all()

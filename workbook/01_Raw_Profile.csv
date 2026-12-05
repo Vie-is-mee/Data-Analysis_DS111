@@ -25,7 +25,7 @@ state,string,False,295451,0,0.0,51,ca | tx | oh | ny | ga,giữ,"Mã bang, 51 nh
 lat,string,True,295451,149,0.05,37561,[ẩn: có thể chứa dữ liệu cá nhân],bỏ,Vị trí đã thể hiện bằng state/region
 long,string,True,295451,149,0.05,37958,[ẩn: có thể chứa dữ liệu cá nhân],bỏ,Vị trí đã thể hiện bằng state/region
 posting_date,string,False,295451,0,0.0,278467,2026-11-02T19:24:16-0800 | 2026-11-02T19:23:52-0800 | 2026-11-02T19:22:44-0800 | 2026-11-02T19:22:42-0800 | 2026-11-02T19:21:10-0800,giữ,Lấy posting_year; mọi tin đăng 30/09–03/11/2026
-seller_type,string,False,295451,0,0.0,2,dealer | owner,giữ (phụ trợ làm sạch),"Đại lý/chính chủ — biến có ý nghĩa giá nhưng chưa có trong hợp đồng, đề xuất thêm"
+seller_type,string,False,295451,0,0.0,2,dealer | owner,giữ,"Đại lý/chính chủ (owner → private); đã vào hợp đồng 1.1 (cột tùy chọn), dùng cho báo cáo gộp VIN và CV của TV3"
 title,string,False,295451,5,0.0,161273,2022 Ford Explorer ST | 69 VW Bug All Original Runs and drives current registration | 2016 Land Rover Range Rover Sport 3.0L V6 Supercharged HSE | 1974 Cadillac Eldorado Convertible | 2009 Dodge Challenger SRT8,giữ (phụ trợ làm sạch),Tiêu đề tin; có thể cứu manufacturer bị thiếu (vd '2022 Ford Explorer ST')
 updated_date,string,False,295451,179711,60.83,112386,2026-11-02T19:22:45-0800 | 2026-11-02T19:19:33-0800 | 2026-11-02T19:16:02-0800 | 2026-11-02T19:06:20-0800 | 2026-11-02T18:58:18-0800,bỏ,"Thiếu 60,8%; không cần cho định giá"
 address_street,string,False,295451,138758,46.96,11003,[ẩn: có thể chứa dữ liệu cá nhân],bỏ,"Dữ liệu địa chỉ cá nhân/đại lý, thiếu 47%"

@@ -503,3 +503,234 @@ Yêu cầu (bảng theo dõi): "Loại cột không có ý nghĩa, phân tích V
 - Hạn chế:
   - R² ở đây là R² OLS **trên train**, chưa phải CV, nên chỉ là căn cứ ban đầu. Kết luận cuối cùng là thí nghiệm của TV3 (Exp 1–4).
   - Ngưỡng 0,99 / 1% / 0,5 điểm / 1.000 nhãn là ngưỡng kinh nghiệm và được ghi ngay dưới bảng.
+
+## 29/11 — M1-12 · Diễn giải Sheet 00–05: mỗi xử lý có hành động, cơ sở và tác động
+Tiêu chí (bảng theo dõi): "Mỗi xử lý có hành động, cơ sở và tác động số dòng/cột".
+
+**1. Log không còn bước ẩn.**
+- Trước đây, bước tạo 6 đặc trưng và bước gán `split_set` không ghi log, nên số cột nhảy 33 → 40 mà không có dòng nào giải thích. Nay:
+  - `feature_engineer.run` ghi một dòng cho mỗi công thức (+1 cột), lý do lấy từ FormulaStore;
+  - pipeline ghi thêm dòng "Gán split_set train/val/test" kèm tỷ lệ và nguồn chia tập (manifest hoặc theo ID).
+- Sửa `parse_dates`: dòng log ghi 31 → 31 cột, nay đúng là 30 → 31.
+- Test `test_log_chain_has_no_hidden_steps_and_every_step_has_basis` kiểm trên cả 2 lượt:
+  - dòng/cột "trước" của mỗi bước bằng dòng/cột "sau" của bước trước;
+  - bước cuối khớp kích thước ABT;
+  - bước nào cũng có căn cứ.
+- Log thật: 39 bước, nối liền 295.451 × 22 → 271.812 × 29.
+
+**2. Sheet 00 có nhật ký đọc được (`workbook_notes.readable_log`).**
+- Các cột: Hành động | Cơ sở (lý do) | **Căn cứ** (slide hoặc hợp đồng, khớp theo loại thao tác) | dòng/cột trước–sau | **Tác động**. Ví dụ tác động: "−12.825 dòng (4,47%)", "+1 cột", "sửa/gắn 6.428 dòng".
+- Sheet 02, 03, 04 dùng cùng bảng này, lọc theo sheet. Sheet 04 có thêm nhật ký tạo đặc trưng.
+
+**3. Câu diễn giải tự sinh ở đầu Sheet 00, 02, 03, 04, 05 và cuối Sheet 01.** Không ghi cứng con số, nên xuất lại trên V1.0 tự đúng. Có thể dùng thẳng cho báo cáo:
+- **Sheet 00:** 295.451 → 271.812 tin (92,0%); 22 → 29 cột. Sheet 02 bỏ 8.242 tin (2,8%), Sheet 03 bỏ 15.397 tin (5,2%). Ba bước bỏ nhiều nhất: lọc miền giá (−12.825), thiếu odometer (−4.023), odometer quay vòng (−2.170).
+- **Sheet 01:** 41 cột gốc, giữ 16, bỏ 25. Liệt kê các cột khuyết ≥ 30% (size, county 100%; condition 45,9%; VIN 41,0%...).
+- **Sheet 02:**
+  - Hãng: 97,0% có sẵn, cứu được 7.361 tin (title 5.596, model 1.256, model_name 509), còn 901 tin `unknown` (0,33%).
+  - condition: thiếu 45,9%.
+  - cylinders: 26,8% giá trị đã điền.
+  - drive: `unknown` 22,5%.
+- **Sheet 03:** lọc tin giả hoặc ngoài phạm vi −751. Giá trung vị 12.995 USD. Cờ IQR 1,64%, đều giữa các tập (train 1,60% / val 1,72% / test 1,72%).
+  - Khi có manifest, Sheet 03 tự thêm câu về gộp VIN theo loại người bán: số dòng, giá trung vị, tỷ trọng tin đại lý.
+  - Câu về hiệu ứng cơ cấu chỉ hiện khi tỷ trọng tin đại lý đổi ≥ 1 điểm.
+- **Sheet 04:**
+  - log_price: skew 2,54 → −0,32.
+  - **log_odometer: skew 0,58 → −4,56**, log làm lệch trái mạnh vì các xe có odometer gần 0. Khớp với phát hiện của Sheet 06.
+  - Phân bố year_era: Classic 6,1%, Old 20,6%, Mid 31,9%, Modern 41,4%.
+- **Sheet 05:** condition `unknown` 45,9%; 70/111 hãng là nhãn hiếm (< 0,1%). Nhắc TV3 kiểm nhãn chưa gặp ở val/test.
+
+**Kiểm tra.**
+- 84/84 test PASS. Số test tăng vì đã gộp `main` có test của TV3. Có thêm test Sheet 00–05 phải có câu diễn giải và có cột Căn cứ/Tác động. md5 cho thấy test không ghi vào `data/processed`.
+- Chạy lại lượt 1: `vin_candidates_local.parquet` và `vehicles_exp0_thin.csv` **giống hệt từng byte** bản đã gửi TV3 (cùng md5), nên không cần gửi lại. Validator 36/36.
+- Workbook xuất lại, đủ 9 sheet.
+- Còn lại của M1-12: khi có ABT V1.0 thì xuất lại và đọc soát câu chữ một lần nữa.
+
+## 29/11 — M1-14 · `main_pipeline.py`: một lệnh chạy từ đầu đến cuối, tự ghi lịch sử
+Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bảng lịch sử biến đổi".
+
+**Lệnh** (từ gốc repo):
+- `python -X utf8 main_pipeline.py`: tự dùng `data/processed/split_manifest_v1.parquet` nếu đã có; chưa có thì chạy bản phát triển.
+- Thêm `--split-manifest <file>` để chỉ định manifest, `--no-manifest` để ép bản phát triển, `--profile` để chạy lại hồ sơ cột gốc (Sheet 01).
+
+**Năm bước** (`src/data/main_pipeline.py`; `main_pipeline.py` ở gốc chỉ gọi vào đây):
+1. Hồ sơ cột gốc. Tùy chọn, vì `workbook/01_Raw_Profile.csv` có trên Git, mặc định không ghi đè.
+2. Làm sạch (`pipeline_m1`): bản chính thức nếu có manifest, bản phát triển nếu chưa.
+3. Kiểm định bàn giao của TV3. **Lỗi thì dừng**, không xuất Workbook.
+4. Xuất Workbook Sheet 00–07, giữ nguyên sheet 08 của TV3.
+5. **Kiểm mọi file đầu ra tồn tại và không rỗng** (0 byte hoặc Parquet 0 dòng đều báo lỗi). Bước này rút từ lần test ghi đè file thật ngày 26/11.
+
+**Lịch sử chạy** `data/processed/m1_run_history.csv` (cục bộ, không lên Git):
+- Mỗi lần chạy thêm một dòng: thời điểm, commit, có sửa chưa commit hay không, chế độ, manifest kèm md5, số dòng gốc/ABT, số cột, số công thức, kết quả kiểm định, md5 của ABT/FormulaStore/VIN/Exp0/Workbook, thời gian, trạng thái.
+- Sheet 00 hiển thị 20 lần chạy gần nhất. Bảng này dùng để đối chiếu phiên bản ở M1-16.
+- Lần chạy lỗi cũng được ghi lại: "LỖI làm sạch" (ví dụ manifest cũ), "LỖI kiểm định", "LỖI file rỗng".
+- Không chứa dữ liệu xe hay VIN, chỉ có đường dẫn tương đối và mã băm.
+
+**Chạy thật (29/11):**
+- Bản phát triển, 31 giây; 295.451 → 271.812 dòng × 29 cột; 6 công thức; kiểm định 36/36; trạng thái OK.
+- md5 của file VIN và Exp0 trùng bản đã gửi TV3.
+- Khi có manifest v1 chỉ cần chạy lại đúng lệnh trên là ra ABT V1.0 (M1-11).
+
+**Kiểm tra.**
+- `tests/test_m1_main_pipeline.py` có 3 test, mọi đầu ra đều trỏ vào tmp:
+  - chạy phát triển rồi chính thức: lịch sử 2 dòng, md5 khớp file, Sheet 00 có bảng lịch sử;
+  - manifest cũ: dừng với mã 2, có ghi lịch sử, không tạo Workbook;
+  - file rỗng hoặc Parquet 0 dòng bị từ chối.
+- 87/87 test PASS (chạy với `-W error::FutureWarning`). md5 cho thấy test không đụng `data/processed` và `workbook/`.
+
+## 01/12 — Sửa PR #9 theo review TV3; cứu 118 tin có title không năm; TV3 khóa manifest V1.0
+**Phản hồi của TV3 (01/12):**
+- Đã khóa manifest V1.0: 193.399 tin, khớp từng byte với bản TV3 tạo lại từ file VIN gửi ngày 28/11.
+- Sheet 06 (M1-10) được duyệt. Kết quả CV ủng hộ dùng **odometer + year_era + seller_type** cho nhánh tuyến tính, TV3 sẽ xác nhận lại trên tập train của V1.0.
+- Đồng ý cứu ~151 tin có title không năm, với điều kiện chỉ điền hãng đang `unknown` và ID, VIN, ngày đăng, split giữ nguyên.
+- PR #9: **yêu cầu sửa** (request changes) 2 điểm, xem dưới.
+
+**1. PR #9 · Lỗi ghi đè V1.0 (TV3 tái hiện được).**
+- Lỗi: chạy `main_pipeline.py --no-manifest` sau khi đã có V1.0 thì cả hai lần đều trả 0, nhưng ABT và Workbook V1.0 bị ghi đè, báo cáo gộp VIN bị xóa. Nguyên nhân: hai chế độ dùng chung đường dẫn đầu ra mặc định.
+- Sửa: đường dẫn mặc định tách theo chế độ.
+  - Bản chính thức ghi vào đường dẫn V1.0.
+  - Bản phát triển ghi vào `data/processed/dev/` và `workbook/Project_Workbook_dev.xlsx`.
+  - Nếu truyền tay đường dẫn V1.0 ở chế độ phát triển, lệnh bị từ chối với mã 4 và không ghi gì.
+- Test hồi quy `test_dev_run_after_v1_never_overwrites_v1_outputs`, dùng đúng đường dẫn mặc định nhưng trỏ vào thư mục tạm:
+  - chạy V1.0 (tự nhận manifest), rồi chạy `--no-manifest`: md5 của cả 7 file V1.0 giữ nguyên, báo cáo VIN vẫn còn;
+  - truyền `--out` V1.0 ở chế độ phát triển: trả mã 4, ABT không đổi.
+
+**2. PR #9 · Trạng thái trong Sheet 00.**
+- Trước đây Workbook ghi trạng thái lần chạy hiện tại là "đang xuất Workbook", trong khi CSV ghi "OK".
+- Nay ghi "OK" trước khi xuất, vì mọi kiểm tra trước đó đã đạt. Ô md5 Workbook ghi "xem m1_run_history.csv", vì một file không chứa được mã băm của chính nó.
+- Nếu bước kiểm file sau khi xuất phát hiện lỗi, CSV được ghi lại thành "LỖI file rỗng".
+- Dưới bảng lịch sử ở Sheet 00 có thêm một câu nói rõ CSV là bản cuối.
+
+**3. Cứu hãng từ title không có năm** (bước cuối của `rescue_manufacturer`, nguồn riêng `title_no_year`).
+- Chỉ điền hãng còn thiếu, khớp tên hãng ở đầu title đã làm sạch.
+- Bỏ các tên mơ hồ: smart (smart key), mini (mini bike), mercury (động cơ thuyền), austin (thành phố), ram, international, workhorse... Bỏ thêm các khóa ngắn dưới 4 ký tự (mg, ud, kw, mb, geo...).
+- **Giữ nguyên tập dòng ngay trong code:** `title_no_year` vẫn thuộc phạm vi bộ lọc "không phải ô tô" như khi còn là `none`. Kiểm trên dữ liệu thật: `vin_candidates` **giống hệt** bản đã gửi TV3 (271.812 dòng), nên manifest V1.0 vẫn khớp.
+- Kết quả: cứu **118 tin**, chủ yếu mercedes-benz 26, chevrolet 14, ford 13, toyota 8. `unknown` giảm 901 → **783** (0,29%). Ước tính 151 tin ban đầu tính cả các tên mơ hồ, giờ bị loại có chủ đích.
+- Hạn chế: "honda ct90" là xe máy nhưng được gán honda, và một tin quảng cáo liệt kê nhiều hãng được gán jeep. Cả hai không chứa từ khóa phi ô tô nên trước đây cũng không bị loại; tập dòng không đổi.
+- Test thêm 3 ca: title không năm được cứu; title không năm nhưng là RV vẫn bị loại; tên mơ hồ "smart" không được cứu.
+
+**Kiểm tra.**
+- 88/88 test PASS với `-W error::FutureWarning`. md5 cho thấy test không đụng `data/processed` và `workbook/`.
+
+**Việc tiếp:** nhận file `split_manifest_v1.parquet` của TV3, đặt vào `data/processed/`, chạy `python -X utf8 main_pipeline.py` để ra ABT V1.0 (M1-11). Kiểm 193.399 dòng, validator, báo cáo gộp VIN, rồi gửi TV2/TV3.
+
+## 01/12 (chiều) — M1-11: xuất ABT V1.0 với manifest của TV3
+- Nhận `split_manifest_v1.parquet` (md5 `da16316d…`): 193.399 tin, 3 cột (`listing_id`, `vehicle_group_id`, `split_set`), không trùng ID, tỉ lệ 70,0/15,0/15,0. Mọi ID đều có trong `vin_candidates`; 78.413 ID của `vin_candidates` không có trong manifest (là các tin bị gộp theo VIN).
+- Chạy `python -X utf8 main_pipeline.py --profile` (chế độ chính thức, tự nhận manifest): thoát mã 0, 41,8 giây, lịch sử chạy dòng 2 ghi "OK".
+- **Kết quả kiểm tra:**
+  - ABT `used_cars_clean_v1.parquet`: **193.399 × 29**. Khớp 1–1 với manifest: không thừa, không thiếu ID, `split_set` trùng manifest ở mọi dòng (train 135.352 · val 29.048 · test 28.999). Không có cột VIN.
+  - Validator 36/36, READY FOR HOT-SWAP.
+  - `vin_candidates_local.parquet` và `vehicles_exp0_thin.csv` giống hệt bản gửi 28/11 (md5 `4ab19ef5…`, `d75efa10…`), nên tập dòng trước khi gộp không đổi.
+  - Báo cáo gộp VIN `m1_vin_report.csv`: dealer 200.578 → 123.590 (−38,4%), private 71.234 → 69.809 (−2,0%), tổng 271.812 → 193.399 (−28,85%). Giá trung vị tổng 12.995 → 10.999 USD: tin đăng lại phần lớn là xe dealer đắt hơn.
+  - Hãng `unknown` còn 762 tin (0,39%). Nguồn hãng: original 186.321 · title 4.586 · model 1.106 · model_name 506 · title_no_year 118.
+  - Mọi file đầu ra khác rỗng. Workbook có 9 sheet. Sheet 00 ghi "OK" kèm ghi chú md5. Sheet 03 có nhận xét gộp VIN theo loại người bán. Sheet 08 chỉ có tiêu đề, phần này của TV3.
+- **Lưu ý truy vết:** lịch sử ghi commit `b9f748c` kèm "có sửa chưa commit", vì bản sửa PR #9 và bước cứu `title_no_year` chưa commit. Sau khi commit nên chạy lại một lần để dòng lịch sử V1.0 trỏ đúng commit sạch. ABT dự kiến không đổi md5.
+- **Sự cố khi xuất (đã sửa):** chạy `--profile` ghi lại `workbook/01_Raw_Profile.csv` từ `profile_raw`, mà hàm này để trống hai cột `keep_drop` và `reason`. Kết quả là toàn bộ quyết định viết tay ở M1-02 (41 cột) bị xóa, Sheet 01 của Workbook mất cột lý do. Phát hiện qua `git status` khi rà diff trước commit.
+  - Khôi phục file từ git.
+  - Thêm `carry_decisions`/`write_profile` trong `raw_profile.py`: ô quyết định trống ở bản mới lấy lại giá trị của bản cũ theo tên cột gốc. Cột gốc mới xuất hiện vẫn để trống và được in cảnh báo. `main_pipeline --profile` và `python -m src.data.raw_profile` đều dùng hàm này.
+  - Test hồi quy `test_profile_rerun_keeps_handwritten_decisions`. Kết quả 89/89 PASS, test không đụng file thật.
+  - Chạy lại V1.0 (lịch sử dòng 3, OK):
+    - `01_Raw_Profile.csv` giữ nguyên từng byte so với git;
+    - Sheet 01 có đủ 41 quyết định;
+    - md5 ABT (`7d728efc…`) và báo cáo VIN không đổi so với dòng 2, cho thấy pipeline tất định.
+  - md5 của `formula_store_v1.joblib` khác giữa hai lần chạy dù nội dung không đổi, vì joblib/pickle không cho ra cùng byte. Khi đối chiếu phiên bản (M1-16) nên dựa vào md5 ABT, không dựa vào md5 FormulaStore.
+- **Bản V1.0 chốt để bàn giao** (lịch sử chạy dòng 4, 01/12 17:19):
+  - chạy trên commit sạch `d2207d0`, cột "có sửa chưa commit" ghi "không";
+  - kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1;
+  - md5 ABT `7d728efc…` không đổi so với các lần chạy trước;
+  - Sheet 01 đủ 41 quyết định giữ/bỏ; `01_Raw_Profile.csv` không đổi so với git.
+  - Gửi TV2/TV3 qua Drive riêng: `used_cars_clean_v1.parquet`, `formula_store_v1.joblib`, `m1_vin_report.csv`, `Project_Workbook.xlsx`.
+
+## 01/12 (tối) — M1-12: đọc soát Sheet 00–06 trên Workbook V1.0
+Đọc toàn bộ chữ của 7 sheet trên Workbook V1.0. Số liệu chính khớp nhau giữa các sheet: 295.451 → 193.399, Sheet 02 bỏ 8.242 + Sheet 03 bỏ 93.810 = 102.052, gộp VIN −78.413, `unknown` 762. Các lỗi tìm thấy đều đã sửa ở phần code sinh câu chữ, không sửa tay trong Workbook:
+
+| # | Sheet | Lỗi | Sửa |
+|---|---|---|---|
+| 1 | 01 | Câu "giữ 16 cột, bỏ 25 cột" **sai**: 6 cột "giữ (phụ trợ làm sạch)" bị đếm là bỏ | Câu mới: "giữ 17 cột làm dữ liệu, 5 cột phụ trợ làm sạch (không bàn giao), bỏ 19 cột"; liệt kê cột chưa có quyết định nếu có |
+| 2 | 01 | Lý do `seller_type` đã cũ ("chưa có trong hợp đồng, đề xuất thêm") | "đã vào hợp đồng 1.1 (cột tùy chọn), owner → private". Quyết định đổi từ "giữ (phụ trợ làm sạch)" thành "giữ", vì seller_type có trong ABT bàn giao (phát hiện ở lần kiểm tra lại) |
+| 3 | 00/02 | Lý do loại dòng thiếu odometer đã cũ ("chưa thống nhất với TV3") | Ghi đúng lý do: điền theo nhóm trước khi chia tập sẽ rò rỉ; tỷ lệ thiếu nhỏ |
+| 4 | 00/03 | Nhãn miền lọc khó đọc: `[500.0, 150000.0]` | `[500; 150.000]`; số trong lý do có dấu chấm nghìn (6.428/10.766, 738/241.427, 1.486) |
+| 5 | 00/03 | Bước bỏ 12 tin hiện "(0,00%)" | "(< 0,01%)" |
+| 6 | 00 | "Tỷ lệ giữ 65.5%" dùng dấu chấm thập phân | 65,5% |
+| 7 | 02 | Số cứu hãng (6.316, đếm trên ABT) không khớp nhật ký (8.763, đếm lúc cứu), không có lời giải thích | Ghi rõ "đếm trên ABT", nhật ký đếm trước các bước lọc và gộp VIN; condition/cylinders cũng ghi "trên ABT" để khỏi lẫn với % khuyết gốc |
+| 8 | 02 | Dòng "fuel / transmission / drive / type" chỉ hiện % khuyết của fuel (0,38) | Hiện khoảng 0,38–23,82; cả cột ghi một kiểu số Việt Nam (45,86 thay vì 45.86) |
+| 9 | 05 | seller_type ghi "3 nhãn" trong khi dữ liệu có 2; manufacturer_clean ghi "~60 hãng" trong khi có 111 nhãn | "ít nhãn" / "nhiều nhãn"; ghi chú hợp đồng cho phép private/dealer/unknown |
+| 10 | 05/06 | seller_type ghi "TV3 chưa thử", vai trò "Mô tả (EDA)" | Thêm kết quả CV của TV3 (01/12) ủng hộ odometer + year_era + seller_type cho nhánh tuyến tính, chờ xác nhận trên V1.0; vai trò "Đặc trưng (thử qua CV)". Cột quyết định vẫn "Thử" cho tới khi TV3 xác nhận |
+| 11 | 00/06 | "7 cột cờ bổ sung", nhưng seller_type và car_age_squared không phải cờ | "7 cột bổ sung" |
+
+- Kiểm tra lại lần 2 (rà toàn bộ diff) tìm thêm 2 lỗi: seller_type bị xếp là phụ trợ (dòng 1–2), cột % khuyết trộn số và chữ (dòng 8). Đã sửa.
+- Test mới `test_proofread_fixes_v1`. 90/90 test PASS với `-W error::FutureWarning`, test không đụng file thật.
+- Xuất lại V1.0 (lịch sử dòng 7): kiểm định 36/36, md5 ABT `7d728efc…` **không đổi**, vì các sửa chỉ chạm vào chữ.
+- **Việc tiếp:** sau khi commit, chạy lại một lần trên commit sạch rồi mới gửi Workbook. Khi TV3 xác nhận CV trên V1.0 thì đổi "Thử" → "Giữ" cho year_era và seller_type ở cột OLS/Ridge của Sheet 06.
+- **Bản V1.0 chốt để bàn giao, thay bản 17:19** (lịch sử chạy dòng 8, 01/12 17:39):
+  - chạy trên commit sạch `ce4ce35`, gồm cả phần đọc soát M1-12;
+  - kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1; md5 ABT `7d728efc…` không đổi;
+  - md5 Workbook `049f3822…`; Sheet 01 đủ 41 quyết định.
+  - Gửi TV2/TV3 bản này, không gửi bản 17:19.
+
+## 04/12 — Gửi gói ABT V1.0 cho TV2
+- TV2 xin gói V1.0 để chạy lại phân tích và Power BI: Parquet, transform log cùng lần chạy, FormulaStore, Workbook, kèm nhãn phiên bản, mã băm và xác nhận đã dùng manifest chính thức của TV3.
+- Kiểm lại: cả 5 file đều từ lần chạy 8 (01/12 17:39, commit `ce4ce35`) và chưa đổi từ đó. Nhật ký 41 bước kết thúc ở 193.399 dòng, đúng bằng số dòng ABT, nên là cùng một lần chạy.
+- Tạo `data/processed/ABT_V1.0_ma_bam.txt` (gitignored) ghi nhãn phiên bản, md5 manifest, số dòng theo split, md5 và kích thước từng file, để gửi kèm gói. Thêm `m1_transform_log.csv` (md5 `c253b53f…`) vào gói, vì trước đó chưa có trong danh sách gửi.
+
+## 04/12 (chiều) — TV3 xác nhận CV trên V1.0, cập nhật Sheet 06
+- TV3 chạy CV trên train V1.0 cho 3 đề xuất của TV1 ở Sheet 06:
+  - `odometer` gốc: cả hai nhánh mô hình tốt lên; TV3 bỏ giả thuyết `log_odometer` (điểm đòn bẩy của 1,6% xe < 1.000 dặm), đúng như Sheet 06 đã chỉ ra;
+  - `seller_type`: cả hai nhánh tốt lên rõ;
+  - `year_era`: giảm mạnh sai số OLS/Ridge, cây không cần.
+- Kết quả TV3 chốt trên test V1.0 (28.999 xe): R² = 81,5%, RMSE = 6.375 USD, MAE = 3.244 USD (tốt hơn bản cũ khoảng 137 USD).
+- Sửa ở code sinh Sheet 06, không sửa tay trong Workbook:
+  - `year_era`: OLS/Ridge "Thử" → "Giữ", cây vẫn "Bỏ";
+  - `seller_type`: "Thử" → "Giữ" ở cả hai nhánh; vai trò "Đặc trưng (thử qua CV)" → "Đặc trưng";
+  - `odometer` đã là "Giữ/Giữ" từ trước; `log_odometer` giữ "Thử/Bỏ" vì TV3 chưa yêu cầu đổi;
+  - ghi chú Sheet 06 và Sheet 05 ghi kết quả CV ngày 04/12 thay cho câu "chờ xác nhận".
+- Test `test_selection_table...` kiểm thêm quyết định của year_era và seller_type. 90/90 test PASS, test không đụng file thật.
+- Kiểm trên ABT V1.0 thật: còn 5 dòng "Thử" ở OLS/Ridge và 4 dòng ở cây.
+- TV3 nhờ đổi `RANKING_FEATURES` trong `src/analysis/ranking.py` từ `log_odometer` sang `odometer` cho khớp `LINEARIZED_NUMERIC` mới trên `main`. File này của TV2, nên làm sau khi gộp PR #9, trên nhánh riêng tạo từ `main`, và báo TV2.
+- **Bản V1.0 chốt để bàn giao, thay bản lần chạy 8** (lịch sử chạy dòng 9, 04/12 19:48):
+  - chạy trên commit sạch `a4a3474`; kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1;
+  - md5 ABT `7d728efc…` và báo cáo VIN `1c1b6240…` **không đổi**, vì lần sửa này chỉ chạm vào chữ ở Sheet 05/06;
+  - md5 `m1_transform_log.csv` đổi (`c253b53f…` → `f394c7ee…`): đối chiếu từng ô thì chỉ cột `timestamp` khác;
+  - md5 FormulaStore đổi (`b12a4e1c…` → `edd1a3d2…`): so nội dung thì chỉ khác `created_at`;
+  - md5 Workbook `ca85ff06…`; Sheet 06 ra đúng year_era Giữ/Bỏ, seller_type Giữ/Giữ, odometer Giữ/Giữ;
+  - cập nhật `data/processed/ABT_V1.0_ma_bam.txt` cho lần chạy 9.
+  - Gửi lại TV2/TV3: Workbook, nhật ký, FormulaStore và file mã băm. Parquet và báo cáo VIN không cần gửi lại.
+- Bài học: md5 nhật ký cũng đổi theo mỗi lần chạy (cột `timestamp`), không riêng FormulaStore, nên đối chiếu phiên bản chỉ dựa vào md5 ABT.
+
+## 05/12 — TV3 duyệt PR #9; log_odometer "Bỏ" ở OLS/Ridge
+- TV3 rà PR #9, gộp thử với `main` không xung đột, test của cả 3 thành viên đều PASS, đồng ý gộp.
+- TV3 nhắn 3 việc:
+  - `RANKING_FEATURES` trong `src/analysis/ranking.py`: TV3 nhờ TV2 tự sửa trong file của TV2, TV1 không đụng tới.
+  - Đưa Workbook mới nhất lên Drive để TV3 ghép lại Sheet 08/08b/08c. Bản TV3 ghép hôm 04/12 lấy từ Workbook 01/12.
+  - CV của TV3: dùng `log_odometer` cùng `odometer` gốc làm RMSE tăng 131 USD, nên đổi `log_odometer` ở cột OLS/Ridge từ "Thử" sang "Bỏ".
+- Sửa `selector.py`:
+  - biến số dặm yếu hơn (`log_odometer` trên V1.0) ghi "Bỏ" ở OLS/Ridge, bằng chứng ghi +131 USD RMSE;
+  - không đưa biến này vào bộ VIF số 2 ("Đề xuất OLS/Ridge (Giữ + Thử)").
+  - Trên ABT V1.0, VIF bộ 2: car_age 17,9; car_age² 13,8; odometer 2,4; miles_per_year 2,4; cylinders_num 1,1.
+- Ghi chú Sheet 06 thêm câu về log_odometer. Test kiểm thêm quyết định này. 90/90 test PASS, test không đụng file thật.
+- Bảng theo dõi, các việc M1 còn lại:
+  - M1-15 V1.1 nếu họp #2 phát hiện lỗi (08–10/12);
+  - M1-16 chạy lại toàn bộ quy trình, đối chiếu phiên bản (11–13/12, Gate 3 ngày 11/12: main_pipeline chạy lại từ đầu không lỗi);
+  - M1-17 rà 9 sheet, số khớp Power BI và slide (14–16/12);
+  - M1-18 đóng gói (19–20/12).
+
+## 05/12 — Dựng Power BI cho TV2 trên dữ liệu BI V1.0, đối chiếu DAX
+- TV2 nhờ dựng `UsedCars_Analytics.pbix` (1 Fact + 4 Dim, 2 trang lõi), điền `dax_parity_check.csv` trước 07/12. Chưa làm trang dự báo.
+- Đọc `M2_HANDOFF.md`, `dax_measures.md`, `dashboard_architecture_doc.md` trên `origin/main` bằng `git show`, không checkout `main`.
+- Giải nén `M2_BI_HANDOFF_V1_20261204.zip` vào thư mục tạm riêng, đọc bằng `python -I`, không chạy gì trong ZIP: 61 file, không có đường dẫn lạ; tài liệu trong ZIP trùng `origin/main` (chỉ khác CRLF). README ghi MD5 ABT `7d728efc…`, khớp V1.0.
+- Kiểm dữ liệu `bi/`: Fact 193.399 dòng × 22 cột, không ô trống, `listing_id` duy nhất; khóa 4 Dim duy nhất, mọi khóa ở Fact đều có trong Dim.
+- Dựng bằng dự án PBIP sinh từ script (model.bim + visual PBIR), mở trong Power BI Desktop 2.160:
+  - tham số `BiFolder`, 5 bảng đọc Parquet; 4 quan hệ 1–nhiều lọc một chiều; tắt Auto date/time; sort `condition_clean`, `year_era` theo `sort_order`;
+  - 8 measure nguyên văn `dax_measures.md` mục 3, thêm `% đại lý` cho thẻ KPI và cột tính toán `Khoảng giá (nghìn USD)` cho biểu đồ phân phối giá;
+  - 2 bảng tham chiếu tĩnh không nối quan hệ: `Ref_CleaningFunnel` (phễu làm sạch 295.451 → 193.399) và `Ref_GroupDepreciation` (độ dốc có kiểm soát, OLS HC3 của TV2);
+  - trang 1 tổng quan thị trường, giá, chất lượng dữ liệu; trang 2 tương quan và khấu hao theo hãng/tuổi, slicer tuổi mặc định 1–20, màu cụm JP/US/DE trùng hình Python.
+- Số DAX lấy từ Power BI, không lấy từ Python: chạy `parity_query.dax` trong DAX query view, chép bảng kết quả qua clipboard rồi điền vào CSV bằng script. Kiểm chéo bằng slicer tuổi 1–20 trên trang 2: n = 159.740, −9,7%/năm, khớp dòng tương ứng.
+- Tự chạy `parity_check.py` của TV2 (bản trên `origin/main`) trên CSV đã điền: 30/30 PASS, mã thoát 0, lệch lớn nhất 1,5e-13. TV2 vẫn cần tự chạy lại để nghiệm thu Gate 2.
+- Đầu ra ở `outputs/reports/m1_powerbi_v1_20261205/` (git bỏ qua): `UsedCars_Analytics.pbix` (8,9 MB), `dax_parity_check.csv`, ảnh 2 trang, ảnh Model View, ảnh DAX query view, `HUONG_DAN_POWERBI.md`, `parity_query.dax`, thư mục `pbip/`. Gửi TV2 qua Drive, không đưa lên Git.
+- Lưu ý gửi TV2: tham số `BiFolder` đang trỏ đường dẫn trên máy TV1, TV2 sửa một lần (Transform data → Manage Parameters) rồi Refresh.
+- **Bản V1.0 chốt để bàn giao, thay lần chạy 9** (lịch sử chạy dòng 11, 05/12 13:02):
+  - Lần chạy 10 (12:06) chạy khi commit chưa vào (lịch sử ghi "có sửa chưa commit"), không dùng. Bài học: kiểm `git status` sạch trước khi chạy chính thức.
+  - Chạy trên commit sạch `d5c8d20`; kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1.
+  - md5 ABT `7d728efc…` và báo cáo VIN `1c1b6240…` không đổi. Nhật ký bỏ cột `timestamp` thì trùng lần chạy 8.
+  - md5 Workbook `01162ce0…`. Sheet 06: odometer Giữ/Giữ, log_odometer Bỏ/Bỏ, year_era Giữ/Bỏ, seller_type Giữ/Giữ.
+  - Cập nhật `ABT_V1.0_ma_bam.txt` cho lần chạy 11. Đưa Workbook lên Drive để TV3 ghép Sheet 08/08b/08c.
+  - Đã đưa lên Drive chung (thư mục "5/12", cùng cấp với 1/12 và 4/12): `Project_Workbook.xlsx`, `ABT_V1.0_ma_bam.txt`, `m1_transform_log.csv`, `formula_store_v1.joblib` của lần chạy 11. Kích thước trên Drive khớp file trên máy. Parquet và báo cáo VIN không đổi nên không đưa lại.

@@ -1,6 +1,6 @@
 """M1-10 · Bước 5 · Chọn biến → Workbook Sheet 06.
 
-- ``to_contract``: giữ 22 cột của REQUIRED_CLEAN_SCHEMA (+ cột cờ bổ sung), ép đúng kiểu.
+- ``to_contract``: giữ 22 cột của REQUIRED_CLEAN_SCHEMA (+ cột bổ sung: cờ, truy vết, seller_type, car_age_squared), ép đúng kiểu.
 - ``vif_report``: VIF của các biến số (dùng hàm chung của TV3 để cùng cách tính).
 - ``selection_evidence``: bảng quyết định chọn biến kèm lý do định lượng, VIF theo từng bộ biến
   và câu diễn giải. Mọi số tính trên tập **train**: căn cứ chọn biến cho mô hình không được
@@ -31,7 +31,7 @@ EXTRA_COLUMNS: dict[str, str] = {
     "seller_type": "string",                # private / dealer / unknown
     "car_age_squared": "float64",           # M1-07: tuổi xe bậc 2 (đã lưu FormulaStore)
     # Cột truy vết/kiểm tra do TV1 thêm (TV3 đồng ý 24/11):
-    "manufacturer_source": "string",        # original / title / model / model_name / none
+    "manufacturer_source": "string",        # original / title / model / model_name / title_no_year / none
     "manufacturer_title_conflict": "bool",  # hãng gốc khác hãng trong title
     "price_outlier_iqr": "bool",            # ngoài 1,5·IQR log(price) của hãng (ngưỡng từ train)
 }
@@ -48,6 +48,9 @@ MAX_ONEHOT_LEVELS = 1000   # > 1.000 nhãn → One-Hot quá thưa ở nhánh ch�
 CURVE_DELTA = 0.10         # |ρ| − |r| > 0,10 → quan hệ cong (cùng quy tắc với TV2)
 RARE_LEVEL_ROWS = 10       # nhãn < 10 dòng train coi là hiếm
 LOW_ODOMETER = 1_000       # số dặm rất nhỏ: điểm đòn bẩy của log_odometer (TV2 đã nêu)
+# Kết quả CV của TV3 trên train V1.0 (04/12): TV1 không tự đo lại được từ bảng căn cứ nên ghi cố định.
+CV_V1 = "CV của TV3 trên train V1.0 (04/12)"
+LOG_ODOMETER_CV_RMSE = 131  # USD RMSE tăng thêm khi đưa log_odometer cạnh odometer (TV3, 05/12)
 ALL_NUMERIC = ["car_age", "car_age_squared", "year", "odometer", "log_odometer",
                "miles_per_year", "cylinders_num"]
 CATEGORICAL = ["manufacturer_clean", "model_clean", "condition_clean", "title_status_clean",
@@ -67,7 +70,7 @@ def to_contract(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     schema = dict(REQUIRED_CLEAN_SCHEMA) | {c: t for c, t in EXTRA_COLUMNS.items() if c in df.columns}
     out = df[list(schema)].astype(schema)
     dropped = sorted(set(df.columns) - set(out.columns))
-    log.record("06_select", SHEET, f"Giữ 22 cột hợp đồng + {len(out.columns) - 22} cột cờ bổ sung",
+    log.record("06_select", SHEET, f"Giữ 22 cột hợp đồng + {len(out.columns) - 22} cột bổ sung",
                f"Bỏ cột trung gian/không thuộc hợp đồng: {', '.join(dropped)}", df, out)
     return out
 
@@ -141,11 +144,13 @@ def selection_evidence(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, li
     best_odo, other_odo = (("odometer", "log_odometer") if r2_odo >= r2_log
                            else ("log_odometer", "odometer"))
     r2_best_odo = max(r2_odo, r2_log)
+    # CV của TV3 trên V1.0: thêm log_odometer cạnh odometer gốc làm RMSE tăng → bỏ ở nhánh tuyến tính.
+    other_linear = DROP if other_odo == "log_odometer" else TRY
 
     # Bộ biến số đề xuất cho OLS/Ridge (Giữ + Thử): dùng cho VIF bộ 2/3 và đo đóng góp.
     base = ["car_age", "car_age_squared", best_odo, "cylinders_num"]
     r2_base, r2_mpy = _r2(y, t[base]), _r2(y, t[base + ["miles_per_year"]])
-    linear_set = base + ["miles_per_year", other_odo]
+    linear_set = base + ["miles_per_year"] + ([other_odo] if other_linear == TRY else [])
     centered = t.copy()
     centered["car_age"] = age - age.mean()
     centered["car_age_squared"] = centered["car_age"] ** 2
@@ -197,8 +202,10 @@ def selection_evidence(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, li
     add(best_odo, "Số", "r²", r2_best_odo,
         f"{odo_note[best_odo]} → mạnh hơn {other_odo} (r² = {_pct(min(r2_odo, r2_log))})", KEEP, KEEP)
     add(other_odo, "Số", "R² tăng thêm", r2_both - r2_best_odo,
-        f"{odo_note[other_odo]}; thêm vào bộ đã có {best_odo}: R² {_pct(r2_best_odo, 2)} → {_pct(r2_both, 2)}. "
-        f"Cây: là biến đổi đơn điệu của {best_odo} → thừa", TRY, DROP)
+        f"{odo_note[other_odo]}; thêm vào bộ đã có {best_odo}: R² {_pct(r2_best_odo, 2)} → {_pct(r2_both, 2)}"
+        + (f"; {CV_V1}: dùng chung với {best_odo} làm RMSE tăng {vn_number(LOG_ODOMETER_CV_RMSE)} USD"
+           if other_linear == DROP else "")
+        + f". Cây: là biến đổi đơn điệu của {best_odo} → thừa", other_linear, DROP)
 
     mpy_gain = r2_mpy - r2_base
     add("miles_per_year", "Số", "R² tăng thêm", mpy_gain,
@@ -234,11 +241,12 @@ def selection_evidence(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, li
             r2_era = _r2(y, age, age ** 2, pd.get_dummies(t[col], drop_first=True))
             add(col, group, "ω²", w,
                 f"{text}; thêm vào car_age + car_age²: R² {_pct(r2_poly)} → {_pct(r2_era)} (trùng một phần "
-                "thông tin tuổi xe). Cây: chỉ là car_age chia khoảng → thừa", TRY, DROP)
+                f"thông tin tuổi xe); {CV_V1}: giảm rõ sai số nhánh tuyến tính. "
+                "Cây: chỉ là car_age chia khoảng → thừa", KEEP, DROP)
         elif col == "seller_type":
             add(col, group, "ω²", w,
-                f"{text}; cột mới của hợp đồng 1.1, TV3 chưa thử; đại lý và cá nhân bán cơ cấu xe "
-                "khác nhau (xem báo cáo gộp VIN ở Sheet 03)", TRY, TRY)
+                f"{text}; cột mới của hợp đồng 1.1; {CV_V1}: cả hai nhánh mô hình đều tốt lên rõ; "
+                "đại lý và cá nhân bán cơ cấu xe khác nhau (xem báo cáo gộp VIN ở Sheet 03)", KEEP, KEEP)
         elif col == "condition_missing":
             add(col, group, "ω²", w,
                 f"{text}; cờ thiếu (Bài 2 · Missingness Indicator), TV3 đồng ý thử qua CV", TRY, TRY)

@@ -13,6 +13,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.analysis.eda_summary import vn_number
 from src.data.transform_log import TransformLog
 
 SHEET = "02_Missing"
@@ -143,6 +144,15 @@ _MODEL_NAMES: dict[str, tuple[str, ...]] = {
 }
 MODEL_NAME_BRANDS: dict[str, str] = {name: brand for brand, names in _MODEL_NAMES.items()
                                      for name in names}
+# TV3 đồng ý 01/12: cứu thêm tin có title MỞ ĐẦU bằng tên hãng nhưng KHÔNG có năm ('mercedes benz
+# sprinter 2004'). Chỉ điền hãng còn thiếu, bước cuối cùng, nguồn riêng 'title_no_year'. Bỏ các tên
+# trùng từ thường hoặc tên sản phẩm khác ở đầu tiêu đề không có năm: 'smart key', 'mini bike',
+# 'mercury outboard', 'austin, tx', 'ram' (bộ nhớ), 'geo'/'mg'/'ud'/'kw'/'mb'... (viết tắt quá ngắn).
+NO_YEAR_AMBIGUOUS: frozenset[str] = frozenset({
+    "smart", "mini", "mercury", "saturn", "genesis", "eagle", "austin", "lotus", "ram", "thomas",
+    "nash", "hudson", "checker", "kaiser", "international", "sterling", "autocar", "workhorse",
+})
+NO_YEAR_MIN_KEY = 4  # bỏ khóa < 4 ký tự (geo, mg, ud, kw, mb, mci, amc...)
 
 
 # Hãng con/thương hiệu tách ra: không tính là mâu thuẫn khi so hãng gốc với title.
@@ -166,7 +176,8 @@ def rescue_manufacturer(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     Theo yêu cầu TV3, lưu nguồn suy diễn và kiểm tra mâu thuẫn:
     - ``manufacturer_source``: 'original' (có sẵn) / 'title' (cứu từ title) /
       'model' (cứu từ đầu cột model, khi title không có năm hoặc không khớp) /
-      'model_name' (suy từ tên dòng xe chỉ thuộc một hãng, vd 'corvette' → chevrolet) / 'none'.
+      'model_name' (suy từ tên dòng xe chỉ thuộc một hãng, vd 'corvette' → chevrolet) /
+      'title_no_year' (title không có năm nhưng mở đầu bằng tên hãng rõ ràng) / 'none'.
     - ``manufacturer_title_conflict`` = True khi hãng gốc KHÁC hãng đọc được từ title
       (chỉ gắn cờ, không sửa: không đủ căn cứ để biết bên nào đúng).
     """
@@ -225,9 +236,16 @@ def rescue_manufacturer(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
         out.loc[still, "manufacturer"] = guess.where(guess.notna(), title_guess[still])
         from_name_mask = still & out["manufacturer"].notna()
 
+    # Bước cuối: title không có năm nhưng mở đầu bằng tên hãng rõ ràng (TV3 đồng ý 01/12).
+    no_year_keys = [k for k in keys if len(k) >= NO_YEAR_MIN_KEY and k not in NO_YEAR_AMBIGUOUS]
+    still = out["manufacturer"].isna() & ~has_year
+    plain = title.str.replace(r"[^a-z0-9]+", " ", regex=True).str.strip()
+    out.loc[still, "manufacturer"] = plain[still].map(lambda t: starts_with(t, lookup, no_year_keys))
+    from_no_year_mask = still & out["manufacturer"].notna()
+
     out["manufacturer_source"] = np.select(
-        [original, rescued_mask, from_model_mask, from_name_mask],
-        ["original", "title", "model", "model_name"], "none")
+        [original, rescued_mask, from_model_mask, from_name_mask, from_no_year_mask],
+        ["original", "title", "model", "model_name", "title_no_year"], "none")
     out["manufacturer_source"] = out["manufacturer_source"].astype("string")
 
     both = original & from_title.notna()
@@ -235,20 +253,24 @@ def rescue_manufacturer(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     out["manufacturer_title_conflict"] = conflict.astype(bool)
 
     rescued, by_model = int(rescued_mask.sum()), int(from_model_mask.sum())
-    by_name = int(from_name_mask.sum())
+    by_name, by_no_year = int(from_name_mask.sum()), int(from_no_year_mask.sum())
     log.record("02_missing", SHEET, "Cứu manufacturer từ title",
                f"Tiêu đề bắt đầu bằng năm + tên hãng (gồm hãng thương mại, hãng cổ, lỗi chính tả); "
-               f"cứu {rescued}/{missing_before} dòng thiếu; lưu nguồn ở manufacturer_source",
+               f"cứu {vn_number(rescued)}/{vn_number(missing_before)} dòng thiếu; lưu nguồn ở manufacturer_source",
                df, out, affected=rescued)
     log.record("02_missing", SHEET, "Cứu manufacturer từ model",
-               f"Đầu cột model là tên hãng (gồm hãng xe tải thương mại); cứu thêm {by_model} dòng",
+               f"Đầu cột model là tên hãng (gồm hãng xe tải thương mại); cứu thêm {vn_number(by_model)} dòng",
                out, out, affected=by_model)
     log.record("02_missing", SHEET, "Suy manufacturer từ tên dòng xe",
                f"Tên dòng xe chỉ thuộc một hãng (corvette → chevrolet, tacoma → toyota); "
-               f"suy thêm {by_name} dòng, nguồn 'model_name'; tên dùng chung (sprinter, 1500) giữ unknown",
+               f"suy thêm {vn_number(by_name)} dòng, nguồn 'model_name'; tên dùng chung (sprinter, 1500) giữ unknown",
                out, out, affected=by_name)
+    log.record("02_missing", SHEET, "Cứu manufacturer từ title không có năm",
+               f"Tiêu đề mở đầu bằng tên hãng nhưng không có năm (TV3 đồng ý 01/12); cứu thêm {vn_number(by_no_year)} "
+               "dòng, nguồn 'title_no_year'; bỏ tên mơ hồ (smart, mini, mercury...) và viết tắt < 4 ký tự",
+               out, out, affected=by_no_year)
     log.record("02_missing", SHEET, "Gắn cờ manufacturer_title_conflict",
-               f"Hãng gốc khác hãng trong title ở {int(conflict.sum())}/{int(both.sum())} dòng "
+               f"Hãng gốc khác hãng trong title ở {vn_number(conflict.sum())}/{vn_number(both.sum())} dòng "
                "đọc được cả hai; chỉ gắn cờ, không sửa", out, out, affected=int(conflict.sum()))
     return out
 
@@ -290,7 +312,7 @@ def handle_odometer(df: pd.DataFrame, log: TransformLog) -> pd.DataFrame:
     """
     out = df[df["odometer"].notna()]
     log.record("02_missing", SHEET, "Loại dòng thiếu odometer",
-               "Chưa thống nhất quy tắc điền theo nhóm với TV3", df, out)
+               "Điền theo nhóm trước khi chia tập là học cả từ val/test (rò rỉ); tỷ lệ thiếu nhỏ nên xóa dòng", df, out)
     return out
 
 

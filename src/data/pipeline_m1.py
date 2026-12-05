@@ -108,15 +108,24 @@ def build_clean_dataset(raw: pd.DataFrame, split_manifest: pd.DataFrame | None =
         print("[LƯU Ý] Chưa có manifest: chưa gộp tin đăng lại, split theo ID (chỉ dùng phát triển).")
     df = df.reset_index(drop=True)
     # Từ đây không lọc dòng nữa: FormulaStore khóa index.
-    df = feature_engineer.run(df, store)                                     # Sheet 04
+    df = feature_engineer.run(df, store, log)                                # Sheet 04
     # Sheet 05 (mã hóa) do TV3 làm trong từng fold theo DATA_CONTRACT.
 
     # split_set do TV3 quyết định (không dựa vào giá).
     ids = df["listing_id"].astype("int64")
+    before = df
+    df = df.copy()
     if split_manifest is not None:
         df["split_set"] = validate_split_manifest(split_manifest, ids)["split_set"].to_numpy()
+        how = "Lấy từ manifest đã khóa của TV3 (cùng VIN cùng một tập)"
     else:
         df["split_set"] = assign_production_splits(ids)
+        how = "Chưa có manifest: chia theo listing_id (bản phát triển)"
+    shares = df["split_set"].value_counts(normalize=True)
+    log.record("05_split", "00_Log", "Gán split_set train/val/test",
+               f"{how}; không dựa vào giá; tỷ lệ " + " / ".join(
+                   f"{k} {shares.get(k, 0):.1%}" for k in ("train", "val", "test")),
+               before, df)
     df = formatter.flag_price_outliers(df, log)                              # Sheet 03 (cờ)
 
     df = selector.to_contract(df, log)                                       # Sheet 06

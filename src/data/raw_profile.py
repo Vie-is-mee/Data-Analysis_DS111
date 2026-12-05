@@ -66,13 +66,46 @@ def profile_raw(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def main() -> None:
-    df = load_raw(usecols=None)
-    profile = profile_raw(df)
-    out = CONFIG.root / "workbook" / "01_Raw_Profile.csv"
+DECISION_COLUMNS: tuple[str, ...] = ("keep_drop", "reason")
+
+
+def carry_decisions(profile: pd.DataFrame, previous_csv: Path) -> pd.DataFrame:
+    """Giữ quyết định giữ/bỏ và lý do TV1 đã viết tay khi chạy lại hồ sơ cột.
+
+    ``profile_raw`` chỉ tính lại thống kê, để trống hai cột quyết định; nếu ghi thẳng ra
+    ``01_Raw_Profile.csv`` thì mất phần viết tay (sự cố 01/12). Ô trống ở bản mới lấy lại giá trị
+    của bản cũ theo tên cột gốc; cột gốc mới xuất hiện thì vẫn để trống để TV1 điền.
+    """
+    previous_csv = Path(previous_csv)
+    if not previous_csv.is_file():
+        return profile
+    old = pd.read_csv(previous_csv, dtype="string", encoding="utf-8-sig", keep_default_na=False)
+    if "column" not in old or not set(DECISION_COLUMNS) <= set(old.columns):
+        return profile
+    old = old.drop_duplicates("column").set_index("column")
+    out = profile.copy()
+    for col in DECISION_COLUMNS:
+        blank = out[col].fillna("").astype(str).str.strip().eq("")
+        out.loc[blank, col] = out.loc[blank, "column"].map(old[col]).fillna("").astype(str).to_numpy()
+    return out
+
+
+def write_profile(profile: pd.DataFrame, out: Path) -> list[str]:
+    """Ghi hồ sơ cột, giữ quyết định cũ; trả về các cột gốc còn thiếu quyết định giữ/bỏ."""
+    out = Path(out)
+    profile = carry_decisions(profile, out)
     out.parent.mkdir(parents=True, exist_ok=True)
     profile.to_csv(out, index=False, encoding="utf-8-sig")
+    return profile.loc[profile["keep_drop"].fillna("").astype(str).str.strip().eq(""), "column"].tolist()
+
+
+def main() -> None:
+    df = load_raw(usecols=None)
+    out = CONFIG.root / "workbook" / "01_Raw_Profile.csv"
+    undecided = write_profile(profile_raw(df), out)
     print(f"{len(df):,} dòng × {df.shape[1]} cột → {out}")
+    if undecided:
+        print(f"[CHÚ Ý] Cột chưa có quyết định giữ/bỏ: {', '.join(undecided)}")
 
 
 if __name__ == "__main__":
