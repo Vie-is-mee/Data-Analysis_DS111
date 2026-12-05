@@ -734,3 +734,9 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
   - md5 Workbook `01162ce0…`. Sheet 06: odometer Giữ/Giữ, log_odometer Bỏ/Bỏ, year_era Giữ/Bỏ, seller_type Giữ/Giữ.
   - Cập nhật `ABT_V1.0_ma_bam.txt` cho lần chạy 11. Đưa Workbook lên Drive để TV3 ghép Sheet 08/08b/08c.
   - Đã đưa lên Drive chung (thư mục "5/12", cùng cấp với 1/12 và 4/12): `Project_Workbook.xlsx`, `ABT_V1.0_ma_bam.txt`, `m1_transform_log.csv`, `formula_store_v1.joblib` của lần chạy 11. Kích thước trên Drive khớp file trên máy. Parquet và báo cáo VIN không đổi nên không đưa lại.
+
+## 05/12 (chiều) — Gộp PR #9 vào main
+- PR #9 gộp vào `main` lúc 13:06 (merge commit `8639552`), gồm đủ commit M1 tới `16f4cfd`. Giữ nhánh `feature/m1-data-workbook` để làm tiếp.
+- `main` cũng đã có PR #12 của TV2: `RANKING_FEATURES` dùng `odometer`, khớp Sheet 06 và 08b.
+- Chạy toàn bộ test trên `main` sau gộp (worktree tạm): 107/107 PASS với `-W error::FutureWarning`.
+- Mốc V1.0 + Gate 2 (05/12) đủ phần M1: ABT V1.0 lần chạy 11, Workbook trên Drive "5/12", code M1 đã vào `main`.
