@@ -770,3 +770,16 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
   - ô `#REF!` và ô công thức bị phát hiện.
 - 109/109 test PASS trên nhánh M1.
 - Lần đối chiếu đầu tiên phát hiện Sheet 04 lệch 6 ô. Kiểm tra lại thì đó là cột `created_at` chép từ FormulaStore, nên công cụ được sửa để bỏ qua ô thời điểm dưới tiêu đề `created_at`/`timestamp`.
+
+## 05/12 (tối) — Sửa Power BI theo biên bản Gate 2 của TV2
+- TV2 nghiệm thu DAX Gate 2 (PR #13, `dashboard/GATE2_REVIEW_20261205.md`): 30/30 PASS, lệch lớn nhất 1,55e-13. Còn 3 việc trên PBIX: sửa KPI `% đại lý`, chú thích hai bảng tĩnh, phụ đề Pearson bị cắt.
+- Lỗi KPI: công thức cũ dùng `CALCULATE ( [Số tin], seller_type = "dealer" )` nên ghi đè lựa chọn slicer. Chọn private thì tử số vẫn là dealer, ra khoảng 177%.
+- Áp dụng nguyên văn công thức ở `dax_measures.md` mục 5 (`KEEPFILTERS`, `COALESCE`) vào `model.bim` của dự án PBIP. Tám measure gốc không đổi.
+- Kiểm trong Power BI:
+  - Slicer trang 1: All 63,9% (193.399 tin), private 0,0% (69.809), dealer 100,0% (123.590).
+  - DAX query view (`kiem_kpi_dai_ly.dax`): All 0,639041566916065; JP 0,6372; JP + private 0; DE + dealer 1; bang CA 0,5528; CA + private 0; ngữ cảnh rỗng BLANK. Khớp số đếm tính bằng pandas trên Fact.
+  - Chạy lại `parity_query.dax`: kết quả trùng từng ký tự với lần chạy trưa.
+- Chú thích: bảng phễu và bảng độ dốc ghi "Bảng tĩnh, toàn bộ ABT V1.0; không đổi theo slicer". Phụ đề cột Pearson theo đời xe rút thành "Mỗi đời xe một hệ số khác nhau".
+- Lưu đè `UsedCars_Analytics.pbix` (bản cũ giữ trong thư mục tạm). Refresh lại toàn bộ dữ liệu từ `BiFolder` mất khoảng 12 giây, số không đổi.
+- Ảnh mới: `anh_trang1_tong_quan.png`, `anh_trang1_kpi_private.png`, `anh_trang1_kpi_dealer.png`, `anh_trang2_tuong_quan_khau_hao.png`, `anh_dax_kiem_kpi_dai_ly.png`. Kết quả thô ở `kiem_kpi_dai_ly_raw_powerbi.tsv`.
+- Phần TV2 còn giữ lại cho buổi demo trên máy TV1: kiểm tương tác và hiệu năng; kiểm lại quan hệ YearEra 1:* trong Manage relationships.
