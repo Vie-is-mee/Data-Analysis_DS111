@@ -411,7 +411,8 @@ def export_workbook(clean: pd.DataFrame, log: pd.DataFrame, store: FormulaStore,
         "Mục tiêu = biến cần dự báo.",
         "CV của TV3 trên train V1.0 (04/12) xác nhận 3 đề xuất: odometer gốc và seller_type làm cả hai nhánh "
         "tốt lên; year_era giảm rõ sai số OLS/Ridge, cây không cần → đã đổi 'Thử' thành 'Giữ' tương ứng. "
-        "Kết quả chốt trên test V1.0 xem Sheet 08.",
+        f"Dùng log_odometer cùng odometer gốc làm RMSE tăng {vn_number(selector.LOG_ODOMETER_CV_RMSE)} USD "
+        "→ log_odometer 'Bỏ' ở OLS/Ridge. Kết quả chốt trên test V1.0 xem Sheet 08.",
         "Thước đo: r² = Pearson r bình phương (biến số); ω² = η² hiệu chỉnh theo số nhãn (biến phân loại, "
         "bộ máy TV2); R² tăng thêm = R² OLS khi thêm biến trừ R² khi chưa thêm (Bài 5).",
         f"Ngưỡng kinh nghiệm: |r| ≥ {vn_number(selector.DUPLICATE_R, 2)} → trùng thông tin; "

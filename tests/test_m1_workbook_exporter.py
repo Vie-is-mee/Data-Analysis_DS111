@@ -101,6 +101,13 @@ def test_selection_table_covers_every_column_with_train_only_evidence(tmp_path):
         assert (pick.loc["year_era", LINEAR], pick.loc["year_era", TREE]) == (KEEP, DROP)
     if "seller_type" in pick.index:
         assert (pick.loc["seller_type", LINEAR], pick.loc["seller_type", TREE]) == (KEEP, KEEP)
+    # Biến số dặm yếu hơn: log_odometer bị bỏ ở cả hai nhánh (CV TV3), odometer thì vẫn để TV3 thử.
+    odo = pick.loc[["odometer", "log_odometer"]]
+    weaker = odo[odo[LINEAR] != KEEP].index[0]
+    assert pick.loc[weaker, LINEAR] == (DROP if weaker == "log_odometer" else TRY)
+    assert pick.loc[weaker, TREE] == DROP
+    assert set(vif[vif["Bộ biến"].str.startswith("2.")]["Biến"]).isdisjoint(
+        {weaker} if weaker == "log_odometer" else set())  # cột "Bỏ" không vào bộ VIF đề xuất
     assert set(vif["Bộ biến"].str[:2]) == {"1.", "2.", "3."} and len(notes) >= 3
 
     # Căn cứ chọn biến chỉ dùng train: đổi giá val/test không làm đổi số liệu (trừ split_set, đo toàn ABT).

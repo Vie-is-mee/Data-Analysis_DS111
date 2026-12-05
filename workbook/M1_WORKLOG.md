@@ -695,3 +695,35 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
   - cập nhật `data/processed/ABT_V1.0_ma_bam.txt` cho lần chạy 9.
   - Gửi lại TV2/TV3: Workbook, nhật ký, FormulaStore và file mã băm. Parquet và báo cáo VIN không cần gửi lại.
 - Bài học: md5 nhật ký cũng đổi theo mỗi lần chạy (cột `timestamp`), không riêng FormulaStore, nên đối chiếu phiên bản chỉ dựa vào md5 ABT.
+
+## 05/12 — TV3 duyệt PR #9; log_odometer "Bỏ" ở OLS/Ridge
+- TV3 rà PR #9, gộp thử với `main` không xung đột, test của cả 3 thành viên đều PASS, đồng ý gộp.
+- TV3 nhắn 3 việc:
+  - `RANKING_FEATURES` trong `src/analysis/ranking.py`: TV3 nhờ TV2 tự sửa trong file của TV2, TV1 không đụng tới.
+  - Đưa Workbook mới nhất lên Drive để TV3 ghép lại Sheet 08/08b/08c. Bản TV3 ghép hôm 04/12 lấy từ Workbook 01/12.
+  - CV của TV3: dùng `log_odometer` cùng `odometer` gốc làm RMSE tăng 131 USD, nên đổi `log_odometer` ở cột OLS/Ridge từ "Thử" sang "Bỏ".
+- Sửa `selector.py`:
+  - biến số dặm yếu hơn (`log_odometer` trên V1.0) ghi "Bỏ" ở OLS/Ridge, bằng chứng ghi +131 USD RMSE;
+  - không đưa biến này vào bộ VIF số 2 ("Đề xuất OLS/Ridge (Giữ + Thử)").
+  - Trên ABT V1.0, VIF bộ 2: car_age 17,9; car_age² 13,8; odometer 2,4; miles_per_year 2,4; cylinders_num 1,1.
+- Ghi chú Sheet 06 thêm câu về log_odometer. Test kiểm thêm quyết định này. 90/90 test PASS, test không đụng file thật.
+- Bảng theo dõi, các việc M1 còn lại:
+  - M1-15 V1.1 nếu họp #2 phát hiện lỗi (08–10/12);
+  - M1-16 chạy lại toàn bộ quy trình, đối chiếu phiên bản (11–13/12, Gate 3 ngày 11/12: main_pipeline chạy lại từ đầu không lỗi);
+  - M1-17 rà 9 sheet, số khớp Power BI và slide (14–16/12);
+  - M1-18 đóng gói (19–20/12).
+
+## 05/12 — Dựng Power BI cho TV2 trên dữ liệu BI V1.0, đối chiếu DAX
+- TV2 nhờ dựng `UsedCars_Analytics.pbix` (1 Fact + 4 Dim, 2 trang lõi), điền `dax_parity_check.csv` trước 07/12. Chưa làm trang dự báo.
+- Đọc `M2_HANDOFF.md`, `dax_measures.md`, `dashboard_architecture_doc.md` trên `origin/main` bằng `git show`, không checkout `main`.
+- Giải nén `M2_BI_HANDOFF_V1_20261204.zip` vào thư mục tạm riêng, đọc bằng `python -I`, không chạy gì trong ZIP: 61 file, không có đường dẫn lạ; tài liệu trong ZIP trùng `origin/main` (chỉ khác CRLF). README ghi MD5 ABT `7d728efc…`, khớp V1.0.
+- Kiểm dữ liệu `bi/`: Fact 193.399 dòng × 22 cột, không ô trống, `listing_id` duy nhất; khóa 4 Dim duy nhất, mọi khóa ở Fact đều có trong Dim.
+- Dựng bằng dự án PBIP sinh từ script (model.bim + visual PBIR), mở trong Power BI Desktop 2.160:
+  - tham số `BiFolder`, 5 bảng đọc Parquet; 4 quan hệ 1–nhiều lọc một chiều; tắt Auto date/time; sort `condition_clean`, `year_era` theo `sort_order`;
+  - 8 measure nguyên văn `dax_measures.md` mục 3, thêm `% đại lý` cho thẻ KPI và cột tính toán `Khoảng giá (nghìn USD)` cho biểu đồ phân phối giá;
+  - 2 bảng tham chiếu tĩnh không nối quan hệ: `Ref_CleaningFunnel` (phễu làm sạch 295.451 → 193.399) và `Ref_GroupDepreciation` (độ dốc có kiểm soát, OLS HC3 của TV2);
+  - trang 1 tổng quan thị trường, giá, chất lượng dữ liệu; trang 2 tương quan và khấu hao theo hãng/tuổi, slicer tuổi mặc định 1–20, màu cụm JP/US/DE trùng hình Python.
+- Số DAX lấy từ Power BI, không lấy từ Python: chạy `parity_query.dax` trong DAX query view, chép bảng kết quả qua clipboard rồi điền vào CSV bằng script. Kiểm chéo bằng slicer tuổi 1–20 trên trang 2: n = 159.740, −9,7%/năm, khớp dòng tương ứng.
+- Tự chạy `parity_check.py` của TV2 (bản trên `origin/main`) trên CSV đã điền: 30/30 PASS, mã thoát 0, lệch lớn nhất 1,5e-13. TV2 vẫn cần tự chạy lại để nghiệm thu Gate 2.
+- Đầu ra ở `outputs/reports/m1_powerbi_v1_20261205/` (git bỏ qua): `UsedCars_Analytics.pbix` (8,9 MB), `dax_parity_check.csv`, ảnh 2 trang, ảnh Model View, ảnh DAX query view, `HUONG_DAN_POWERBI.md`, `parity_query.dax`, thư mục `pbip/`. Gửi TV2 qua Drive, không đưa lên Git.
+- Lưu ý gửi TV2: tham số `BiFolder` đang trỏ đường dẫn trên máy TV1, TV2 sửa một lần (Transform data → Manage Parameters) rồi Refresh.
