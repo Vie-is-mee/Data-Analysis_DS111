@@ -2,6 +2,9 @@
 
 > Bản nháp 25/11/2026. Mục 6 điền sau khi có ABT V1.0 và `m2_key_numbers.csv` đã khóa ở Gate 3.
 
+Cập nhật 05/12/2026: đã review ảnh hai trang và Model View; CSV DAX V1.0 đạt
+30/30 PASS. KPI bổ sung `% đại lý` cần sửa theo [biên bản nghiệm thu](GATE2_REVIEW_20261205.md).
+
 ## 1. Mục tiêu và người dùng
 
 - **Người dùng:** giảng viên khi chấm và vấn đáp; người mua/bán xe cũ muốn biết khoảng giá hợp lý theo phân khúc.
@@ -29,6 +32,8 @@
   là lọc rõ ràng và thuộc tính mô tả nằm ở Dim, không phải hiệu năng.
 - DAX hai lượt cho Pearson và độ dốc; bảng đối chiếu với Python (xem [`dax_measures.md`](dax_measures.md)).
 - Tham số `BiFolder` để đổi nguồn dữ liệu từ bản dev sang V1.0 bằng một lần sửa.
+- Hai bảng tham chiếu phễu làm sạch và độ dốc Python không nối quan hệ; ghi rõ
+  toàn bộ ABT V1.0, không đổi theo slicer. Bảng độ dốc dùng `odometer_type`, tuổi 1–20.
 
 ## 5. Giới hạn
 

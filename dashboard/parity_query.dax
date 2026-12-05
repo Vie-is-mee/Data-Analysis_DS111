@@ -1,0 +1,48 @@
+// Đối chiếu DAX – Python, V1.0. Chạy trong DAX query view của Power BI Desktop.
+// Mỗi dòng là một bộ lọc của dax_parity_check.csv; hãng/đời xe lọc qua bảng Dim như slicer.
+// pct = % giá thay đổi mỗi năm tuổi × 100 (đơn vị phần trăm như CSV). *_txt: đủ chữ số, không làm tròn.
+DEFINE
+    MEASURE Fact_Listings[_pct100] = [% giá thay đổi mỗi năm tuổi] * 100
+EVALUATE
+UNION (
+    ROW ( "filter_name", "Toàn bộ",
+          "n", [Số tin], "median", [Giá trung vị],
+          "p_age_txt", CONVERT ( [Pearson tuổi – log giá], STRING ),
+          "p_odo_txt", CONVERT ( [Pearson số dặm – log giá], STRING ),
+          "pct_txt", CONVERT ( [_pct100], STRING ) ),
+    CALCULATETABLE (
+        ROW ( "filter_name", "Hãng = toyota",
+              "n", [Số tin], "median", [Giá trung vị],
+              "p_age_txt", CONVERT ( [Pearson tuổi – log giá], STRING ),
+              "p_odo_txt", CONVERT ( [Pearson số dặm – log giá], STRING ),
+              "pct_txt", CONVERT ( [_pct100], STRING ) ),
+        Dim_Manufacturer[manufacturer_clean] = "toyota" ),
+    CALCULATETABLE (
+        ROW ( "filter_name", "Hãng = bmw",
+              "n", [Số tin], "median", [Giá trung vị],
+              "p_age_txt", CONVERT ( [Pearson tuổi – log giá], STRING ),
+              "p_odo_txt", CONVERT ( [Pearson số dặm – log giá], STRING ),
+              "pct_txt", CONVERT ( [_pct100], STRING ) ),
+        Dim_Manufacturer[manufacturer_clean] = "bmw" ),
+    CALCULATETABLE (
+        ROW ( "filter_name", "Loại xe = suv",
+              "n", [Số tin], "median", [Giá trung vị],
+              "p_age_txt", CONVERT ( [Pearson tuổi – log giá], STRING ),
+              "p_odo_txt", CONVERT ( [Pearson số dặm – log giá], STRING ),
+              "pct_txt", CONVERT ( [_pct100], STRING ) ),
+        Fact_Listings[type] = "suv" ),
+    CALCULATETABLE (
+        ROW ( "filter_name", "Đời xe = Modern",
+              "n", [Số tin], "median", [Giá trung vị],
+              "p_age_txt", CONVERT ( [Pearson tuổi – log giá], STRING ),
+              "p_odo_txt", CONVERT ( [Pearson số dặm – log giá], STRING ),
+              "pct_txt", CONVERT ( [_pct100], STRING ) ),
+        Dim_YearEra[year_era] = "Modern" ),
+    CALCULATETABLE (
+        ROW ( "filter_name", "Tuổi xe 1–20",
+              "n", [Số tin], "median", [Giá trung vị],
+              "p_age_txt", CONVERT ( [Pearson tuổi – log giá], STRING ),
+              "p_odo_txt", CONVERT ( [Pearson số dặm – log giá], STRING ),
+              "pct_txt", CONVERT ( [_pct100], STRING ) ),
+        Fact_Listings[car_age] >= 1 && Fact_Listings[car_age] <= 20 )
+)

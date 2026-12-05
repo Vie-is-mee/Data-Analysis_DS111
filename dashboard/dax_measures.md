@@ -3,11 +3,13 @@
 Nguồn V1.0 đã kiểm nhận ngày 04/12/2026: `outputs/reports/m2_v1_20261204/bi/`.
 Khi dựng/refresh dashboard, dùng toàn bộ bảng cùng thư mục này và ghi phiên bản `v1.0`.
 Phiếu nhận M1 và mã băm ABT nằm trong `run_manifest.json` ở thư mục cha.
-Các cột DAX chưa được điền; phần này vẫn cần kiểm chứng trực tiếp trong Power BI.
+Đối chiếu DAX ngày 05/12/2026: 30/30 PASS trên CSV thực nhận, đã kiểm lại nguồn Python V1.0.
+KPI bổ sung `% đại lý` cần người dựng áp dụng bản sửa và kiểm trực tiếp; xem
+[biên bản Gate 2](GATE2_REVIEW_20261205.md).
 
 > Bản văn bản của mọi measure trong `UsedCars_Analytics.pbix`. File `.pbix` là nhị phân và bị Git bỏ qua,
-> nên nhóm review DAX qua file này. Dữ liệu nạp từ `outputs/reports/m2/bi/`, do
-> `python -X utf8 -m src.analysis.run_m2 --bi` tạo (hoặc thư mục `m2_dev/bi/` trong output của kernel Kaggle `01_DS111`).
+> nên nhóm review DAX qua file này. Bản hiện tại dùng `outputs/reports/m2_v1_20261204/bi/`;
+> không dùng lại nguồn `m2_dev/bi/` cho dashboard V1.0.
 
 ## 1. Nạp dữ liệu (Power Query)
 
@@ -98,3 +100,30 @@ n hiển thị = "n = " & FORMAT ( [Số tin], "#,0" )
    được Power BI hiển thị `-2.003%` thì nhập `-2.003` vào CSV (nhân giá trị thô với 100).
    Không so trực tiếp `-0.02003` với `-2.003`. Hai cột Pearson nhập hệ số thô, không nhân 100.
 4. Đạt khi: `n` và trung vị khớp tuyệt đối; Pearson và %/năm lệch < 0,005. Cùng dữ liệu và cùng công thức thì lệch phải gần 0.
+
+## 5. Measure và cột bổ sung sau khi dựng dashboard
+
+Tám measure ở mục 3 giữ nguyên. KPI dưới đây là bản sửa đề nghị ngày 05/12;
+chưa được người dựng xác nhận đã áp dụng vào PBIX. Định dạng Percentage, 1 số lẻ.
+
+```DAX
+% đại lý =
+VAR dealer_n =
+    CALCULATE ( [Số tin], KEEPFILTERS ( Fact_Listings[seller_type] = "dealer" ) )
+RETURN DIVIDE ( COALESCE ( dealer_n, 0 ), [Số tin] )
+```
+
+Giữ bộ lọc seller_type: private → 0%, dealer → 100%, All → 63,9% trên toàn V1.0;
+ngữ cảnh không có tin trả BLANK. `KEEPFILTERS` tránh thay lựa chọn private bằng dealer;
+`COALESCE` cho tử số 0 khi mẫu số vẫn có tin private.
+
+Cột tính toán cho histogram:
+
+```DAX
+Khoảng giá (nghìn USD) = INT ( Fact_Listings[price] / 5000 ) * 5
+```
+
+Giá trị là cận dưới khoảng rộng 5 nghìn USD; giữ kiểu số, sắp tăng.
+Hai bảng `Ref_CleaningFunnel` và `Ref_GroupDepreciation` không nối quan hệ;
+ghi rõ không đổi theo slicer. Bảng độ dốc lọc `controls = odometer_type`, tuổi 1–20,
+`group_type` là brand/cluster; không cộng tổng các hệ số hoặc n giữa hai cấp nhóm.
