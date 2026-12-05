@@ -7,15 +7,17 @@ from scipy import stats
 
 from src.analysis.ranking import RANKING_FEATURES, ranking_with_marginal
 from src.models.feature_ranking import rank_features_on_common_support
+from src.models.ablation_runner import LINEARIZED_NUMERIC
 
 
 def test_ranking_matches_m3_after_excluding_imputed_cylinders():
+    assert RANKING_FEATURES == LINEARIZED_NUMERIC
     rng = np.random.default_rng(24)
     frame = pd.DataFrame(rng.normal(size=(120, 5)), columns=[*RANKING_FEATURES, "log_price"])
     frame["cylinders_was_missing"] = np.arange(len(frame)) % 3 == 0
     # Giá trị điền cực đoan không được ảnh hưởng bất kỳ hệ số nào.
     frame.loc[frame["cylinders_was_missing"], "cylinders_num"] = 1e9
-    frame.loc[1, "log_odometer"] = np.inf
+    frame.loc[1, "odometer"] = np.inf
     expected_frame = frame.loc[~frame["cylinders_was_missing"]]
     expected = rank_features_on_common_support(expected_frame, list(RANKING_FEATURES)).set_index("feature")
     actual = ranking_with_marginal(frame).set_index("feature")

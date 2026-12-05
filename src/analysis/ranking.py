@@ -18,7 +18,7 @@ from src.analysis.correlation_engine import compute_series_correlation
 from src.models.feature_ranking import rank_features_on_common_support
 
 # Trùng LINEARIZED_NUMERIC của TV3 (src/models/ablation_runner.py) để so được với Sheet 08b.
-RANKING_FEATURES: tuple[str, ...] = ("car_age", "log_odometer", "miles_per_year", "cylinders_num")
+RANKING_FEATURES: tuple[str, ...] = ("car_age", "odometer", "miles_per_year", "cylinders_num")
 
 
 def ranking_with_marginal(

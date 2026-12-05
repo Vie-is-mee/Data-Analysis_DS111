@@ -1,9 +1,11 @@
 # Bàn giao M2 — phân tích Python và phần người dùng làm trong Power BI
 
-Cập nhật 04/12/2026. **Đã tiếp nhận và chạy lại trên ABT V1.0 của M1** từ thư mục
+Cập nhật 05/12/2026. Đã nhận gói M3, kiểm manifest và đồng bộ ranking sang
+`odometer`; khớp CSV M3 và Sheet 08b. Xem [M2_M3_SYNC_20261205.md](M2_M3_SYNC_20261205.md).
+**Đã tiếp nhận và chạy lại trên ABT V1.0 của M1** từ thư mục
 Drive `4/12`, commit nguồn `ce4ce35`. Năm file khớp MD5 M1 công bố; validator 36/36;
 đối chiếu Workbook 15/15. Chi tiết ở [M2_V1_RESULTS_20261204.md](M2_V1_RESULTS_20261204.md).
-Gate 2 và Gate 3 còn chờ phần BI/mô hình/tích hợp. Người dùng phụ trách Power BI Desktop.
+Gate 2 và Gate 3 còn chờ phần BI và đối chiếu tích hợp cuối. Người dùng phụ trách Power BI Desktop.
 
 ## Đầu ra đã chuẩn bị
 
@@ -46,8 +48,9 @@ Validator PASS là điều kiện kỹ thuật, chưa tự động biến ABT th
 Gói hiện tại có 41 bước, 295.451 → 193.399 dòng × 29 cột. Nhãn chia tập lấy nguyên
 từ ABT M1. **Không dùng lại manifest dev**: so với lần 01/12, 89.389 tin đổi nhãn
 chia tập dù tập ID và số dòng bằng nhau. Ranking V1.0 có 100.667 dòng train quan sát.
-Manifest TV3 gốc chưa nằm trong thư mục bàn giao; mã băm của nó được M1 công bố,
-chưa được kiểm độc lập tại M2. Ranking đối chiếu Sheet 08b của TV3 khi cùng ABT,
+Manifest TV3 đã được nhận và kiểm độc lập ngày 05/12, khớp ID và split_set của ABT,
+không có nhóm xe giao nhiều tập. Phiếu nhận bổ sung ở `data/processed/m1_m3_handoff_receipt.json`.
+Ranking đã đối chiếu Sheet 08b của TV3 với cùng ABT,
 manifest, train và bộ biến; mô tả toàn ABT không dùng làm số ranking train.
 
 ## Những file đưa sang Power BI
@@ -91,10 +94,10 @@ Model View, tương tác và thời gian lọc trên máy demo; xuất ảnh sau
 |---|---|
 | M2-01 | Có kế hoạch; còn xác nhận của nhóm |
 | M2-03 | Gate 1 đã đạt; đã bổ sung sửa phần dư suy biến |
-| M2-04/05/06/07/18/19/20 | Đã chạy trên ABT V1.0 đã kiểm mã băm; còn biên tập diễn giải và đối chiếu M3 |
+| M2-04/05/06/07/18/19/20 | Đã chạy trên ABT V1.0; ranking đã khớp M3/08b; còn biên tập diễn giải |
 | M2-02/08/09 | Dữ liệu/DAX/tài liệu sẵn; người dùng dựng và kiểm chứng Power BI |
 | M2-10 | Đã đổi nguồn Python và xuất dữ liệu BI V1.0; người dùng refresh `.pbix` |
-| M2-11 | Tùy chọn, chờ dự báo test TV3; không chặn hai trang lõi |
+| M2-11 | Tùy chọn; đã nhận và kiểm 28.999 dự báo test V1.0 cùng sáu hình M3 |
 | M2-12/13/21 | Có tài liệu, 12 hình và key numbers V1.0; Gate 3 chung chưa khóa |
 | M2-22 | Có báo cáo/slide nháp V1.0 và 12 câu vấn đáp; còn biên tập/tích hợp |
 | M2-14/15/16 | Chờ kiểm tra hiệu năng Power BI, diễn tập và đóng gói cuối |

@@ -49,3 +49,9 @@ Người dùng phụ trách `.pbix`; sau khi điền DAX vào CSV, dùng
 `outputs/reports/m2_v1_20261204/`; số liệu, nguồn và giới hạn đối chiếu ở
 [M2_V1_RESULTS_20261204.md](M2_V1_RESULTS_20261204.md). Dùng `handoff.py` và cờ
 `--handoff-receipt` theo hướng dẫn bàn giao để không lẫn ABT/log hoặc nhãn phiên bản.
+
+## Đồng bộ M3 ngày 05/12/2026
+
+Ranking chuyển sang `odometer`, cùng bốn biến và 100.667 dòng train như TV3;
+đã đối chiếu CSV/Sheet 08b. Manifest và dự báo test M3 được kiểm theo ABT V1.0.
+Xem [M2_M3_SYNC_20261205.md](M2_M3_SYNC_20261205.md). File BI hai trang lõi không đổi.
