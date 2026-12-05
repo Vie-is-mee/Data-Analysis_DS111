@@ -727,3 +727,10 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
 - Tự chạy `parity_check.py` của TV2 (bản trên `origin/main`) trên CSV đã điền: 30/30 PASS, mã thoát 0, lệch lớn nhất 1,5e-13. TV2 vẫn cần tự chạy lại để nghiệm thu Gate 2.
 - Đầu ra ở `outputs/reports/m1_powerbi_v1_20261205/` (git bỏ qua): `UsedCars_Analytics.pbix` (8,9 MB), `dax_parity_check.csv`, ảnh 2 trang, ảnh Model View, ảnh DAX query view, `HUONG_DAN_POWERBI.md`, `parity_query.dax`, thư mục `pbip/`. Gửi TV2 qua Drive, không đưa lên Git.
 - Lưu ý gửi TV2: tham số `BiFolder` đang trỏ đường dẫn trên máy TV1, TV2 sửa một lần (Transform data → Manage Parameters) rồi Refresh.
+- **Bản V1.0 chốt để bàn giao, thay lần chạy 9** (lịch sử chạy dòng 11, 05/12 13:02):
+  - Lần chạy 10 (12:06) chạy khi commit chưa vào (lịch sử ghi "có sửa chưa commit"), không dùng. Bài học: kiểm `git status` sạch trước khi chạy chính thức.
+  - Chạy trên commit sạch `d5c8d20`; kiểm định 36/36; ABT 193.399 × 29, khớp manifest 1–1.
+  - md5 ABT `7d728efc…` và báo cáo VIN `1c1b6240…` không đổi. Nhật ký bỏ cột `timestamp` thì trùng lần chạy 8.
+  - md5 Workbook `01162ce0…`. Sheet 06: odometer Giữ/Giữ, log_odometer Bỏ/Bỏ, year_era Giữ/Bỏ, seller_type Giữ/Giữ.
+  - Cập nhật `ABT_V1.0_ma_bam.txt` cho lần chạy 11. Đưa Workbook lên Drive để TV3 ghép Sheet 08/08b/08c.
+  - Đã đưa lên Drive chung (thư mục "5/12", cùng cấp với 1/12 và 4/12): `Project_Workbook.xlsx`, `ABT_V1.0_ma_bam.txt`, `m1_transform_log.csv`, `formula_store_v1.joblib` của lần chạy 11. Kích thước trên Drive khớp file trên máy. Parquet và báo cáo VIN không đổi nên không đưa lại.
