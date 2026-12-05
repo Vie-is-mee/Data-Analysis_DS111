@@ -1,0 +1,19 @@
+﻿Hạng mục,Kết quả,Chi tiết
+used_cars_clean_v1.parquet,KHỚP,cùng md5 7d728efc…
+vin_candidates_local.parquet,KHỚP,cùng md5 4ab19ef5…
+m1_transform_log.csv,KHỚP,khác md5 nhưng mọi ô trùng trừ cột timestamp; 41 dòng
+m1_vin_report.csv,KHỚP,cùng md5 1c1b6240…
+vehicles_exp0_thin.csv,KHỚP,cùng md5 d75efa10…
+formula_store_v1.joblib,KHỚP,khác md5 nhưng 6 công thức trùng Series và metadata (trừ created_at)
+Workbook · 00_Log,KHỚP,442 ô trùng (trừ ngày xuất và lịch sử chạy)
+Workbook · 01_Raw_Profile,KHỚP,422 ô trùng
+Workbook · 02_Missing,KHỚP,232 ô trùng
+Workbook · 03_Format,KHỚP,215 ô trùng
+Workbook · 04_Features,KHỚP,209 ô trùng (trừ ô thời điểm created_at)
+Workbook · 05_Encoding,KHỚP,1012 ô trùng
+Workbook · 06_Selection,KHỚP,604 ô trùng
+Workbook · 07_Sample_Comparison,KHỚP,7526 ô trùng
+Workbook · 08_Experiment_Tracking,KHỚP,1 ô trùng
+Lỗi công thức · Project_Workbook.xlsx,KHỚP,không có ô #REF! / #DIV/0!… trên 9 sheet
+Liên kết ngoài · Project_Workbook.xlsx,KHỚP,"không có liên kết ra file khác, không có tên vùng hỏng"
+Ô công thức · Project_Workbook.xlsx,KHỚP,0 ô công thức (mọi số được ghi sẵn từ Python)
