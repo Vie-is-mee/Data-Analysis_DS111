@@ -734,3 +734,39 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
   - md5 Workbook `01162ce0…`. Sheet 06: odometer Giữ/Giữ, log_odometer Bỏ/Bỏ, year_era Giữ/Bỏ, seller_type Giữ/Giữ.
   - Cập nhật `ABT_V1.0_ma_bam.txt` cho lần chạy 11. Đưa Workbook lên Drive để TV3 ghép Sheet 08/08b/08c.
   - Đã đưa lên Drive chung (thư mục "5/12", cùng cấp với 1/12 và 4/12): `Project_Workbook.xlsx`, `ABT_V1.0_ma_bam.txt`, `m1_transform_log.csv`, `formula_store_v1.joblib` của lần chạy 11. Kích thước trên Drive khớp file trên máy. Parquet và báo cáo VIN không đổi nên không đưa lại.
+
+## 05/12 (chiều) — Gộp PR #9 vào main
+- PR #9 gộp vào `main` lúc 13:06 (merge commit `8639552`), gồm đủ commit M1 tới `16f4cfd`. Giữ nhánh `feature/m1-data-workbook` để làm tiếp.
+- `main` cũng đã có PR #12 của TV2: `RANKING_FEATURES` dùng `odometer`, khớp Sheet 06 và 08b.
+- Chạy toàn bộ test trên `main` sau gộp (worktree tạm): 107/107 PASS với `-W error::FutureWarning`.
+- Mốc V1.0 + Gate 2 (05/12) đủ phần M1: ABT V1.0 lần chạy 11, Workbook trên Drive "5/12", code M1 đã vào `main`.
+
+## 05/12 (chiều) — M1-16: chạy lại toàn bộ quy trình từ bản sạch, đối chiếu phiên bản
+Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu dữ liệu, công thức, phiên bản; không lỗi công thức Excel hay vỡ liên kết dữ liệu. Đây cũng là điều kiện M1 của Gate 3 (11/12): "main_pipeline.py chạy lại từ đầu không lỗi".
+
+**Cách làm**
+- Clone repo mới ở merge commit `8639552` trên `main` vào thư mục tạm; `data/processed/` trống.
+- Tạo venv mới, cài `requirements.txt`. So với venv đang dùng chỉ lệch 2 gói phụ của matplotlib (fonttools 4.68.0 → 4.69.1, narwhals 2.29.0 → 2.30.0). Các gói chính giống nhau: numpy 2.4.6, pandas 2.3.3, pyarrow 23.0.1, scikit-learn 1.9.1, scipy 1.17.1, statsmodels 0.15.0, openpyxl 3.1.5, joblib 1.6.0.
+- Đầu vào chỉ có 2 file: `vehicles.csv` gốc và `split_manifest_v1.parquet` của TV3 (md5 `da16316d…`).
+- Chạy `main_pipeline.py --profile` một lần, rồi so với lần chạy 11 bằng công cụ mới `src/data/compare_runs.py`.
+
+**Kết quả**
+- Chạy từ đầu không lỗi: 45 giây, kiểm định 36/36, ABT 193.399 × 29. `01_Raw_Profile.csv` sinh lại trùng bản trên git.
+- Đối chiếu 18 hạng mục, **18/18 khớp** (bảng ở `workbook/M1-16_doi_chieu_lan_chay.csv`):
+  - cùng md5 với lần chạy 11: ABT `7d728efc…`, danh sách VIN `4ab19ef5…`, báo cáo VIN `1c1b6240…`, CSV Exp0 `d75efa10…`;
+  - nhật ký làm sạch: mọi ô trùng trừ cột `timestamp`;
+  - FormulaStore: 6 công thức trùng cả Series lẫn metadata, chỉ khác `created_at`;
+  - Workbook: Sheet 00–08 trùng từng ô, trừ ngày xuất, bảng lịch sử chạy và ô `created_at` ở Sheet 04;
+  - không ô lỗi #REF!/#DIV/0!, không liên kết ra file ngoài, 0 ô công thức (mọi số do Python ghi sẵn).
+- Test trên bản sạch với venv mới: 107/107 PASS.
+
+**Công cụ `compare_runs.py`** (dùng lại cho V1.1 và Gate 3)
+- Lệnh: `python -X utf8 -m src.data.compare_runs --a <thư mục A> --b <thư mục B> --workbook-a … --workbook-b … --out bảng.csv`. Mã thoát 0 khi mọi hạng mục khớp.
+- Chỉ bỏ qua đúng các chỗ đổi theo thời điểm chạy, đã nêu ở trên. Kết quả chỉ chứa tên file, md5 và tọa độ ô, không có dữ liệu xe.
+- Test `tests/test_m1_compare_runs.py`:
+  - chạy 2 lần trên dữ liệu giả thì khớp;
+  - sửa 1 ô ABT hoặc 1 ô Sheet 06 thì báo KHÁC đúng chỗ;
+  - đổi ô `created_at` thì vẫn khớp;
+  - ô `#REF!` và ô công thức bị phát hiện.
+- 109/109 test PASS trên nhánh M1.
+- Lần đối chiếu đầu tiên phát hiện Sheet 04 lệch 6 ô. Kiểm tra lại thì đó là cột `created_at` chép từ FormulaStore, nên công cụ được sửa để bỏ qua ô thời điểm dưới tiêu đề `created_at`/`timestamp`.
