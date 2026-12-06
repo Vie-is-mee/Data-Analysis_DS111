@@ -783,3 +783,32 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
 - Lưu đè `UsedCars_Analytics.pbix` (bản cũ giữ trong thư mục tạm). Refresh lại toàn bộ dữ liệu từ `BiFolder` mất khoảng 12 giây, số không đổi.
 - Ảnh mới: `anh_trang1_tong_quan.png`, `anh_trang1_kpi_private.png`, `anh_trang1_kpi_dealer.png`, `anh_trang2_tuong_quan_khau_hao.png`, `anh_dax_kiem_kpi_dai_ly.png`. Kết quả thô ở `kiem_kpi_dai_ly_raw_powerbi.tsv`.
 - Phần TV2 còn giữ lại cho buổi demo trên máy TV1: kiểm tương tác và hiệu năng; kiểm lại quan hệ YearEra 1:* trong Manage relationships.
+
+## 06/12 — M1-17 (phần 1): rà Workbook V1.0 FINAL do TV3 ghép, đối chiếu Power BI
+- TV3 ghép Sheet 08/08b/08c vào Workbook lần chạy 11, để trên Drive "5/12" với tên `Project_Workbook_V1_0_FINAL.xlsx`, không đè file gốc.
+- Tải bản trên Drive về thư mục tạm (115.353 byte). md5 là `66765cfb…`, khác số TV3 báo (`bb827276…`). File trên Drive sửa lần cuối sau khi tạo khoảng 2 giờ 20 phút, có thể TV3 lưu lại sau khi tính md5. Đã hỏi TV3 bản nào là bản chốt.
+- Có 12 sheet, không phải 11: thêm `08d_Full_Metrics` (17 mô hình × 121 cột chỉ số). Mọi cột trùng tên với Sheet 08 đều khớp từng ô, kể cả ghi chú.
+- Dùng `compare_runs` để so với Workbook lần chạy 11 trên máy (`01162ce0…`):
+  - Sheet 00–07 khớp từng ô (Sheet 00 trừ ngày xuất và lịch sử chạy, Sheet 04 trừ ô `created_at`);
+  - 0 ô lỗi #REF!/#DIV/0!, 0 liên kết ngoài, 0 ô công thức.
+- Quét dữ liệu cá nhân trên 4 sheet của TV3 (URL, email, chuỗi 17 ký tự giống VIN, số điện thoại): không có.
+- Kiểm số trong Sheet 08c với ABT V1.0:
+  - 102.052 tin bị loại = 295.451 − 193.399;
+  - tập train 135.352 dòng, tập test 28.999 dòng;
+  - giá ≤ 1.500 USD chiếm 2,43% tập test;
+  - odometer < 1.000 dặm chiếm 1,57% train;
+  - `condition_missing` trùng `condition_clean == 'unknown'` ở 0 dòng lệch;
+  - `posting_year` hằng bằng 2026.
+- Kiểm Sheet 08 với Sheet 06:
+  - Ghi chú Exp4 nhánh tuyến tính (odometer gốc, car_age², year_era, seller_type) và nhánh cây (bỏ year_era và car_age², giữ seller_type) khớp quyết định Sheet 06.
+  - Chỉ mô hình chốt có số test: R² 0,8153, RMSE 6.374,6 USD, MAE 3.244,4 USD.
+- Ba điểm cần TV3 xem:
+  1. Exp3B_OLS và Exp4_OLS có mọi chỉ số trùng nhau tới chữ số cuối, nhưng ghi chú Exp4 nói có thêm year_era và seller_type. Hoặc Exp3B đã có sẵn hai biến này (khi đó sửa ghi chú), hoặc Exp4_OLS chưa thêm.
+  2. Exp2_OLS có R² âm theo USD (train −3,40, val −10,06, RMSE val 49.664) dù R² theo log là 0,41. Có thể do đổi ngược exp khi chưa có car_age² làm dự báo xe cổ vọt lên. Nên ghi lý do vào cột ghi chú trước khi đưa lên slide.
+  3. Sheet 08b tính VIF trên 100.667 dòng: đúng bằng số dòng train có cylinders gốc, không tính dòng đã điền. Bộ biến cũng không có car_age², nên số khác Sheet 06 (n = 135.352): odometer 1,32 ở 08b so với 2,41 ở 06; year/car_age 128.944 so với 123.347. Không sai, nhưng cần một dòng ghi chú ở 08b. Slide chỉ nên trích một bảng.
+- Đối chiếu Workbook với Power BI:
+  - Fact_Listings của bản BI V1.0 trùng ABT V1.0 ở cả 193.399 `listing_id` và 22/22 cột.
+  - Bảng phễu `cleaning_funnel.csv` mà Power BI đọc trùng nhật ký làm sạch lần chạy 11 ở 41/41 bước (số dòng, hành động, lý do).
+  - Sheet 03 ghi dealer 123.590, private 69.809, 63,9% đại lý: khớp KPI Power BI đã sửa.
+  - Giá trung vị toàn bộ 10.999 USD khớp parity DAX.
+- Còn lại của M1-17: đối chiếu số trên slide khi TV3 ghép slide (08–11/12); rà lại nếu TV3 sửa 3 điểm trên.
