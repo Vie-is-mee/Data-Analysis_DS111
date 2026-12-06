@@ -68,7 +68,7 @@
 - **Mở bằng chứng (3 giây):** `m2_v1_20261205/correlation_results.csv`.
 
 ### Q14. Hệ số tương quan âm mạnh hơn có nghĩa là hãng đó mất giá nhanh hơn không?
-- **Trả lời 30 giây:** **Không!** Tương quan (`r`/`ρ`) đo *độ chặt* quanh đường xu hướng (ít nhiễu), còn *tốc độ mất giá* là độ dốc hồi quy `b` quy đổi sang `100 × (exp(b) − 1) %/năm` sau khi kiểm soát số dặm và loại xe. Ví dụ trên tuổi `1–20`: xe Nhật (JP) giảm **`−6,54%/năm`**, Mỹ (US) **`−7,04%/năm`**, Đức (DE) **`−7,40%/năm`** (báo cáo kèm KTC 95% với sai số vững HC3).
+- **Trả lời 30 giây:** **Không!** Tương quan (`r`/`ρ`) đo *độ chặt* quanh đường xu hướng (ít nhiễu), còn *tốc độ mất giá* là độ dốc hồi quy `b` quy đổi sang `100 × (exp(b) − 1) %/năm` sau khi kiểm soát số dặm và loại xe. Ví dụ trên tuổi `1–20` (7 hãng trọng tâm): xe Nhật (JP) giảm **`−6,54%/năm`**, Mỹ (US) **`−7,04%/năm`**, Đức (DE) **`−7,39%/năm`** (báo cáo kèm KTC 95% với sai số vững HC3).
 - **Mở bằng chứng (3 giây):** Power BI Trang 2 bảng `Độ dốc có kiểm soát`; `group_depreciation.csv`.
 
 ### Q15. Trình bày kiến trúc Star Schema và các DAX Measures trong Power BI?

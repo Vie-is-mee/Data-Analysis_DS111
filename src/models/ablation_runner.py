@@ -518,7 +518,7 @@ class AblationExperimentSuite:
             "OLS",
             LinearRegression(),
             LINEARIZED_NUMERIC,
-            notes="Tuổi và số dặm gốc (thay log_odometer theo Sheet 06 & CV), dự báo log(giá).",
+            notes="Tuổi và số dặm gốc (thay log_odometer theo Sheet 06 & CV), dự báo log(giá). Chưa có car_age² nên ngoại suy tuyến tính ở xe cổ/xe chạy nhiều bị exp() phóng đại → R² USD âm (log R² vẫn ~0,41).",
         )
         quadratic = self._fit(
             "Exp2_Linearized",
@@ -568,7 +568,7 @@ class AblationExperimentSuite:
             ordinal=ordinal,
             low=nominal,
             high=high,
-            notes="Title dùng One-Hot, Condition có thứ bậc + cờ unknown, giữ car_age².",
+            notes="Title dùng One-Hot, Condition có thứ bậc + cờ unknown; đã gồm sẵn car_age², odometer gốc, year_era và seller_type (cùng bộ biến tuyến tính với Exp4_OLS).",
         )
         title = self._fit(
             "Exp3B_Principled_Encoding",
@@ -627,7 +627,7 @@ class AblationExperimentSuite:
             strategy = "principled_linear" if is_linear else "principled_tree"
             numeric = LINEARIZED_NUMERIC_QUADRATIC if is_linear else LINEARIZED_NUMERIC
             note = (
-                "Tuyến tính kèm car_age², odometer gốc, year_era và seller_type trên cùng fold CV."
+                "Nhánh tuyến tính (cùng bộ biến với Exp3B_OLS: car_age², odometer gốc, year_era, seller_type) để đối chứng công bằng các họ mô hình trên cùng fold CV."
                 if is_linear
                 else "Cây dùng odometer gốc và seller_type (bỏ year_era/car_age² trùng đơn điệu) trên cùng fold CV."
             )

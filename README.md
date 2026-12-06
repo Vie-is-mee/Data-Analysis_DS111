@@ -6,7 +6,7 @@
 
 - **ABT V1.0 (`used_cars_clean_v1.parquet`):** `193.399 × 29` cột, MD5 `7d728efc010e83386da6f2f4b555188b`, kiểm định hợp đồng **`36/36 PASS`**, chạy lại từ bản clone sạch khớp **`18/18`** (`M1-16`).
 - **Chia tập chống rò rỉ (`split_manifest_v1.parquet`, MD5 `da16316d...`):** gộp `78.413` tin đăng lại trùng VIN (`dealer −38,4%`, `private −2,0%`), khóa theo `vehicle_group_id` (`train 135.352` / `val 29.048` / `test 28.999`, `0` chồng lấn nhóm).
-- **EDA & Power BI (TV2):** giá trung vị `10.999 USD` (Q1–Q3 `5.995–19.900 USD`); tốc độ giảm giá có kiểm soát tuổi `1–20`: JP `−6,54%/năm`, US `−7,04%/năm`, DE `−7,40%/năm`; xe cổ `Classic` đảo dấu dương (`ρ = +0,427`); xếp hạng `odometer` khớp **`52/52`** với Sheet `08b`; đối chiếu DAX Gate 2 đạt **`30/30 PASS`** (sai lệch tối đa `1,55e-13`).
+- **EDA & Power BI (TV2):** giá trung vị `10.999 USD` (Q1–Q3 `5.995–19.900 USD`); tốc độ giảm giá có kiểm soát tuổi `1–20` (7 hãng trọng tâm): JP `−6,54%/năm`, US `−7,04%/năm`, DE `−7,39%/năm`; xe cổ `Classic` đảo dấu dương (`ρ = +0,427`); xếp hạng `odometer` khớp **`52/52`** với Sheet `08b`; đối chiếu DAX Gate 2 đạt **`30/30 PASS`** (sai lệch tối đa `1,55e-13`) và KPI `% đại lý` khớp **`10/10`** ngữ cảnh.
 - **Mô hình chốt theo CV USD (`Exp5_LightGBM_Huber_Reg`, TV3):**
 
 | Giai đoạn đối chứng | Mô hình tiêu biểu | CV R² (USD) | CV RMSE (USD) | Test R² | Test RMSE (USD) | Test MAE (USD) |

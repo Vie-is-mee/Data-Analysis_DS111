@@ -68,6 +68,10 @@ _METRICS = [
         "Exp0 (year, odometer gốc CSV) và Exp1 (car_age = 2026 − year, odometer) cùng đánh giá trên 193.399 ID sạch để so sánh công bằng; vì posting_year=2026 là hằng số nên OLS bất biến với phép tịnh tiến. Tác động thực của làm sạch thể hiện ở việc loại 102.052 tin rác/trùng VIN và mức giảm −137 USD RMSE từ v0.9 sang V1.0 trên đúng 28.999 xe test.",
     ),
     (
+        "Exp2_OLS (R² USD âm) & Exp3B_OLS vs Exp4_OLS",
+        "Exp2_OLS chưa có car_age² nên ngoại suy tuyến tính trên log_price ở xe cổ/xe chạy nhiều bị hàm mũ exp() khuếch đại làm R² USD âm (dù log R² ~0,41); bổ sung car_age² ở Exp2_OLS_AgeSquared lập tức đưa CV RMSE từ 27.740 xuống 11.125 USD. Exp3B_OLS và Exp4_OLS trùng chỉ số tới chữ số cuối vì cả hai cố tình dùng cùng bộ biến tuyến tính chuẩn (đã gồm sẵn car_age², odometer gốc, year_era, seller_type) để Exp4 tách thuần so sánh giữa các họ mô hình (OLS / Ridge / Tree / RF / LightGBM).",
+    ),
+    (
         "Cờ condition_missing",
         "Kiểm tra chéo trên 135.352 dòng train V1.0 cho thấy condition_missing trùng khớp 100% (0 dòng lệch) với condition_clean == 'unknown', vốn đã được đưa vào mô hình trong bước mã hóa condition_clean; thêm riêng sẽ gây đa cộng tuyến hoàn hảo (VIF = ∞).",
     ),
@@ -178,6 +182,38 @@ def export_experiment_tracking_to_excel(
     summary.freeze_panes = "B2"
     _write_table(diagnostics, vif_df)
     _write_table(diagnostics, ranking_df, start=len(vif_df) + 4)
+    note_start = len(vif_df) + len(ranking_df) + 7
+    note_span = max(min(len(ranking_df.columns), 8), 2)
+    note_rows = [
+        ("Ghi chú đối chiếu", "Giải thích"),
+        (
+            "Phạm vi mẫu Sheet 08b",
+            "VIF và bảng xếp hạng chỉ tính trên các dòng tập train có cylinders quan sát thực (cylinders_was_missing == False; n = 100.667 ở V1.0), chưa đưa car_age² để khớp tuyệt đối 52/52 với ranking M2 (feature_ranking_m2.csv).",
+        ),
+        (
+            "Khác biệt so với Sheet 06 (TV1)",
+            "Sheet 06 tính VIF trên toàn bộ 135.352 dòng train (gồm xi-lanh đã điền) và có thêm car_age², nên giá trị VIF khác nhẹ (vd. odometer 1,32 ở 08b vs 2,41 ở 06; year/car_age 128.944 vs 123.347). Cả hai đều kết luận bỏ year và mọi biến còn lại VIF thấp; khi trích lên slide chỉ dùng thống nhất một bảng.",
+        ),
+    ]
+    for offset, (label, detail) in enumerate(note_rows):
+        row_idx = note_start + offset
+        c_label = diagnostics.cell(row_idx, 1, label)
+        c_detail = diagnostics.cell(row_idx, 2, detail)
+        if note_span > 2:
+            diagnostics.merge_cells(
+                start_row=row_idx, start_column=2, end_row=row_idx, end_column=note_span
+            )
+        for cell in (c_label, c_detail):
+            cell.data_type = "s"
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
+            if offset == 0:
+                cell.fill = PatternFill("solid", fgColor="17425F")
+                cell.font = Font(color="FFFFFF", bold=True)
+        if offset > 0:
+            c_label.font = Font(bold=True)
+            diagnostics.row_dimensions[row_idx].height = 42
+        else:
+            diagnostics.row_dimensions[row_idx].height = 22
     diagnostics.freeze_panes = "B2"
     _write_table(
         explanation,
