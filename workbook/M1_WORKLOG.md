@@ -812,3 +812,23 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
   - Sheet 03 ghi dealer 123.590, private 69.809, 63,9% đại lý: khớp KPI Power BI đã sửa.
   - Giá trung vị toàn bộ 10.999 USD khớp parity DAX.
 - Còn lại của M1-17: đối chiếu số trên slide khi TV3 ghép slide (08–11/12); rà lại nếu TV3 sửa 3 điểm trên.
+
+## 06/12 (chiều) — Nháp slide 2–4 của TV1
+- Pull `main` sau khi TV3 gộp PR #14, #15 và sửa ghi chú Sheet 08/08b/08c (`e3a22b2`). Chạy toàn bộ test trên `main` (thư mục tạm): 109/109 PASS.
+- Khung slide nhóm `docs/TEAM_SLIDE_BLUEPRINT_V1.md` (TV3) giao TV1 slide 2–4. Kiểm mọi "số vàng" TV3 ghi cho 3 slide này với dữ liệu M1, tất cả đúng:
+  - 41 bước, giữ 65,5%;
+  - −78.413 tin trùng VIN, đại lý −38,4%, chính chủ −2,0%;
+  - `unknown` 0,39%;
+  - odometer r² 25,6% so với log_odometer 10,9%;
+  - car_age² nâng R² từ 6,2% lên 30,2%.
+- Viết `workbook/M1_SLIDES_2_4_V1.md`, theo cùng khuôn với nháp slide 5–9 của TV2. Mỗi slide có: nội dung hiển thị, hình, lời nói khoảng 50–55 giây, nguồn, câu trả lời dự phòng. Cuối file có bảng đối chiếu từng số với file nguồn.
+- Hai hình 300 DPI trong `workbook/slides_m1/`, vẽ bằng `ve_hinh_slide.py`. Số đọc thẳng từ nhật ký làm sạch và Sheet 06, không gõ tay.
+  - `slide2_pheu_lam_sach.png`: phễu 4 mức. Thiếu dữ liệu −8.242, lọc miền và tin rác −15.397, gộp VIN −78.413.
+  - `slide4_chon_bien.png`: r² odometer so với log_odometer; R² car_age so với car_age + car_age².
+- Số mới đưa vào slide, đã kiểm:
+  - giá trung vị 12.995 → 10.999 USD sau gộp VIN;
+  - cờ `cylinders_was_missing` 25,6% (49.520 dòng), `condition_missing` 37,7% (72.938 dòng);
+  - 762 tin `unknown` = 0,39%;
+  - lọc giá ngoài [500; 150.000] loại 12.825 tin, tức 4,5% số tin ở bước đó;
+  - bỏ 4.023 dòng thiếu odometer (1,4%).
+- Slide 3 không có hình sẵn: ghi sơ đồ 3 khối để vẽ trực tiếp trên slide, kèm ảnh chụp Sheet 04 và Sheet 07.
