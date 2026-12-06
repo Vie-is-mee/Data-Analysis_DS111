@@ -31,6 +31,8 @@ RESIDUAL = "residual_usd"
 VERSION = "dataset_version"
 SEGMENTS = ("seller_type", "year_era", "type", "manufacturer_clean")
 METRICS = {"rmse": "USD", "mae": "USD", "mape_pct": "%", "r2": "", "n_samples": "tin"}
+PRICE_BAND_EDGES = (0.0, 1500.0, 3000.0, 5000.0, 10000.0, 25000.0, 50000.0, float("inf"))
+PRICE_BAND_LABELS = ("≤1.5k", "1.5k–3k", "3k–5k", "5k–10k", "10k–25k", "25k–50k", ">50k")
 
 
 def validate_test_predictions(abt, splits, predictions, summary, version):
@@ -113,6 +115,153 @@ def segment_errors(data, min_group_n):
         rows, columns=["segment", "level", "n", "mae_usd", "rmse_usd",
                        "mean_residual_usd", "median_residual_usd"]
     )
+
+
+def price_band_errors(data):
+    """Phân tích sai số theo dải giá thật để tách rõ tác động của đuôi giá thấp lên MAPE."""
+    frame = data[[ACTUAL, PREDICTED, RESIDUAL]].copy()
+    frame["abs_err"] = frame[RESIDUAL].abs()
+    frame["ape_pct"] = frame["abs_err"] / frame[ACTUAL] * 100.0
+    frame["price_band"] = pd.cut(
+        frame[ACTUAL],
+        bins=PRICE_BAND_EDGES,
+        labels=PRICE_BAND_LABELS,
+        right=True,
+    )
+    total_n = len(frame)
+    total_ape = float(frame["ape_pct"].sum())
+    rows = []
+    for band, group in frame.groupby("price_band", observed=True, sort=True):
+        n = len(group)
+        rows.append(
+            {
+                "price_band": str(band),
+                "n": int(n),
+                "pct_n": float(n / total_n * 100.0) if total_n else np.nan,
+                "mae_usd": float(group["abs_err"].mean()),
+                "rmse_usd": float(np.sqrt(np.mean(group[RESIDUAL].to_numpy() ** 2))),
+                "mape_pct": float(group["ape_pct"].mean()),
+                "mdape_pct": float(group["ape_pct"].median()),
+                "mape_contribution_pct": (
+                    float(group["ape_pct"].sum() / total_ape * 100.0)
+                    if total_ape > 0
+                    else 0.0
+                ),
+            }
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "price_band",
+            "n",
+            "pct_n",
+            "mae_usd",
+            "rmse_usd",
+            "mape_pct",
+            "mdape_pct",
+            "mape_contribution_pct",
+        ],
+    )
+
+
+def plot_price_band_errors(band_df, out, subtitle, overall_mape, overall_mdape):
+    """Vẽ MAPE vs MdAPE và tỷ trọng đóng góp MAPE theo dải giá thật (300 DPI)."""
+    if band_df.empty:
+        return None
+    labels = band_df["price_band"].astype(str).tolist()
+    x = np.arange(len(labels))
+    mape = band_df["mape_pct"].to_numpy(dtype=float)
+    mdape = band_df["mdape_pct"].to_numpy(dtype=float)
+    pct_n = band_df["pct_n"].to_numpy(dtype=float)
+    contrib = band_df["mape_contribution_pct"].to_numpy(dtype=float)
+
+    fig, (ax_err, ax_share) = plt.subplots(1, 2, figsize=(12.6, 4.8), layout="constrained")
+    try:
+        # Cắt trần hiển thị trục Y nếu dải ≤1.5k vọt quá cao để giữ rõ các dải phổ thông.
+        sorted_err = np.sort(np.concatenate([mape, mdape]))
+        cap = 110.0 if float(mape.max()) > 140.0 else float(max(sorted_err[-1] * 1.25, 10.0))
+        mape_plot = np.minimum(mape, cap)
+        mdape_plot = np.minimum(mdape, cap)
+        w = 0.36
+        b1 = ax_err.bar(x - w / 2, mape_plot, width=w, color="#c2410c", label=f"MAPE TB (toàn test: {overall_mape:.1f}%)")
+        b2 = ax_err.bar(x + w / 2, mdape_plot, width=w, color="#0f766e", label=f"MdAPE trung vị (toàn test: {overall_mdape:.1f}%)")
+        for idx, (bar, val, plotted) in enumerate(zip(b1, mape, mape_plot)):
+            clipped = val > cap
+            both_clipped = clipped and mdape[idx] > cap
+            ax_err.text(
+                bar.get_x() + (bar.get_width() * 0.42 if both_clipped else bar.get_width() / 2),
+                plotted + cap * 0.02,
+                f"{val:.0f}%↑" if clipped else f"{val:.1f}%",
+                ha="right" if both_clipped else "center",
+                va="bottom",
+                fontsize=7.6,
+                color="#991b1b" if clipped else "#7c2d12",
+                fontweight="bold" if clipped else "normal",
+            )
+        for idx, (bar, val, plotted) in enumerate(zip(b2, mdape, mdape_plot)):
+            clipped = val > cap
+            both_clipped = clipped and mape[idx] > cap
+            ax_err.text(
+                bar.get_x() + (bar.get_width() * 0.58 if both_clipped else bar.get_width() / 2),
+                plotted + cap * 0.02,
+                f"{val:.0f}%↑" if clipped else f"{val:.1f}%",
+                ha="left" if both_clipped else "center",
+                va="bottom",
+                fontsize=7.6,
+                color="#115e59",
+                fontweight="bold" if clipped else "normal",
+            )
+        ax_err.set_xticks(x, labels)
+        ax_err.set_xlim(-0.68, len(labels) - 0.35)
+        ax_err.set_ylim(0, cap * 1.24)
+        ax_err.set(
+            xlabel="Dải giá rao thực tế (USD)",
+            ylabel="Sai số phần trăm (%)",
+            title="MAPE vs MdAPE theo dải giá (lộ đuôi tin trả góp ≤1.5k)",
+        )
+        ax_err.grid(axis="y", linestyle=":", alpha=0.35)
+        ax_err.legend(loc="upper right", fontsize=8.3, frameon=True, facecolor="white", framealpha=0.92)
+
+        s1 = ax_share.bar(x - w / 2, pct_n, width=w, color="#64748b", label="Tỷ trọng số tin test (%)")
+        s2 = ax_share.bar(x + w / 2, contrib, width=w, color="#b91c1c", label="Tỷ trọng đóng góp vào tổng MAPE (%)")
+        top_share = float(max(pct_n.max(), contrib.max(), 10.0))
+        for bar, val in zip(s1, pct_n):
+            ax_share.text(
+                bar.get_x() + bar.get_width() / 2,
+                val + top_share * 0.015,
+                f"{val:.1f}%",
+                ha="center",
+                va="bottom",
+                fontsize=7.8,
+                color="#334155",
+            )
+        for bar, val in zip(s2, contrib):
+            ax_share.text(
+                bar.get_x() + bar.get_width() / 2,
+                val + top_share * 0.015,
+                f"{val:.1f}%",
+                ha="center",
+                va="bottom",
+                fontsize=7.8,
+                color="#991b1b",
+                fontweight="bold" if val >= 25.0 else "normal",
+            )
+        ax_share.set_xticks(x, labels)
+        ax_share.set_ylim(0, top_share * 1.30)
+        ax_share.set(
+            xlabel="Dải giá rao thực tế (USD)",
+            ylabel="Tỷ trọng (%)",
+            title="Cơ cấu số tin vs Đóng góp vào tổng MAPE",
+        )
+        ax_share.grid(axis="y", linestyle=":", alpha=0.35)
+        ax_share.legend(loc="upper right", fontsize=8.3, frameon=True, facecolor="white", framealpha=0.92)
+        fig.suptitle(f"Chẩn đoán sai số phần trăm theo dải giá · {subtitle}", fontsize=11)
+
+        output_path = out / "model_error_by_price_band.png"
+        fig.savefig(output_path, dpi=300)
+        return output_path
+    finally:
+        plt.close(fig)
 
 
 COMPACT_SUMMARY_COLUMNS = (
@@ -391,26 +540,39 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=False)
     model = winner["model_id"]
     identity = {"dataset_version": version, "model_id": model}
-    key_numbers = pd.DataFrame([
+    mdape_pct = float((data[RESIDUAL].abs() / data[ACTUAL] * 100.0).median())
+    key_rows = [
         {**identity, "key": f"test_{name}", "value": getattr(metrics, name), "unit": unit}
         for name, unit in METRICS.items()
-    ])
+    ]
+    key_rows.insert(
+        3,
+        {**identity, "key": "test_mdape_pct", "value": mdape_pct, "unit": "%"},
+    )
+    key_numbers = pd.DataFrame(key_rows)
     key_numbers.to_csv(args.out / "m3_key_numbers.csv", index=False, encoding="utf-8-sig")
     segment_errors(data, args.min_group_n).assign(**identity).to_csv(
         args.out / "m3_residual_segments.csv", index=False, encoding="utf-8-sig"
+    )
+    bands = price_band_errors(data)
+    bands.assign(**identity).to_csv(
+        args.out / "m3_error_by_price_band.csv", index=False, encoding="utf-8-sig"
     )
     compact_cols = [col for col in COMPACT_SUMMARY_COLUMNS if col in summary.columns]
     if compact_cols:
         summary[compact_cols].to_csv(
             args.out / "m3_ablation_compact.csv", index=False, encoding="utf-8-sig"
         )
-    plot_errors(data, args.out, f"{model} · {version} · test n={len(data):,}")
+    subtitle = f"{model} · {version} · test n={len(data):,}"
+    plot_errors(data, args.out, subtitle)
+    plot_price_band_errors(bands, args.out, subtitle, float(metrics.mape_pct), mdape_pct)
     plot_ablation_summary(summary, args.out, version)
     hashes = {}
     for name in ("abt", "splits", "predictions", "summary"):
         with getattr(args, name).open("rb") as source:
             hashes[name] = file_digest(source, "sha256").hexdigest()
     test_metrics = {key: getattr(metrics, key) for key in METRICS}
+    test_metrics["mdape_pct"] = mdape_pct
     report = {
         **identity,
         "cohort": "test", "min_group_n": args.min_group_n,

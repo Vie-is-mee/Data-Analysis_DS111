@@ -133,14 +133,21 @@ def test_report_cli_exports_distribution_ablation_and_compact_summary(handoff, t
     for filename in (
         "m3_key_numbers.csv",
         "m3_residual_segments.csv",
+        "m3_error_by_price_band.csv",
         "m3_ablation_compact.csv",
         "residual_run_manifest.json",
         "model_actual_vs_predicted.png",
         "model_residuals.png",
         "model_distribution_actual_vs_predicted.png",
+        "model_error_by_price_band.png",
         "model_ablation_comparison.png",
     ):
         target = out_dir / filename
         assert target.is_file() and target.stat().st_size > 0
     compact = pd.read_csv(out_dir / "m3_ablation_compact.csv")
     assert len(compact) == 2 and "train_r2" in compact.columns and "cv_r2_mean" in compact.columns
+    kn = pd.read_csv(out_dir / "m3_key_numbers.csv").set_index("key")
+    assert "test_mdape_pct" in kn.index and kn.loc["test_mdape_pct", "value"] == pytest.approx(10.0)
+    bands = pd.read_csv(out_dir / "m3_error_by_price_band.csv")
+    assert bands["n"].sum() == 3 and bands["mape_contribution_pct"].sum() == pytest.approx(100.0)
+    assert bands["price_band"].tolist() == ["≤1.5k", "1.5k–3k", "3k–5k"]
