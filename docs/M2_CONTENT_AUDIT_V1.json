@@ -1,0 +1,24 @@
+{
+  "dataset_version": "v1.0",
+  "abt_sha256": "b372a912a9be22feb330c251a0e380ec29d6603802893eb924a1d8b0168be067",
+  "key_numbers_rows": 132,
+  "independent_numeric_checks": 28,
+  "numeric_status": "PASS",
+  "dax_parity_pass": 30,
+  "dealer_contexts_pass": 10,
+  "sources": {
+    "m2_key_numbers.csv": "b412b3b740abdc5bc05b31968b14f5053c6eeaf384956196423fe777de3d837c",
+    "eda_numeric.csv": "be293086a34d88e0e6480d8f6309e39441bbc569f63c052f33a6dadd5211cab6",
+    "correlation_results.csv": "967cb12a6d84fbd220f68d7de16b7356b2f843e8bbcea43361a2d34e5ecc1027",
+    "common_scale_ranking.csv": "72f3aaa4726cef85eaaf4ec289c914b5cd72097b0c233d52a1b477ed86710444",
+    "group_depreciation.csv": "2742a1e5ce5e05b2f4bac7dbf9aa464c17990ada2672d920b39b4cf56f0795e7",
+    "partial_correlations.csv": "9aa6d27942d9f7062ce51399b6b8e5a1119694f93cc6cc752ae164984a1a038b",
+    "era_ranges.csv": "02d58d55b0fa0934a5e634f08fc81357065d37275531eefe7a25b37bb59d6df2",
+    "feature_ranking_m2.csv": "f67e6f9e37d8843328ebaad5f2bf5edacef74e3d2feba29a1f0dc32bed000362"
+  },
+  "limits": [
+    "Gate 3 requires team sign-off",
+    "No direct Power BI runtime or performance test",
+    "Cross-sectional associations, not causal depreciation"
+  ]
+}

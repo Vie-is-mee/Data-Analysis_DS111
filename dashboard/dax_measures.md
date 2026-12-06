@@ -4,8 +4,8 @@ Nguồn V1.0 đã kiểm nhận ngày 04/12/2026: `outputs/reports/m2_v1_2026120
 Khi dựng/refresh dashboard, dùng toàn bộ bảng cùng thư mục này và ghi phiên bản `v1.0`.
 Phiếu nhận M1 và mã băm ABT nằm trong `run_manifest.json` ở thư mục cha.
 Đối chiếu DAX ngày 05/12/2026: 30/30 PASS trên CSV thực nhận, đã kiểm lại nguồn Python V1.0.
-KPI bổ sung `% đại lý` cần người dựng áp dụng bản sửa và kiểm trực tiếp; xem
-[biên bản Gate 2](GATE2_REVIEW_20261205.md).
+KPI bổ sung `% đại lý` đã có bằng chứng sau sửa, khớp Python ở 10/10 ngữ cảnh ngày 06/12;
+xem [bổ sung nghiệm thu](GATE2_FOLLOWUP_20261206.md). Tương tác/hiệu năng máy demo còn chờ.
 
 > Bản văn bản của mọi measure trong `UsedCars_Analytics.pbix`. File `.pbix` là nhị phân và bị Git bỏ qua,
 > nên nhóm review DAX qua file này. Bản hiện tại dùng `outputs/reports/m2_v1_20261204/bi/`;
@@ -103,8 +103,9 @@ n hiển thị = "n = " & FORMAT ( [Số tin], "#,0" )
 
 ## 5. Measure và cột bổ sung sau khi dựng dashboard
 
-Tám measure ở mục 3 giữ nguyên. KPI dưới đây là bản sửa đề nghị ngày 05/12;
-chưa được người dựng xác nhận đã áp dụng vào PBIX. Định dạng Percentage, 1 số lẻ.
+Tám measure ở mục 3 giữ nguyên. KPI dưới đây đã được người dựng báo áp dụng;
+bảng DAX xuất và ảnh sau sửa khớp Python ở 10/10 ngữ cảnh. M2 chưa tự mở PBIX.
+Định dạng Percentage, 1 số lẻ.
 
 ```DAX
 % đại lý =

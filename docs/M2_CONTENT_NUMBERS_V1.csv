@@ -1,0 +1,133 @@
+﻿key,value,unit,dataset_version,source_table,computed_at
+n_listings,193399.0,tin,v1.0,abt,2026-12-05T05:23:10+00:00
+price_median,10999.0,USD,v1.0,eda_numeric,2026-12-05T05:23:10+00:00
+price_q1,5995.0,USD,v1.0,eda_numeric,2026-12-05T05:23:10+00:00
+price_q3,19900.0,USD,v1.0,eda_numeric,2026-12-05T05:23:10+00:00
+price_skew,2.838241824752953,,v1.0,eda_numeric,2026-12-05T05:23:10+00:00
+price_skew_log,-0.290495037318786,,v1.0,eda_numeric,2026-12-05T05:23:10+00:00
+car_age_median,11.0,năm,v1.0,eda_numeric,2026-12-05T05:23:10+00:00
+share_dealer_pct,63.90415669160648,%,v1.0,abt,2026-12-05T05:23:10+00:00
+condition_missing_pct_dealer,50.57205275507727,%,v1.0,confounding_condition_missing,2026-12-05T05:23:10+00:00
+condition_missing_pct_private,14.949361830136516,%,v1.0,confounding_condition_missing,2026-12-05T05:23:10+00:00
+r_car_age_log_price,-0.2470807261698605,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_log_price,-0.5346594357411325,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_car_age_log_price,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_odometer_log_price,-0.5052990459419581,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_odometer_log_price,-0.5590328120768425,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_odometer_log_price,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_log_odometer_log_price,-0.3276981760027863,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_log_odometer_log_price,-0.5590328120768425,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_log_odometer_log_price,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_car_age_price,-0.1679491787716446,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_price,-0.5346594357411325,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_car_age_price,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_odometer_price,-0.4720031346575905,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_odometer_price,-0.5590328120768425,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_odometer_price,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_miles_per_year_log_price,0.0991708931190057,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_miles_per_year_log_price,0.0577968318521548,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_miles_per_year_log_price,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_cylinders_observed_log_price,0.1365834941832916,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_cylinders_observed_log_price,0.1693214933838589,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_cylinders_observed_log_price,143879.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+r_car_age_odometer,0.1524202749566447,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_odometer,0.411510302497743,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+n_car_age_odometer,193399.0,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+kendall_tau_car_age_log_price,-0.4013577537610072,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_log_price_era_classic,0.4273178457598018,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_log_price_era_old,-0.027015260370822,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_log_price_era_mid,-0.272375018141069,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+rho_car_age_log_price_era_modern,-0.525936964346479,,v1.0,correlation_results,2026-12-05T05:23:10+00:00
+partial_rho_odometer_log_price_given_car_age,-0.4401654230276223,,v1.0,partial_correlations,2026-12-05T05:23:10+00:00
+partial_rho_car_age_log_price_given_odometer,-0.4030921307543707,,v1.0,partial_correlations,2026-12-05T05:23:10+00:00
+partial_rho_miles_per_year_log_price_given_car_age,-0.3306289706933657,,v1.0,partial_correlations,2026-12-05T05:23:10+00:00
+pct_per_year_all_all_none,-9.684242104204088,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_all_all_odometer,-7.503436447343626,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_all_all_odometer,-3.824296061398258,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_all_all_odometer_type,-6.758672809500588,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_all_all_odometer_type,-4.319834813166312,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_jp_none,-9.40071448680616,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_jp_odometer,-7.00018904925922,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_cluster_jp_odometer,-3.5975499015627466,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_jp_odometer_type,-6.542332623709967,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_cluster_jp_odometer_type,-3.8238288744533833,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_us_none,-9.767422471195776,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_us_odometer,-7.681321110602813,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_cluster_us_odometer,-3.8713726552553895,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_us_odometer_type,-7.03997506326155,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_cluster_us_odometer_type,-4.191954186802215,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_de_none,-10.935150223044642,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_de_odometer,-7.543585807442477,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_cluster_de_odometer,-6.5181562880777255,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_cluster_de_odometer_type,-7.394992506647302,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_cluster_de_odometer_type,-6.424414739392715,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_toyota_none,-9.065955419392337,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_toyota_odometer,-6.783274192901301,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_toyota_odometer,-3.4183426229273395,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_toyota_odometer_type,-6.248565799919426,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_toyota_odometer_type,-3.58700287452951,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_honda_none,-9.865413217768426,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_honda_odometer,-7.197043143314163,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_honda_odometer,-3.992197319424296,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_honda_odometer_type,-6.993239662738104,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_honda_odometer_type,-4.178591015791156,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_ford_none,-10.070094050316058,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_ford_odometer,-8.036897542905663,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_ford_odometer,-3.7475544269819694,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_ford_odometer_type,-7.386126859022879,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_ford_odometer_type,-4.260112715148323,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_chevrolet_none,-9.396959695029894,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_chevrolet_odometer,-7.262818374905078,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_chevrolet_odometer,-3.997010249251232,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_chevrolet_odometer_type,-6.597238677513584,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_chevrolet_odometer_type,-4.053032706678494,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_bmw_none,-11.26989608017248,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_bmw_odometer,-7.190001306924532,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_bmw_odometer,-7.476524314449118,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_bmw_odometer_type,-7.680969568424056,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_bmw_odometer_type,-6.941256905151949,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_mercedes_benz_none,-10.7826610038652,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_mercedes_benz_odometer,-7.939080203289361,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_mercedes_benz_odometer,-5.518125872074675,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_mercedes_benz_odometer_type,-7.0256092043785685,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_mercedes_benz_odometer_type,-5.782152581838529,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_audi_none,-11.005086715363088,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_audi_odometer,-7.605043995980898,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_audi_odometer,-6.990442453697376,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_brand_audi_odometer_type,-8.180911526665579,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_brand_audi_odometer_type,-6.648550442654589,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_sedan_jp_odometer,-6.660883526428918,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_sedan_jp_odometer,-3.9255136833556303,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_sedan_us_odometer,-6.758358202629278,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_sedan_us_odometer,-5.3428988004892926,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_sedan_de_odometer,-7.123817038864977,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_sedan_de_odometer,-6.79341677531432,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_suv_jp_odometer,-5.811673803825612,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_suv_jp_odometer,-4.029499588272445,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_suv_us_odometer,-8.255865818113673,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_suv_us_odometer,-3.784315876818234,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_suv_de_odometer,-8.278794778932873,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_suv_de_odometer,-5.997386474319644,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_pickup_jp_odometer,-4.693005255347416,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_pickup_jp_odometer,-3.157838577180039,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_pickup_us_odometer,-7.4884323116441,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_pickup_us_odometer,-3.377644486376463,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_year_analysis_cluster_type_pickup_de_odometer,,%/năm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+pct_per_10k_miles_analysis_cluster_type_pickup_de_odometer,,%/10.000 dặm,v1.0,group_depreciation,2026-12-05T05:23:10+00:00
+eta2_year_era_log_price,0.2646701206569334,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_condition_clean_log_price,0.1199700347758493,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_type_log_price,0.1035017422063361,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_manufacturer_clean_log_price,0.08157519794066,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_seller_type_log_price,0.0705577629461768,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_fuel_log_price,0.0678829816691902,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_drive_log_price,0.0561167288053592,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_state_log_price,0.0500578839886002,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_title_status_clean_log_price,0.0103549025427264,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+eta2_transmission_log_price,0.003225271734863,,v1.0,categorical_association,2026-12-05T05:23:10+00:00
+median_price_condition_salvage,3500.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
+median_price_condition_fair,3000.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
+median_price_condition_good,7500.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
+median_price_condition_excellent,11500.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
+median_price_condition_like_new,14995.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
+median_price_condition_new,27999.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
+median_price_condition_unknown,13990.0,USD,v1.0,level_summaries,2026-12-05T05:23:10+00:00
