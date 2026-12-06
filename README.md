@@ -1,18 +1,36 @@
-# DS111 – Phân tích dữ liệu và định giá xe cũ Craigslist
+# DS111 – Phân tích dữ liệu & Định giá xe cũ Craigslist (2026)
 
-Đồ án nhóm ba người, dùng Python 3.11 trên CPU. Pipeline TV3 so sánh OLS, Ridge, Decision Tree, Random Forest và LightGBM để dự báo giá xe đã qua sử dụng.
+Đồ án nhóm 3 thành viên (Python 3.11+, CPU-only) thực hiện trọn quy trình **CRISP-DM**: làm sạch & truy vết dữ liệu bằng `FormulaStore` + Workbook 12 sheet (TV1), khám phá tương quan cấp `pd.Series` + Power BI Star Schema/DAX (TV2), và đối chứng mô hình **`Exp0–Exp5`** từ truyền thống (`OLS`, `Ridge`) đến Ensemble (`Decision Tree`, `Random Forest`, `LightGBM`) cùng phương pháp sáng tạo **Mã hóa Phân cấp Phần dư Hao mòn 5 tầng + Binned Duan + Huber** (TV3).
 
-## Vai trò và vùng sở hữu
+## 1. Kết quả chính thức trên ABT V1.0 (`193.399` tin sạch từ `295.451` tin gốc)
 
-| Thành viên | Nhánh | Vùng thực hiện |
-|---|---|---|
-| TV1 – dữ liệu và Workbook | `feature/m1-data-workbook` | [src/data](src/data/M1_WORKSPACE.md), `workbook/` (sheet 00–07) |
-| TV2 – EDA và Power BI | `feature/m2-eda-dashboard` | [src/analysis](src/analysis/M2_WORKSPACE.md), `dashboard/` |
-| TV3 – mô hình và điều phối | `feature/m3-models` | `src/models/`, `scripts/`, `outputs/` (tệp sinh cục bộ) |
+- **ABT V1.0 (`used_cars_clean_v1.parquet`):** `193.399 × 29` cột, MD5 `7d728efc010e83386da6f2f4b555188b`, kiểm định hợp đồng **`36/36 PASS`**, chạy lại từ bản clone sạch khớp **`18/18`** (`M1-16`).
+- **Chia tập chống rò rỉ (`split_manifest_v1.parquet`, MD5 `da16316d...`):** gộp `78.413` tin đăng lại trùng VIN (`dealer −38,4%`, `private −2,0%`), khóa theo `vehicle_group_id` (`train 135.352` / `val 29.048` / `test 28.999`, `0` chồng lấn nhóm).
+- **EDA & Power BI (TV2):** giá trung vị `10.999 USD` (Q1–Q3 `5.995–19.900 USD`); tốc độ giảm giá có kiểm soát tuổi `1–20`: JP `−6,54%/năm`, US `−7,04%/năm`, DE `−7,40%/năm`; xe cổ `Classic` đảo dấu dương (`ρ = +0,427`); xếp hạng `odometer` khớp **`52/52`** với Sheet `08b`; đối chiếu DAX Gate 2 đạt **`30/30 PASS`** (sai lệch tối đa `1,55e-13`).
+- **Mô hình chốt theo CV USD (`Exp5_LightGBM_Huber_Reg`, TV3):**
 
-Phần dùng chung gồm `src/core/`, `configs/`, `requirements.txt` và [Hợp đồng dữ liệu](docs/DATA_CONTRACT.md). Mỗi người phát triển trên nhánh riêng và mở PR vào `main`.
+| Giai đoạn đối chứng | Mô hình tiêu biểu | CV R² (USD) | CV RMSE (USD) | Test R² | Test RMSE (USD) | Test MAE (USD) |
+|---|---|---:|---:|---:|---:|---:|
+| `Exp0` (thô CSV, `raw_price`) | `Exp0_OLS` | 0.2483 | 12,861 | – | – | – |
+| `Exp2` (`log_price` + `car_age²` + `odometer`) | `Exp2_OLS_AgeSquared` | 0.4374 | 11,125 | – | – | – |
+| `Exp3A` vs `Exp3B` (Label vs One-Hot/Ordinal) | `Exp3B_OLS` | 0.5702 | 9,725 | – | – | – |
+| `Exp4` (chuẩn giáo trình + One-Hot) | `Exp4_Ridge` / `Exp4_RF` | 0.5716 / 0.7308 | 9,709 / 7,694 | – | – | – |
+| `Exp5` (sáng tạo TV3, tuyến tính) | `Exp5_Ridge_WearAdjHier` | **0.7211** | **7,834** | – | – | – |
+| **`Exp5` (chốt Test V1.0, `n = 28.999`)** | **`Exp5_LightGBM_Huber_Reg`** | **0.8116** | **6,438** | **0.8153** | **6,375** | **3,244** |
 
-## Chạy thử trên Windows PowerShell
+- **Chẩn đoán sai số phần trăm trên Test V1.0:** **`MdAPE = 16,03%`** (riêng xe phổ thông `10k–50k USD` đạt `MdAPE = 12,7%–12,8%`), trong khi **`MAPE = 40,01%`** bị kéo mạnh bởi `2,43%` tin giá `≤ 1.500 USD` (chứa nhiều tin đại lý rao giá trả góp hàng tháng `516–1.078 USD/tháng` trên xe đời mới, chiếm `37,3%` tổng MAPE).
+
+## 2. Vai trò & Vùng sở hữu
+
+| Thành viên | Nhánh | Vùng sở hữu | Tài liệu chính |
+|---|---|---|---|
+| **TV1** – Dữ liệu & Workbook | `feature/m1-data-workbook` | `src/data/`, `main_pipeline.py`, `workbook/` (Sheet `00–07`) | [M1_WORKSPACE.md](src/data/M1_WORKSPACE.md), [M1_WORKLOG.md](workbook/M1_WORKLOG.md) |
+| **TV2** – EDA & Power BI | `feature/m2-eda-dashboard` | `src/analysis/`, `dashboard/` | [M2_HANDOFF.md](src/analysis/M2_HANDOFF.md), [GATE2_REVIEW](dashboard/GATE2_REVIEW_20261205.md) |
+| **TV3** – Mô hình & Điều phối | `feature/m3-*` | `src/models/`, `scripts/`, `outputs/` (cục bộ) | [DATA_CONTRACT.md](docs/DATA_CONTRACT.md), [Defense_QA_Playbook.md](docs/Defense_QA_Playbook.md) |
+
+Phần dùng chung gồm `src/core/`, `configs/`, `requirements.txt`, `docs/` và `README.md`.
+
+## 3. Cài đặt & Kiểm thử trên Windows PowerShell
 
 ```powershell
 git clone https://github.com/Vie-is-mee/Data-Analysis_DS111.git
@@ -22,56 +40,38 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -X utf8 -m pytest -q
 ```
 
+### Chạy thử nhanh không cần dữ liệu thô (Mock Mode)
+
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m src.core.bootstrap_and_validate bootstrap --samples 5000
-.\.venv\Scripts\python.exe -X utf8 -m src.core.bootstrap_and_validate validate --parquet data/mock/mock_clean_sample.parquet --formula-store data/mock/mock_formula_store.joblib
 .\.venv\Scripts\python.exe -X utf8 scripts/run_m3_baseline.py --mode mock --fast
-.\.venv\Scripts\python.exe -X utf8 scripts/run_m3_baseline.py --mode mock
 ```
 
-Mock lấy mẫu từ CSV nếu có hoặc tạo dữ liệu giả lập. Cả hai chỉ dùng thử kỹ thuật. Chỉ nạp FormulaStore do nhóm tự tạo và tin cậy. `--fast` giảm số cây của Random Forest và LightGBM, giữ nguyên số dòng và fold. Bỏ cờ này khi nghiệm thu cấu hình đầy đủ.
+## 4. Tái lập trọn quy trình chính thức V1.0
 
-## Chạy trên dữ liệu TV1 bàn giao
+1. **TV1 — Làm sạch 41 bước, kiểm định `36/36` và xuất Workbook Sheet `00–07`:**
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 main_pipeline.py --split-manifest data/processed/split_manifest_v1.parquet
+   ```
+   *(Đối chiếu tính tái lập giữa hai lần chạy: `python -X utf8 -m src.data.compare_runs --help`.)*
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m src.core.bootstrap_and_validate validate --parquet data/processed/used_cars_clean_v1.parquet --formula-store data/processed/formula_store_v1.joblib
-```
+2. **TV2 — Phân tích tương quan cấp `pd.Series`, 12 hình 300 DPI và gói Power BI:**
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 -m src.analysis.run_m2 --abt data/processed/used_cars_clean_v1.parquet --dataset-version v1.0 --transform-log data/processed/m1_transform_log.csv --out outputs/reports/m2_v1 --bi --drafts
+   .\.venv\Scripts\python.exe -X utf8 -m src.analysis.parity_check --csv dashboard/dax_parity_check.csv --out outputs/reports/m2_v1/dax_parity_result.csv
+   ```
 
-Với nguồn từ 2026, TV1 chuẩn bị Parquet nội bộ có `listing_id` (int64, duy nhất), `VIN` và `posting_date` sau các bộ lọc nghiệp vụ và trước bước gộp tin đăng lại. Tạo manifest từ tệp này. Lệnh chỉ in tổng hợp chất lượng VIN và chỉ xuất ID, khóa nhóm và tập chia.
+3. **TV3 — Khóa manifest nhóm xe, chạy `Exp0–Exp5`, diễn giải và báo cáo phần dư Test:**
+   ```powershell
+   .\.venv\Scripts\python.exe -X utf8 -m src.models.split_manifest --vin-listings data/processed/vin_candidates_v1.parquet --output data/processed/split_manifest_v1.parquet
+   .\.venv\Scripts\python.exe -X utf8 scripts/run_m3_baseline.py --mode production --abt data/processed/used_cars_clean_v1.parquet --split-manifest data/processed/split_manifest_v1.parquet --raw-csv data/raw/vehicles_exp0_thin.csv --require-raw-exp0 --dataset-version v1.0
+   .\.venv\Scripts\python.exe -X utf8 -m scripts.report_m3_residuals --abt data/processed/used_cars_clean_v1.parquet --splits outputs/models/split_assignments.parquet --predictions outputs/predictions/predictions_test.parquet --summary outputs/models/ablation_summary.csv --dataset-version v1.0 --out outputs/reports/m3_v1_0
+   ```
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m src.models.split_manifest --vin-listings data/processed/vin_candidates_local.parquet --output data/processed/split_manifest_v1.parquet
-```
+## 5. Đầu ra chính
 
-TV1 lọc ABT theo đúng ID được giữ trong manifest và gán `split_set` theo ID. Kiểm định lại ABT đã chốt rồi chạy:
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts/run_m3_baseline.py --mode production --split-manifest data/processed/split_manifest_v1.parquet
-```
-
-Manifest nhóm xe là đầu vào bắt buộc cho production từ 2026. Dữ liệu cũ vẫn dùng được đường chạy theo ID. Khi ABT thay đổi, lưu phiên bản và manifest riêng. So sánh mô hình trên tập đánh giá chung đã khóa.
-
-### Chạy thử H02 v0.9
-
-Chạy validator với Parquet và FormulaStore của H02. Dùng manifest nhóm xe đã khóa cho chính phiên bản đó, cùng CSV có `id`, `year` và `odometer`. Chỉ dùng kết quả H02 để phát triển.
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 scripts/run_m3_baseline.py --mode production `
-    --abt data/processed/used_cars_clean_v0_9.parquet --dataset-version v0.9 `
-    --split-manifest data/processed/split_manifest_v0_9.parquet `
-    --raw-csv data/raw/vehicles.csv --require-raw-exp0 `
-    --output-root outputs/h02_v0_9
-```
-
-Exp0 và Exp1 dùng cùng các ID trong ABT, cùng giá tham chiếu và cùng cách chia. Exp0 lấy `year` và `odometer` từ CSV gốc. Exp1 dùng tuổi xe tại ngày đăng và số dặm đã chuẩn hóa. Chênh lệch giữa hai cấu hình đo thay đổi đặc trưng trên cohort đã giữ. Khi khóa không ghép đủ hoặc không duy nhất, `--require-raw-exp0` dừng lần chạy trước khi xuất kết quả. Nếu bỏ cờ này, Exp0 có thể dùng proxy từ ABT và ghi rõ trong bảng mô hình.
-
-## Đọc kết quả
-
-- `outputs/models/ablation_summary.csv` lưu đối chứng Exp0–Exp4, gồm tuổi xe bình phương và One-Hot so với Ordinal giả thuyết cho `title_status_clean`.
-- `outputs/models/split_assignments.parquet` lưu `listing_id`, nhãn chia tập và phiên bản dữ liệu.
-- `outputs/predictions/predictions_test.parquet` chứa dự báo test theo hợp đồng, kèm hãng, tuổi xe, đời xe và sai số phần trăm cho TV2.
-- `workbook/Project_Workbook_M3_Tracking.xlsx` có ba sheet TV3. Workbook gốc của TV1 được quản lý riêng.
-
-Mỗi lần chạy cập nhật các đường dẫn đầu ra trên. Giữ bản production riêng khi chạy lại mock. Git bỏ qua dữ liệu, Workbook và kết quả sinh tự động.
-
-Imputer, scaler và encoder chỉ fit trên phần train của từng fold. Target Encoding dùng ánh xạ OOF cho hàng train và ánh xạ train đầy đủ cho validation/test. R² dùng trung bình của tập đang đánh giá và Adjusted R² để trống khi thiếu bậc tự do. Mô hình log nghịch đảo về USD với Duan Smearing. Trong CV hệ số học từ phần train của fold, còn hệ số cuối học từ dự báo OOF trên toàn train. Mô hình được chọn theo RMSE USD trung bình của CV, dùng validation nếu hòa. Chỉ ứng viên đã chốt được chấm test.
+- `outputs/models/ablation_summary.csv` & `outputs/reports/m3_v1_0/m3_ablation_compact.csv`: đối chứng 17 mô hình `Exp0–Exp5` (kèm `Train vs CV R²` kiểm tra Underfit/Overfit).
+- `outputs/predictions/predictions_test.parquet`: `28.999` dự báo tập `test` của mô hình chốt (`Exp5_LightGBM_Huber_Reg`), chỉ mở test một lần duy nhất sau khi khóa theo CV USD.
+- `outputs/reports/m3_v1_0/`: `m3_key_numbers.csv` (gồm cả `test_mdape_pct`), `m3_residual_segments.csv`, `m3_error_by_price_band.csv`, `residual_run_manifest.json` và các biểu đồ 300 DPI.
+- `workbook/Project_Workbook_M3_Tracking.xlsx`: 4 sheet TV3 (`08_Experiment_Tracking` bảng gọn 17 cột, `08b_VIF_Feature_Ranking`, `08c_Metrics_Explanation`, `08d_Full_Metrics` đầy đủ 121 cột) để ghép cùng Sheet `00–07` của TV1.
+- Mọi dữ liệu thô, Parquet/Joblib/Workbook/PBIX đều được loại khỏi Git qua `.gitignore`; tuyệt đối không đưa VIN thô hay thông tin cá nhân lên repository.

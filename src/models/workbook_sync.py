@@ -19,6 +19,27 @@ TRACKING_SHEETS = (
     "08_Experiment_Tracking",
     "08b_VIF_Feature_Ranking",
     "08c_Metrics_Explanation",
+    "08d_Full_Metrics",
+)
+
+COMPACT_TRACKING_COLUMNS = (
+    "model_id",
+    "experiment_stage",
+    "model_name",
+    "target_mode",
+    "train_r2",
+    "cv_r2_mean",
+    "train_cv_r2_gap",
+    "cv_rmse_mean",
+    "cv_mae_mean",
+    "cv_log_r2_mean",
+    "val_r2",
+    "val_rmse",
+    "test_r2",
+    "test_rmse",
+    "test_mae",
+    "train_time_sec",
+    "notes",
 )
 
 _METRICS = [
@@ -38,7 +59,18 @@ _METRICS = [
         "Kiểm tra Underfit / Overfit",
         "So train_r2 với cv_r2_mean (train_cv_r2_gap) và train_rmse với cv_rmse_mean (cv_train_rmse_gap). Cả hai cùng kém là Underfit; train cao vượt trội còn CV thấp là Overfit.",
     ),
-    ("MAPE (%)", "Trung bình |phần dư / giá thực| × 100 trên nhãn khác 0."),
+    (
+        "MAPE (%) & MdAPE (%)",
+        "MAPE là trung bình |phần dư / giá thực| × 100, rất nhạy với đuôi giá thấp (2,4% tin ≤1.500 USD chứa nhiều tin trả góp hàng tháng đóng góp 37,3% tổng MAPE V1.0). MdAPE (trung vị sai số phần trăm, 16,0% trên Test V1.0) phản ánh sát hơn sai số xe phổ thông.",
+    ),
+    (
+        "Exp0 vs Exp1 trên cùng tập sạch",
+        "Exp0 (year, odometer gốc CSV) và Exp1 (car_age = 2026 − year, odometer) cùng đánh giá trên 193.399 ID sạch để so sánh công bằng; vì posting_year=2026 là hằng số nên OLS bất biến với phép tịnh tiến. Tác động thực của làm sạch thể hiện ở việc loại 102.052 tin rác/trùng VIN và mức giảm −137 USD RMSE từ v0.9 sang V1.0 trên đúng 28.999 xe test.",
+    ),
+    (
+        "Cờ condition_missing",
+        "Kiểm tra chéo trên 135.352 dòng train V1.0 cho thấy condition_missing trùng khớp 100% (0 dòng lệch) với condition_clean == 'unknown', vốn đã được đưa vào mô hình trong bước mã hóa condition_clean; thêm riêng sẽ gây đa cộng tuyến hoàn hảo (VIF = ∞).",
+    ),
     (
         "Thang log",
         "Cột *_log_* đo trực tiếp trên log tự nhiên trước nghịch đảo. MAPE theo log không diễn giải bằng phần trăm USD.",
@@ -136,10 +168,12 @@ def export_experiment_tracking_to_excel(
         if name in book:
             book.remove(book[name])
         book.create_sheet(name, position)
-    summary, diagnostics, explanation = (book[name] for name in TRACKING_SHEETS)
+    summary, diagnostics, explanation, full_sheet = (book[name] for name in TRACKING_SHEETS)
 
     results = registry.to_summary_dataframe()
-    _write_table(summary, results, max_width=46)
+    compact_cols = [c for c in COMPACT_TRACKING_COLUMNS if c in results.columns]
+    compact = results[compact_cols] if compact_cols else results
+    _write_table(summary, compact, max_width=46)
     summary.auto_filter.ref = summary.dimensions
     summary.freeze_panes = "B2"
     _write_table(diagnostics, vif_df)
@@ -151,6 +185,9 @@ def export_experiment_tracking_to_excel(
         max_width=85,
     )
     explanation.freeze_panes = "A2"
+    _write_table(full_sheet, results, max_width=46)
+    full_sheet.auto_filter.ref = full_sheet.dimensions
+    full_sheet.freeze_panes = "B2"
 
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(f".{path.stem}.{uuid4().hex}.xlsx")
