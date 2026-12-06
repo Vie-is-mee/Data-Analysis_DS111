@@ -734,3 +734,81 @@ Tiêu chí (bảng theo dõi): "Chạy từ đầu đến cuối, tự ghi bản
   - md5 Workbook `01162ce0…`. Sheet 06: odometer Giữ/Giữ, log_odometer Bỏ/Bỏ, year_era Giữ/Bỏ, seller_type Giữ/Giữ.
   - Cập nhật `ABT_V1.0_ma_bam.txt` cho lần chạy 11. Đưa Workbook lên Drive để TV3 ghép Sheet 08/08b/08c.
   - Đã đưa lên Drive chung (thư mục "5/12", cùng cấp với 1/12 và 4/12): `Project_Workbook.xlsx`, `ABT_V1.0_ma_bam.txt`, `m1_transform_log.csv`, `formula_store_v1.joblib` của lần chạy 11. Kích thước trên Drive khớp file trên máy. Parquet và báo cáo VIN không đổi nên không đưa lại.
+
+## 05/12 (chiều) — Gộp PR #9 vào main
+- PR #9 gộp vào `main` lúc 13:06 (merge commit `8639552`), gồm đủ commit M1 tới `16f4cfd`. Giữ nhánh `feature/m1-data-workbook` để làm tiếp.
+- `main` cũng đã có PR #12 của TV2: `RANKING_FEATURES` dùng `odometer`, khớp Sheet 06 và 08b.
+- Chạy toàn bộ test trên `main` sau gộp (worktree tạm): 107/107 PASS với `-W error::FutureWarning`.
+- Mốc V1.0 + Gate 2 (05/12) đủ phần M1: ABT V1.0 lần chạy 11, Workbook trên Drive "5/12", code M1 đã vào `main`.
+
+## 05/12 (chiều) — M1-16: chạy lại toàn bộ quy trình từ bản sạch, đối chiếu phiên bản
+Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu dữ liệu, công thức, phiên bản; không lỗi công thức Excel hay vỡ liên kết dữ liệu. Đây cũng là điều kiện M1 của Gate 3 (11/12): "main_pipeline.py chạy lại từ đầu không lỗi".
+
+**Cách làm**
+- Clone repo mới ở merge commit `8639552` trên `main` vào thư mục tạm; `data/processed/` trống.
+- Tạo venv mới, cài `requirements.txt`. So với venv đang dùng chỉ lệch 2 gói phụ của matplotlib (fonttools 4.68.0 → 4.69.1, narwhals 2.29.0 → 2.30.0). Các gói chính giống nhau: numpy 2.4.6, pandas 2.3.3, pyarrow 23.0.1, scikit-learn 1.9.1, scipy 1.17.1, statsmodels 0.15.0, openpyxl 3.1.5, joblib 1.6.0.
+- Đầu vào chỉ có 2 file: `vehicles.csv` gốc và `split_manifest_v1.parquet` của TV3 (md5 `da16316d…`).
+- Chạy `main_pipeline.py --profile` một lần, rồi so với lần chạy 11 bằng công cụ mới `src/data/compare_runs.py`.
+
+**Kết quả**
+- Chạy từ đầu không lỗi: 45 giây, kiểm định 36/36, ABT 193.399 × 29. `01_Raw_Profile.csv` sinh lại trùng bản trên git.
+- Đối chiếu 18 hạng mục, **18/18 khớp** (bảng ở `workbook/M1-16_doi_chieu_lan_chay.csv`):
+  - cùng md5 với lần chạy 11: ABT `7d728efc…`, danh sách VIN `4ab19ef5…`, báo cáo VIN `1c1b6240…`, CSV Exp0 `d75efa10…`;
+  - nhật ký làm sạch: mọi ô trùng trừ cột `timestamp`;
+  - FormulaStore: 6 công thức trùng cả Series lẫn metadata, chỉ khác `created_at`;
+  - Workbook: Sheet 00–08 trùng từng ô, trừ ngày xuất, bảng lịch sử chạy và ô `created_at` ở Sheet 04;
+  - không ô lỗi #REF!/#DIV/0!, không liên kết ra file ngoài, 0 ô công thức (mọi số do Python ghi sẵn).
+- Test trên bản sạch với venv mới: 107/107 PASS.
+
+**Công cụ `compare_runs.py`** (dùng lại cho V1.1 và Gate 3)
+- Lệnh: `python -X utf8 -m src.data.compare_runs --a <thư mục A> --b <thư mục B> --workbook-a … --workbook-b … --out bảng.csv`. Mã thoát 0 khi mọi hạng mục khớp.
+- Chỉ bỏ qua đúng các chỗ đổi theo thời điểm chạy, đã nêu ở trên. Kết quả chỉ chứa tên file, md5 và tọa độ ô, không có dữ liệu xe.
+- Test `tests/test_m1_compare_runs.py`:
+  - chạy 2 lần trên dữ liệu giả thì khớp;
+  - sửa 1 ô ABT hoặc 1 ô Sheet 06 thì báo KHÁC đúng chỗ;
+  - đổi ô `created_at` thì vẫn khớp;
+  - ô `#REF!` và ô công thức bị phát hiện.
+- 109/109 test PASS trên nhánh M1.
+- Lần đối chiếu đầu tiên phát hiện Sheet 04 lệch 6 ô. Kiểm tra lại thì đó là cột `created_at` chép từ FormulaStore, nên công cụ được sửa để bỏ qua ô thời điểm dưới tiêu đề `created_at`/`timestamp`.
+
+## 05/12 (tối) — Sửa Power BI theo biên bản Gate 2 của TV2
+- TV2 nghiệm thu DAX Gate 2 (PR #13, `dashboard/GATE2_REVIEW_20261205.md`): 30/30 PASS, lệch lớn nhất 1,55e-13. Còn 3 việc trên PBIX: sửa KPI `% đại lý`, chú thích hai bảng tĩnh, phụ đề Pearson bị cắt.
+- Lỗi KPI: công thức cũ dùng `CALCULATE ( [Số tin], seller_type = "dealer" )` nên ghi đè lựa chọn slicer. Chọn private thì tử số vẫn là dealer, ra khoảng 177%.
+- Áp dụng nguyên văn công thức ở `dax_measures.md` mục 5 (`KEEPFILTERS`, `COALESCE`) vào `model.bim` của dự án PBIP. Tám measure gốc không đổi.
+- Kiểm trong Power BI:
+  - Slicer trang 1: All 63,9% (193.399 tin), private 0,0% (69.809), dealer 100,0% (123.590).
+  - DAX query view (`kiem_kpi_dai_ly.dax`): All 0,639041566916065; JP 0,6372; JP + private 0; DE + dealer 1; bang CA 0,5528; CA + private 0; ngữ cảnh rỗng BLANK. Khớp số đếm tính bằng pandas trên Fact.
+  - Chạy lại `parity_query.dax`: kết quả trùng từng ký tự với lần chạy trưa.
+- Chú thích: bảng phễu và bảng độ dốc ghi "Bảng tĩnh, toàn bộ ABT V1.0; không đổi theo slicer". Phụ đề cột Pearson theo đời xe rút thành "Mỗi đời xe một hệ số khác nhau".
+- Lưu đè `UsedCars_Analytics.pbix` (bản cũ giữ trong thư mục tạm). Refresh lại toàn bộ dữ liệu từ `BiFolder` mất khoảng 12 giây, số không đổi.
+- Ảnh mới: `anh_trang1_tong_quan.png`, `anh_trang1_kpi_private.png`, `anh_trang1_kpi_dealer.png`, `anh_trang2_tuong_quan_khau_hao.png`, `anh_dax_kiem_kpi_dai_ly.png`. Kết quả thô ở `kiem_kpi_dai_ly_raw_powerbi.tsv`.
+- Phần TV2 còn giữ lại cho buổi demo trên máy TV1: kiểm tương tác và hiệu năng; kiểm lại quan hệ YearEra 1:* trong Manage relationships.
+
+## 06/12 — M1-17 (phần 1): rà Workbook V1.0 FINAL do TV3 ghép, đối chiếu Power BI
+- TV3 ghép Sheet 08/08b/08c vào Workbook lần chạy 11, để trên Drive "5/12" với tên `Project_Workbook_V1_0_FINAL.xlsx`, không đè file gốc.
+- Tải bản trên Drive về thư mục tạm (115.353 byte). md5 là `66765cfb…`, khác số TV3 báo (`bb827276…`). File trên Drive sửa lần cuối sau khi tạo khoảng 2 giờ 20 phút, có thể TV3 lưu lại sau khi tính md5. Đã hỏi TV3 bản nào là bản chốt.
+- Có 12 sheet, không phải 11: thêm `08d_Full_Metrics` (17 mô hình × 121 cột chỉ số). Mọi cột trùng tên với Sheet 08 đều khớp từng ô, kể cả ghi chú.
+- Dùng `compare_runs` để so với Workbook lần chạy 11 trên máy (`01162ce0…`):
+  - Sheet 00–07 khớp từng ô (Sheet 00 trừ ngày xuất và lịch sử chạy, Sheet 04 trừ ô `created_at`);
+  - 0 ô lỗi #REF!/#DIV/0!, 0 liên kết ngoài, 0 ô công thức.
+- Quét dữ liệu cá nhân trên 4 sheet của TV3 (URL, email, chuỗi 17 ký tự giống VIN, số điện thoại): không có.
+- Kiểm số trong Sheet 08c với ABT V1.0:
+  - 102.052 tin bị loại = 295.451 − 193.399;
+  - tập train 135.352 dòng, tập test 28.999 dòng;
+  - giá ≤ 1.500 USD chiếm 2,43% tập test;
+  - odometer < 1.000 dặm chiếm 1,57% train;
+  - `condition_missing` trùng `condition_clean == 'unknown'` ở 0 dòng lệch;
+  - `posting_year` hằng bằng 2026.
+- Kiểm Sheet 08 với Sheet 06:
+  - Ghi chú Exp4 nhánh tuyến tính (odometer gốc, car_age², year_era, seller_type) và nhánh cây (bỏ year_era và car_age², giữ seller_type) khớp quyết định Sheet 06.
+  - Chỉ mô hình chốt có số test: R² 0,8153, RMSE 6.374,6 USD, MAE 3.244,4 USD.
+- Ba điểm cần TV3 xem:
+  1. Exp3B_OLS và Exp4_OLS có mọi chỉ số trùng nhau tới chữ số cuối, nhưng ghi chú Exp4 nói có thêm year_era và seller_type. Hoặc Exp3B đã có sẵn hai biến này (khi đó sửa ghi chú), hoặc Exp4_OLS chưa thêm.
+  2. Exp2_OLS có R² âm theo USD (train −3,40, val −10,06, RMSE val 49.664) dù R² theo log là 0,41. Có thể do đổi ngược exp khi chưa có car_age² làm dự báo xe cổ vọt lên. Nên ghi lý do vào cột ghi chú trước khi đưa lên slide.
+  3. Sheet 08b tính VIF trên 100.667 dòng: đúng bằng số dòng train có cylinders gốc, không tính dòng đã điền. Bộ biến cũng không có car_age², nên số khác Sheet 06 (n = 135.352): odometer 1,32 ở 08b so với 2,41 ở 06; year/car_age 128.944 so với 123.347. Không sai, nhưng cần một dòng ghi chú ở 08b. Slide chỉ nên trích một bảng.
+- Đối chiếu Workbook với Power BI:
+  - Fact_Listings của bản BI V1.0 trùng ABT V1.0 ở cả 193.399 `listing_id` và 22/22 cột.
+  - Bảng phễu `cleaning_funnel.csv` mà Power BI đọc trùng nhật ký làm sạch lần chạy 11 ở 41/41 bước (số dòng, hành động, lý do).
+  - Sheet 03 ghi dealer 123.590, private 69.809, 63,9% đại lý: khớp KPI Power BI đã sửa.
+  - Giá trung vị toàn bộ 10.999 USD khớp parity DAX.
+- Còn lại của M1-17: đối chiếu số trên slide khi TV3 ghép slide (08–11/12); rà lại nếu TV3 sửa 3 điểm trên.
