@@ -1,8 +1,10 @@
-# Vấn đáp M2 — 12 câu trả lời ngắn và bằng chứng
+# Vấn đáp M2 — 20 câu trả lời và bằng chứng V1.0
 
-Mở các bảng/hình từ cùng thư mục đầu ra của `run_m2`. Đọc `dataset_version` và
-`run_manifest.json` trước khi đưa số. Bản dev là minh họa; thay bằng số đã khóa
-khi nộp. Câu trả lời dưới đây không giả định kết quả phải đẹp theo kỳ vọng.
+Rà ngày 06/12/2026 trên ABT V1.0. Dùng bảng/hình ở
+`outputs/reports/m2_v1_20261205/`, [chương M2](../../docs/M2_REPORT_V1.md)
+và [nội dung slide 5–9](../../docs/M2_SLIDES_5_9_V1.md).
+Đối chiếu DAX gốc 30/30 và KPI đại lý bổ sung 10/10 đã có bằng chứng.
+Gate 3 vẫn cần nhóm xác nhận.
 
 ## 1. Pearson và Spearman khác nhau thế nào?
 
@@ -75,7 +77,10 @@ Python xuất giá trị tham chiếu cho sáu bộ lọc. Người dùng áp đ
 Power BI, ghi kết quả measure vào CSV rồi chạy `src.analysis.parity_check`.
 Đếm/trung vị khớp tuyệt đối; hệ số sai lệch < 0,005; %/năm thống nhất đơn vị.
 Chỉ nói “đã khớp” khi có kết quả DAX thực tế, không dùng cột Python thay cho DAX.
-Mở `bi/dax_parity_check.csv` và bảng kết quả đối chiếu đã hoàn thành.
+Mở `dashboard/dax_parity_check.csv` và `dashboard/dax_parity_result.csv`:
+30/30 PASS, sai lệch lớn nhất khoảng 1,55e-13. Cột Python đã được tính lại từ
+Fact khớp ABT. KPI đại lý bổ sung khớp Python ở 10/10 ngữ cảnh sau sửa.
+Đây là kiểm bảng xuất từ Power BI, chưa thay thế kiểm trực tiếp tương tác và hiệu năng.
 
 ## 12. Giới hạn lớn nhất của kết luận mất giá là gì?
 
@@ -83,3 +88,62 @@ Mở `bi/dax_parity_check.csv` và bảng kết quả đối chiếu đã hoàn 
 của cùng chiếc xe. Chênh lệch theo tuổi còn có hiệu ứng đời xe, trim, độ hiếm,
 tình trạng tự khai và thông tin thiếu. Vì vậy em kết luận liên hệ có kiểm soát
 một số yếu tố, không khẳng định quy luật nhân quả hoặc dự báo giá bán chắc chắn.
+
+## 13. Vì sao cùng tuổi 1–20 lại có −9,68% và −6,76%/năm?
+
+−9,68% là độ dốc biên của toàn bộ 159.740 tin trong cửa sổ tuổi 1–20.
+−6,76% là OLS thêm số dặm và loại xe. Hai mô hình trả lời hai điều kiện khác nhau,
+không mâu thuẫn. DAX động trong dashboard là biên; bảng OLS là tĩnh có kiểm soát.
+Mở dòng all/all trong group_depreciation.csv theo controls=none và odometer_type.
+
+## 14. Tại sao số mẫu OLS của cụm nhỏ hơn số tin trên slicer?
+
+Cấu hình kiểm soát loại xe bỏ loại có dưới 30 tin trong từng nhóm.
+JP bỏ 21, US 12 và DE 37 tin, còn n ước lượng 24.209, 42.566 và 13.749.
+Đếm trên visual và n ước lượng có mẫu hợp lệ khác nhau; cần đọc cột note.
+Mở group_depreciation.csv, không cộng n giữa các cấu hình.
+
+## 15. JP có chứng minh giữ giá tốt hơn mọi xe Mỹ và Đức không?
+
+Không. JP chỉ Toyota/Honda, US chỉ Ford/Chevrolet, DE chỉ BMW/Mercedes-Benz/Audi.
+Các ước lượng tuổi có kiểm soát là −6,54%, −7,04% và −7,39%/năm.
+Thứ tự đó thuộc mẫu và đặc tả này; chưa có kiểm định tương tác chung để khẳng định
+mọi chênh lệch cặp đều có ý nghĩa, cũng chưa loại hết biến nhiễu.
+Mở bảng Q2 trong chương M2, có n và KTC.
+
+## 16. Có thể nói xe bắt đầu tăng giá sau 27 tuổi không?
+
+Không. 27 là cận tuổi quan sát của nhóm Classic trước năm 2000, không phải điểm gãy
+được ước lượng. Classic có ρ=+0,427 trên 14.579 tin. Bảng nhóm cho biết liên hệ
+thay đổi theo miền tuổi, chưa xác định tuổi chuyển chiều chính xác.
+Mở era_ranges.csv và hình Q3; tránh biến mốc nhóm thành kết luận nhân quả.
+
+## 17. Vì sao miles_per_year có β dương nhưng không khuyến nghị chạy nhiều hơn?
+
+Đây là hệ số có điều kiện trong mô hình có cả tổng số dặm và tuổi, trên
+100.667 dòng train quan sát xi-lanh. miles_per_year là biến dẫn xuất từ hai đại lượng
+này; dấu và độ lớn phụ thuộc đặc tả, không phải tác động can thiệp.
+OLS có β≈+0,215, Spearman biên chỉ khoảng +0,036 trên cùng mẫu.
+Mở feature_ranking_m2.csv; không lấy hệ số ranking thay cho feature importance của cây.
+
+## 18. Vì sao n=193.399 trong mô tả, 143.879 với xi-lanh và 100.667 trong ranking?
+
+193.399 là toàn ABT. 143.879 là số dòng có xi-lanh quan sát cho tương quan đơn biến.
+Ranking còn giới hạn train và cùng tập dòng hợp lệ của bốn biến nên có 100.667.
+Không so hệ số từ ba mẫu như thể chỉ đổi phương pháp.
+Mở correlation_results.csv và feature_ranking_m2.csv, đọc scope và n_samples.
+
+## 19. KPI đại lý được sửa và kiểm ra sao?
+
+Công thức cũ CALCULATE ghi đè lọc seller_type khiến private có thể hiện khoảng 177%.
+KEEPFILTERS giữ giao với slicer; COALESCE đổi tử số trống thành 0.
+Sau sửa, bảng DAX xuất và ảnh khớp Python ở 10/10 ngữ cảnh: All≈63,9%, private=0%,
+dealer=100%, không có tin thì BLANK. M2 kiểm chứng bằng chứng xuất, không tự chạy DAX.
+Mở dashboard/GATE2_FOLLOWUP_20261206.md.
+
+## 20. Refresh 12 giây có nghĩa dashboard lọc nhanh hơn 2 giây không?
+
+Không. Refresh nạp và xử lý dữ liệu; lọc visual thực thi truy vấn khi người dùng tương tác.
+Mức khoảng 12 giây là người dựng báo, chưa phải phép đo M2 trên máy demo.
+Tiêu chí lọc <2 giây cần đo riêng bằng Performance Analyzer, ghi máy và từng ca.
+Mở docs/M2_DEMO_CHECKLIST_V1.md; không nhận nghiệm thu hiệu năng khi chưa có kết quả đo.

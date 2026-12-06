@@ -1,0 +1,17 @@
+// Kiểm KPI % đại lý sau khi sửa (KEEPFILTERS), 05/12/2026. Chạy trong DAX query view.
+// Kỳ vọng: All 0,6390 (63,9%), private 0, dealer 1, ngữ cảnh rỗng BLANK; không dòng nào > 1.
+DEFINE
+    MEASURE Fact_Listings[_dl_txt] = CONVERT ( [% đại lý], STRING )
+EVALUATE
+UNION (
+    ROW ( "ngu_canh", "All", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "private", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Fact_Listings[seller_type] = "private" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "dealer", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Fact_Listings[seller_type] = "dealer" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "dealer + private", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Fact_Listings[seller_type] IN { "dealer", "private" } ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "JP", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Dim_Manufacturer[analysis_cluster] = "JP" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "JP + private", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Dim_Manufacturer[analysis_cluster] = "JP", Fact_Listings[seller_type] = "private" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "DE + dealer", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Dim_Manufacturer[analysis_cluster] = "DE", Fact_Listings[seller_type] = "dealer" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "Bang CA", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Dim_State[state] = "ca" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "Bang CA + private", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Dim_State[state] = "ca", Fact_Listings[seller_type] = "private" ),
+    CALCULATETABLE ( ROW ( "ngu_canh", "Rong (khong co tin)", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Fact_Listings[seller_type] = "khong_ton_tai" )
+)

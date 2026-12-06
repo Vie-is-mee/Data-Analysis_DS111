@@ -1,9 +1,10 @@
-# Dashboard Power BI · Mục tiêu – Triết lý – Kỹ thuật – Kết quả (bản nháp M2-12)
+# Dashboard Power BI V1.0 · Mục tiêu và kết quả
 
-> Bản nháp 25/11/2026. Mục 6 điền sau khi có ABT V1.0 và `m2_key_numbers.csv` đã khóa ở Gate 3.
+> Cập nhật 06/12/2026. Số đại diện lấy từ V1.0 đã đối chiếu; Gate 3 chung còn chờ nhóm xác nhận.
 
-Cập nhật 05/12/2026: đã review ảnh hai trang và Model View; CSV DAX V1.0 đạt
-30/30 PASS. KPI bổ sung `% đại lý` cần sửa theo [biên bản nghiệm thu](GATE2_REVIEW_20261205.md).
+Đã review ảnh hai trang và Model View; CSV DAX V1.0 đạt 30/30 PASS.
+KPI bổ sung `% đại lý` khớp 10/10 ngữ cảnh sau sửa theo
+[bổ sung nghiệm thu](GATE2_FOLLOWUP_20261206.md).
 
 ## 1. Mục tiêu và người dùng
 
@@ -40,10 +41,14 @@ Cập nhật 05/12/2026: đã review ảnh hai trang và Model View; CSV DAX V1.
 - Measure động là liên hệ biên trong bộ lọc, chưa kiểm soát số dặm hay loại xe; bảng độ dốc có kiểm soát lấy từ Python.
 - Giá rao bán, dữ liệu cắt ngang 5 tuần, thông tin tự khai; mọi kết luận là liên hệ, không phải nhân quả.
 
-## 6. Con số đại diện (điền từ `m2_key_numbers.csv` sau Gate 3)
+## 6. Con số đại diện V1.0
 
 | Khóa | Giá trị | Ý nghĩa |
 |---|---|---|
-| `price_median` | — | Giá trung vị |
-| `rho_car_age_log_price` | — | Độ chặt quy luật tuổi–giá |
-| `pct_per_10k_miles_cluster_de_odometer` / `_jp_odometer` | — | Mất giá theo số dặm của xe Đức và xe Nhật |
+| `price_median` | 10.999 USD | Giá trung vị toàn ABT |
+| `rho_car_age_log_price` | −0,535 | Spearman tuổi–log giá toàn ABT, không phải độ dốc |
+| `pct_per_10k_miles_cluster_de_odometer_type` | −6,42%/10.000 dặm | Cụm DE trọng tâm, tuổi 1–20, kiểm soát tuổi và loại xe |
+| `pct_per_10k_miles_cluster_jp_odometer_type` | −3,82%/10.000 dặm | Cụm JP trọng tâm, cùng đặc tả |
+
+Nguồn: [132 số V1.0](../docs/M2_CONTENT_NUMBERS_V1.csv).
+Không đọc các độ dốc cắt ngang thành mức giảm giá chắc chắn của cùng một chiếc xe.

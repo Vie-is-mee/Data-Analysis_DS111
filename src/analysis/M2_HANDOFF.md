@@ -1,14 +1,26 @@
 # Bàn giao M2 — phân tích Python và phần người dùng làm trong Power BI
 
-Cập nhật 05/12/2026. Đã nhận gói M3, kiểm manifest và đồng bộ ranking sang
+Cập nhật 06/12/2026. Đã nhận gói M3, kiểm manifest và đồng bộ ranking sang
 `odometer`; khớp CSV M3 và Sheet 08b. Xem [M2_M3_SYNC_20261205.md](M2_M3_SYNC_20261205.md).
 **Đã tiếp nhận và chạy lại trên ABT V1.0 của M1** từ thư mục
 Drive `4/12`, commit nguồn `ce4ce35`. Năm file khớp MD5 M1 công bố; validator 36/36;
 đối chiếu Workbook 15/15. Chi tiết ở [M2_V1_RESULTS_20261204.md](M2_V1_RESULTS_20261204.md).
 Đối chiếu DAX Gate 2 ngày 05/12: **30/30 PASS**, đã kiểm lại tham chiếu từ ABT V1.0.
-Dashboard còn sửa KPI bổ sung `% đại lý` và kiểm tương tác/hiệu năng trên máy demo;
-Gate 3 chưa khóa. Xem [biên bản và công thức sửa](../../dashboard/GATE2_REVIEW_20261205.md).
+KPI bổ sung `% đại lý` đã có bằng chứng sau sửa, 10/10 ngữ cảnh khớp Python.
+Còn kiểm tương tác/hiệu năng trên máy demo; Gate 3 chưa khóa.
+Xem [bổ sung nghiệm thu](../../dashboard/GATE2_FOLLOWUP_20261206.md).
 Người dùng/người dựng phụ trách thao tác Power BI Desktop.
+
+## Nội dung hoàn thiện ngày 06/12
+
+- [Chương báo cáo M2](../../docs/M2_REPORT_V1.md), có bảng số và bốn hình.
+- [Nội dung và lời nói slide 5–9](../../docs/M2_SLIDES_5_9_V1.md), theo khung nhóm mới.
+- [132 số V1.0](../../docs/M2_CONTENT_NUMBERS_V1.csv) và
+  [phiếu kiểm](../../docs/M2_CONTENT_AUDIT_V1.json), gồm 28 kiểm độc lập từ ABT/nguồn.
+- [20 câu vấn đáp](M2_DEFENSE_QA.md), [kịch bản máy demo](../../docs/M2_DEMO_CHECKLIST_V1.md).
+- Gói Word và nội dung chia sẻ: `M2_NOI_DUNG_V1_20261206.zip` ngoài repo.
+  Bản trình chiếu chỉnh sửa trong Spaces, xuất PPTX từ trình xem nếu cần ghép file chung.
+  Nội dung đã chuẩn bị không đồng nghĩa nhóm đã khóa Gate 3 hoặc nộp sản phẩm.
 
 ## Đầu ra đã chuẩn bị
 
@@ -23,7 +35,7 @@ Người dùng/người dựng phụ trách thao tác Power BI Desktop.
   Spearman (bất biến qua log giá dương trên cùng tập dòng).
 - `run_m2 --drafts` sinh báo cáo nháp và nội dung năm trang slide từ đúng các bảng
   của lần chạy, kèm dataset version và SHA-256 ABT. Xem số trong `m2_key_numbers.csv`.
-- Sổ tay [M2_DEFENSE_QA.md](M2_DEFENSE_QA.md) có 12 câu hỏi, câu trả lời ngắn và
+- Sổ tay [M2_DEFENSE_QA.md](M2_DEFENSE_QA.md) có 20 câu hỏi, câu trả lời ngắn và
   nơi mở bằng chứng. Nội dung slide ghép vào mẫu chung của M3, không cố định số trang.
 
 ## Chạy với gói V1.0 đã nhận
@@ -98,11 +110,11 @@ Model View, tương tác và thời gian lọc trên máy demo; xuất ảnh sau
 | M2-01 | Có kế hoạch; còn xác nhận của nhóm |
 | M2-03 | Gate 1 đã đạt; đã bổ sung sửa phần dư suy biến |
 | M2-04/05/06/07/18/19/20 | Đã chạy trên ABT V1.0; ranking đã khớp M3/08b; còn biên tập diễn giải |
-| M2-02/08/09 | Đã review ảnh, có PBIX trên Drive; DAX 30/30 PASS; KPI mới cần sửa và kiểm trực tiếp |
+| M2-02/08/09 | DAX 30/30, KPI sau sửa khớp 10/10; còn đo hiệu năng và kiểm máy demo |
 | M2-10 | Hai trang đã dựng trên V1.0 theo ảnh/CSV; refresh và kiểm máy demo còn chờ |
 | M2-11 | Tùy chọn; đã nhận và kiểm 28.999 dự báo test V1.0 cùng sáu hình M3 |
-| M2-12/13/21 | Có tài liệu, 12 hình và key numbers V1.0; Gate 3 chung chưa khóa |
-| M2-22 | Có báo cáo/slide nháp V1.0 và 12 câu vấn đáp; còn biên tập/tích hợp |
+| M2-12/13/21 | Tài liệu đã điền số, 12 hình và 132 key numbers V1.0; Gate 3 chung chưa khóa |
+| M2-22 | Đã soạn chương M2, 5 slide và lời nói, 20 câu vấn đáp; còn ghép và nhóm duyệt bản chung |
 | M2-14/15/16 | Chờ kiểm tra hiệu năng Power BI, diễn tập và đóng gói cuối |
 
 M2-17…M2-22 là mã bổ sung trong kế hoạch, chưa được thêm vào bảng 16 việc hiện tại.

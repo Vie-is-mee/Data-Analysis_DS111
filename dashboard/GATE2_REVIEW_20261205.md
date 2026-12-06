@@ -1,5 +1,8 @@
 # Nghiệm thu DAX Gate 2 và review ảnh Power BI — 05/12/2026
 
+**Cập nhật 06/12:** đã nhận và kiểm bằng chứng sửa KPI 10/10 ngữ cảnh cùng ảnh mới.
+Xem [bổ sung nghiệm thu](GATE2_FOLLOWUP_20261206.md); nội dung dưới là biên bản trước sửa.
+
 ## Kết luận
 
 **Đối chiếu DAX Gate 2: 30/30 PASS**, mã thoát 0; không có FAIL/PENDING.
