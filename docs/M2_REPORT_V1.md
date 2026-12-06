@@ -138,4 +138,3 @@ Q1 cho thấy cần kết hợp mô tả giá, số dặm và nhóm đời xe, �
 Các bảng xuất từ lần chạy M2 V1.0 ngày 05/12/2026 ở outputs/reports/m2_v1_20261205 gồm eda_numeric.csv, correlation_results.csv, common_scale_ranking.csv, partial_correlations.csv, confounding_condition_missing.csv, confounding_cramers_v.csv, group_depreciation.csv, era_ranges.csv và feature_ranking_m2.csv. Số chính nằm trong m2_key_numbers.csv; hình sử dụng đúng các bảng của lần chạy này.
 
 SHA-256 của ABT là b372a912a9be22feb330c251a0e380ec29d6603802893eb924a1d8b0168be067. Phương pháp và lệnh tái lập ở src/analysis/M2_HANDOFF.md. Bằng chứng DAX và KPI bổ sung ở dashboard/GATE2_REVIEW_20261205.md và dashboard/GATE2_FOLLOWUP_20261206.md. Các số hiển thị được làm tròn từ giá trị gốc, không làm tròn trước khi đối chiếu.
-

@@ -134,4 +134,3 @@ Không gọi 30 ô đối chiếu là đã kiểm mọi tương tác/hiệu năn
 Không coi dấu dương của miles_per_year trong ranking là tác động nhân quả.
 Không gọi mốc Classic là điểm gãy ước lượng.
 Không đọc 50,57% và 14,95% thành tỷ trọng người bán: đó là tỷ lệ thiếu tình trạng trong từng nhóm.
-

@@ -43,4 +43,3 @@ Hai ảnh All và trang 2 nằm trong `docs/assets/m2_v1/`.
 
 Nguồn nhận cục bộ: `outputs/reports/m2_status_20261206/received/`.
 Kết quả kiểm Python: `outputs/reports/m2_status_20261206/dealer_kpi_check_result.csv`.
-

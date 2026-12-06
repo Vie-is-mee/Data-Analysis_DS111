@@ -15,4 +15,3 @@ UNION (
     CALCULATETABLE ( ROW ( "ngu_canh", "Bang CA + private", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Dim_State[state] = "ca", Fact_Listings[seller_type] = "private" ),
     CALCULATETABLE ( ROW ( "ngu_canh", "Rong (khong co tin)", "so_tin", [Số tin], "pct_dai_ly", [_dl_txt] ), Fact_Listings[seller_type] = "khong_ton_tai" )
 )
-

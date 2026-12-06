@@ -35,4 +35,3 @@ Tuấn tập trình bày, tham gia diễn tập và kiểm/nộp gói cuối the
 
 Chưa có bằng chứng đo lọc <2 giây, xác nhận Gate 3 chung hay xác nhận đã nộp.
 Bản riêng M2 đã hoàn thiện nội dung để nhóm review; trạng thái này không tự thay thế nghiệm thu nhóm.
-

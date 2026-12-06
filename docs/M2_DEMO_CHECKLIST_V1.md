@@ -50,4 +50,3 @@ Câu trả lời chi tiết có ở `src/analysis/M2_DEFENSE_QA.md`.
 - Mốc theo kế hoạch: kiểm demo trước 15/12, diễn tập nhóm 17/12, đóng gói và nộp 20/12.
 - Nộp gói cuối qua tài khoản/kênh môn học, kiểm đủ PBIX, báo cáo, slide, mã nguồn,
   dữ liệu/gói bàn giao và liên kết theo yêu cầu giảng viên. Trang 3 dự báo là tùy chọn.
-
