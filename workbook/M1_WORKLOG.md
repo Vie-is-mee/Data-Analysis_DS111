@@ -812,3 +812,53 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
   - Sheet 03 ghi dealer 123.590, private 69.809, 63,9% đại lý: khớp KPI Power BI đã sửa.
   - Giá trung vị toàn bộ 10.999 USD khớp parity DAX.
 - Còn lại của M1-17: đối chiếu số trên slide khi TV3 ghép slide (08–11/12); rà lại nếu TV3 sửa 3 điểm trên.
+
+## 06/12 (chiều) — Nháp slide 2–4 của TV1
+- Pull `main` sau khi TV3 gộp PR #14, #15 và sửa ghi chú Sheet 08/08b/08c (`e3a22b2`). Chạy toàn bộ test trên `main` (thư mục tạm): 109/109 PASS.
+- Khung slide nhóm `docs/TEAM_SLIDE_BLUEPRINT_V1.md` (TV3) giao TV1 slide 2–4. Kiểm mọi "số vàng" TV3 ghi cho 3 slide này với dữ liệu M1, tất cả đúng:
+  - 41 bước, giữ 65,5%;
+  - −78.413 tin trùng VIN, đại lý −38,4%, chính chủ −2,0%;
+  - `unknown` 0,39%;
+  - odometer r² 25,6% so với log_odometer 10,9%;
+  - car_age² nâng R² từ 6,2% lên 30,2%.
+- Viết `workbook/M1_SLIDES_2_4_V1.md`, theo cùng khuôn với nháp slide 5–9 của TV2. Mỗi slide có: nội dung hiển thị, hình, lời nói khoảng 50–55 giây, nguồn, câu trả lời dự phòng. Cuối file có bảng đối chiếu từng số với file nguồn.
+- Hai hình 300 DPI trong `workbook/slides_m1/`, vẽ bằng `ve_hinh_slide.py`. Số đọc thẳng từ nhật ký làm sạch và Sheet 06, không gõ tay.
+  - `slide2_pheu_lam_sach.png`: phễu 4 mức. Thiếu dữ liệu −8.242, lọc miền và tin rác −15.397, gộp VIN −78.413.
+  - `slide4_chon_bien.png`: r² odometer so với log_odometer; R² car_age so với car_age + car_age².
+- Số mới đưa vào slide, đã kiểm:
+  - giá trung vị 12.995 → 10.999 USD sau gộp VIN;
+  - cờ `cylinders_was_missing` 25,6% (49.520 dòng), `condition_missing` 37,7% (72.938 dòng);
+  - 762 tin `unknown` = 0,39%;
+  - lọc giá ngoài [500; 150.000] loại 12.825 tin, tức 4,5% số tin ở bước đó;
+  - bỏ 4.023 dòng thiếu odometer (1,4%).
+- Slide 3 không có hình sẵn: ghi sơ đồ 3 khối để vẽ trực tiếp trên slide, kèm ảnh chụp Sheet 04 và Sheet 07.
+
+## 09/12 — Chương M1 cho báo cáo; xác nhận Workbook FINAL mới nhất
+- TV2 nhắn: đã gộp phần M2; nhờ TV1 gộp slide 2–4 lên `main` (PR #16 đang mở), chuẩn bị chương báo cáo M1 để ghép, xác nhận dùng `Project_Workbook_V1_0_FINAL.xlsx` mới nhất trên Drive.
+- Workbook FINAL trên Drive: có 2 bản (thư mục "5/12" và thư mục của TV3), cùng 116.669 byte, cùng md5 `46693a0ae10a51b694913182653ce620`, sửa lần cuối 06/12 chiều.
+  - So với Workbook lần chạy 11: Sheet 00–07 trùng từng ô; 0 lỗi công thức, 0 liên kết ngoài, 0 ô công thức.
+  - So với bản sáng 06/12 (`66765cfb…`): chỉ đổi chữ ở Sheet 08, 08b, 08c, 08d, không đổi số nào. Đủ 3 điểm TV1 góp ý:
+    1. ghi chú lý do Exp2_OLS có R² USD âm;
+    2. ghi chú Exp3B_OLS và Exp4_OLS cùng bộ biến;
+    3. thêm cột `dataset_version` và ghi chú phạm vi mẫu n = 100.667 ở Sheet 08b, so sánh với Sheet 06.
+  - Kết luận: xác nhận bản `46693a0a…` là bản chốt V1.0.
+- Viết `workbook/M1_REPORT_V1.md` (Chương 2), theo khuôn chương 3 của TV2. Gồm 8 mục: nguồn dữ liệu; 41 bước làm sạch; chuẩn hóa nhãn; đặc trưng và FormulaStore; chống rò rỉ; chọn biến; kiểm định, tái lập và Workbook; giới hạn. Cuối chương có bảng nguồn kết quả.
+- Số trong chương lấy từ câu diễn giải sinh tự động của Sheet 00–06, nhật ký, báo cáo VIN, FormulaStore và kết quả M1-16. Đã kiểm thêm:
+  - công thức thật trong FormulaStore: `car_age = max(posting_year − year, 0)`, `miles_per_year = odometer / max(car_age, 1)`;
+  - danh sách điều kiện của bộ kiểm định 36/36 (`src/core/bootstrap_and_validate.py`);
+  - cách gộp VIN của TV3 (`src/core/vin_reposts.py`): VIN qua số kiểm tra giữ tin mới nhất; VIN hợp lệ nhưng sai số kiểm tra chung nhóm và giữ mọi tin; VIN thiếu hoặc giữ chỗ thành nhóm riêng của từng tin.
+- Giới hạn ghi trong chương:
+  - giá rao không phải giá giao dịch;
+  - 41% tin thiếu VIN nên tin đăng lại không có VIN có thể còn trùng;
+  - ngưỡng lọc miền là lựa chọn có lý do, không phải ngưỡng tối ưu;
+  - dữ liệu chỉ khoảng năm tuần;
+  - điền xi-lanh bằng trung vị chỉ phục vụ mô tả.
+
+## 09/12 — Hoàn thiện Power BI theo góp ý thứ hai của TV2
+- TV2 xác nhận DAX 30/30 và KPI `% đại lý` sau sửa khớp 10/10. Nhờ thêm: nhãn tiếng Việt, số tin n trong tooltip, kiểm quan hệ YearEra, đo thời gian lọc trên máy demo.
+- Nhãn trục/chú giải: đặt tên hiển thị trên visual (Loại xe, Tình trạng xe, Tuổi xe (năm), Đời xe, Cụm hãng, Giá trung vị (USD)). Không đổi tên cột trong mô hình nên DAX và parity không bị ảnh hưởng.
+- Tooltip 3 biểu đồ giá trung vị thêm `Số tin (n)`. Đối chiếu pandas: truck n = 11.640; tuổi 3 DE/JP/US = 475/714/1.528, khớp.
+- Manage relationships: 4 quan hệ Fact → Dim đều *:1, lọc Single, Active; YearEra mở Edit để chụp.
+- Performance Analyzer trên máy TV1 (máy demo), 8 thao tác trên 2 trang: mỗi lần lọc vẽ xong sau 205–244 ms, Refresh trang 2 357 ms, chuyển trang 359 ms; DAX lâu nhất 221 ms (bảng hãng, Pearson hai lượt).
+- Ghi chú demo: Classic có tuổi 27–76 nên slicer mặc định 1–20 loại hết Classic. Pearson Classic trong Power BI 0,431, còn +0,427 trên slide là Spearman (pandas 0,4308 và 0,4273).
+- Lưu đè `UsedCars_Analytics.pbix`; chụp lại ảnh sạch hai trang ở trạng thái mặc định. Bản 05/12 giữ trong thư mục tạm.
