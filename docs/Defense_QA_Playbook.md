@@ -36,7 +36,7 @@
 - **Mở bằng chứng (3 giây):** Workbook `02_Missing`; `src/models/preprocessing_bridge.py` (`CylinderModeImputer`).
 
 ### Q7. Việc gộp 78.413 tin trùng VIN có ảnh hưởng gì đến cơ cấu dữ liệu và mô hình?
-- **Trả lời 30 giây:** Đại lý thường đăng lặp một chiếc xe hàng chục lần nên gộp VIN giảm tới **`−38,4%` tin đại lý** trong khi chính chủ chỉ giảm **`−2,0%`**, làm tỷ trọng tin đại lý giảm từ `74,3% → 63,9%`. Nếu không gộp VIN và khóa nhóm `vehicle_group_id` trước khi chia `train/test`, cùng một chiếc xe vừa nằm trong `train` vừa nằm trong `test` sẽ gây rò rỉ nghiêm trọng và làm điểm R² cao giả tạo.
+- **Trả lời 30 giây:** Đại lý thường đăng lặp một chiếc xe hàng chục lần nên gộp VIN giảm tới **`−38,4%` tin đại lý** trong khi chính chủ chỉ giảm **`−2,0%`**, làm tỷ trọng tin đại lý giảm từ **`73,8% → 63,9%`** (`200.578/271.812` xuống `123.590/193.399`). Nếu không gộp VIN và khóa nhóm `vehicle_group_id` trước khi chia `train/test`, cùng một chiếc xe vừa nằm trong `train` vừa nằm trong `test` sẽ gây rò rỉ nghiêm trọng và làm điểm R² cao giả tạo.
 - **Mở bằng chứng (3 giây):** Workbook `03_Format` (bảng báo cáo gộp VIN); `src/models/split_manifest.py`.
 
 ### Q8. `FormulaStore` được thiết kế thế nào để đúng yêu cầu tách vùng nhớ `Series` và siêu dữ liệu?
@@ -44,7 +44,7 @@
 - **Mở bằng chứng (3 giây):** `src/core/formula_store.py`; `tests/test_baseline_smoke.py::test_formula_store_separation`.
 
 ### Q9. Ban đầu hợp đồng ghi dùng `log_odometer`, sao bản V1.0 lại đổi sang `odometer` gốc?
-- **Trả lời 30 giây:** Đây là phát hiện phối hợp đắt giá giữa cả 3 thành viên. TV1 (Sheet `06`) và TV2 phát hiện trên dữ liệu thật có `1,6%` xe ghi `odometer < 1.000` dặm (có 448 xe ghi `1` dặm): hàm `ln(1+x)` kéo giãn khoảng `1 → 1.000` dặm tới `6,2` đơn vị log trong khi `100.000 → 200.000` chỉ chênh `0,69`, tạo điểm đòn bẩy làm `log_odometer` chỉ giải thích `10,9%` phương sai `log_price` so với `odometer` gốc `25,6%`. TV3 kiểm chứng 5-fold CV trên `train V1.0`: đổi sang `odometer` gốc giảm **`−1.492 USD`** ở `Exp2`, **`−1.280 USD`** ở `Exp4_Ridge` và **`−437 USD`** ở `Exp5_Ridge`; thêm lại `log_odometer` cùng lúc còn làm tăng sai số `+131 USD`.
+- **Trả lời 30 giây:** Đây là phát hiện phối hợp đắt giá giữa cả 3 thành viên. TV1 (Sheet `06`, tính trên `train n = 135.352`) và TV2 (toàn ABT `n = 193.399`, `25,53%` vs `10,74%`) phát hiện trên dữ liệu thật có `1,6%` xe ghi `odometer < 1.000` dặm (có 448 xe ghi `1` dặm): hàm `ln(1+x)` kéo giãn khoảng `1 → 1.000` dặm tới `6,2` đơn vị log trong khi `100.000 → 200.000` chỉ chênh `0,69`, tạo điểm đòn bẩy làm `log_odometer` chỉ giải thích `10,9%` phương sai `log_price` so với `odometer` gốc `25,6%`. TV3 kiểm chứng 5-fold CV trên `train V1.0`: đổi sang `odometer` gốc giảm **`−1.492 USD`** ở `Exp2`, **`−1.280 USD`** ở `Exp4_Ridge` và **`−437 USD`** ở `Exp5_Ridge`; thêm lại `log_odometer` cùng lúc còn làm tăng sai số `+131 USD`.
 - **Mở bằng chứng (3 giây):** Workbook `06_Selection` dòng `odometer` & `log_odometer`; `docs/DATA_CONTRACT.md` §2.
 
 ### Q10. Sheet `06` ghi `condition_missing` là "TV3 thử qua CV", vậy TV3 đã thử chưa?
@@ -72,8 +72,8 @@
 - **Mở bằng chứng (3 giây):** Power BI Trang 2 bảng `Độ dốc có kiểm soát`; `group_depreciation.csv`.
 
 ### Q15. Trình bày kiến trúc Star Schema và các DAX Measures trong Power BI?
-- **Trả lời 30 giây:** Dashboard dùng Star Schema gồm **1 bảng `Fact_Listings`** (`193.399` dòng) nối quan hệ `1 → *` lọc một chiều tới **4 bảng Dimension** (`Dim_Manufacturer`, `Dim_State`, `Dim_Condition`, `Dim_YearEra`), cộng 2 bảng tham chiếu rời (`Ref_CleaningFunnel`, `Ref_GroupDepreciation` ghi rõ tĩnh không đổi theo slicer). Measure phức tạp nhất là **Pearson động & độ dốc `%/năm` viết bằng DAX hai lượt (`VAR`, `AVERAGEX`, `SUMX`, `SQRT`)** ẩn khi `n < 100`, đã kiểm khớp **30/30 ô** với Python (sai lệch tối đa `1,55e-13`).
-- **Mở bằng chứng (3 giây):** Power BI `Model View`; `dashboard/dax_measures.md` & `dashboard/GATE2_REVIEW_20261205.md`.
+- **Trả lời 30 giây:** Dashboard dùng Star Schema gồm **1 bảng `Fact_Listings`** (`193.399` dòng) nối quan hệ `1 → *` (`*:1`, lọc một chiều `Single`, `Active`) tới **4 bảng Dimension** (`Dim_Manufacturer`, `Dim_State`, `Dim_Condition`, `Dim_YearEra`), cộng 2 bảng tham chiếu rời (`Ref_CleaningFunnel`, `Ref_GroupDepreciation` ghi rõ tĩnh không đổi theo slicer). Measure phức tạp nhất là **Pearson động & độ dốc `%/năm` viết bằng DAX hai lượt (`VAR`, `AVERAGEX`, `SUMX`, `SQRT`)** ẩn khi `n < 100`, đã kiểm khớp **30/30 ô** với Python (sai lệch tối đa `1,55e-13`) và đo **Performance Analyzer trên máy demo chỉ `0,20–0,24 giây/lần lọc` (`0,36 giây` đổi trang — đạt chuẩn `< 2 giây`)**. *(Lưu ý khi demo Trang 2: slicer mặc định `1–20` ẩn `Classic` tuổi `27–76`; kéo slicer lên `0–80` sẽ hiện cột `Classic` với **Pearson `+0,431`** trên Power BI, khác nhẹ **Spearman `+0,427`** trên slide Python.)*
+- **Mở bằng chứng (3 giây):** Power BI `Manage relationships` (`anh_quan_he_4_dim.png`), `performance_analyzer_0912_tom_tat.csv`; `dashboard/dax_measures.md` & `dashboard/GATE2_REVIEW_20261205.md`.
 
 ### Q16. Lỗi KPI `% đại lý` từng gặp ở Gate 2 là gì và sửa bằng cách nào?
 - **Trả lời 30 giây:** Công thức cũ `CALCULATE([Số tin], seller_type = "dealer")` tự ghi đè bộ lọc slicer trên cùng cột, nên khi chọn `private` thì tử số vẫn lấy 123.590 tin `dealer` chia cho 69.809 tin `private` ra **`177%`**! Nhóm sửa bằng **`KEEPFILTERS(Fact_Listings[seller_type] = "dealer")`** kết hợp `COALESCE` (giữ nguyên giao với bộ lọc hiện tại): kiểm lại ra đúng **`All = 63,9%`**, **`private = 0,0%`**, **`dealer = 100,0%`**, ngữ cảnh rỗng trả `BLANK`.
