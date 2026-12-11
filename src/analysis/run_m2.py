@@ -252,9 +252,8 @@ def make_figures(out_dir: Path, version: str, df: pd.DataFrame, t: dict[str, pd.
             curves[curves["group_col"] == "analysis_cluster"], fig_dir, version),
         "brand_forest": lambda: figures.plot_depreciation_forest(
             slopes[slopes["group_type"] == "brand"], ga.FOCUS_BRANDS, fig_dir, version),
-        "cluster_forest": lambda: figures.plot_depreciation_forest(
-            slopes[slopes["group_type"] == "cluster"], ga.FOCUS_CLUSTERS, fig_dir, version,
-            name="eda_Q2_depreciation_by_cluster", title="Q2 · Tốc độ mất giá theo cụm hãng, có và không kiểm soát"),
+        "cluster_forest": lambda: figures.plot_cluster_controlled_depreciation(
+            slopes[slopes["group_type"] == "cluster"], ga.FOCUS_CLUSTERS, fig_dir, version),
         "era_rho": lambda: figures.plot_era_correlation(corr[corr["scope"] == "year_era"], fig_dir, version),
         "price_by_condition": lambda: figures.plot_price_by_category(
             df, "condition_clean", fig_dir, version, order=list(figures.CONDITION_ORDER)),

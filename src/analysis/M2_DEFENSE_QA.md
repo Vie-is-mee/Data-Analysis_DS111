@@ -143,7 +143,8 @@ Mở dashboard/GATE2_FOLLOWUP_20261206.md.
 
 ## 20. Refresh 12 giây có nghĩa dashboard lọc nhanh hơn 2 giây không?
 
-Không. Refresh nạp và xử lý dữ liệu; lọc visual thực thi truy vấn khi người dùng tương tác.
-Mức khoảng 12 giây là người dựng báo, chưa phải phép đo M2 trên máy demo.
-Tiêu chí lọc <2 giây cần đo riêng bằng Performance Analyzer, ghi máy và từng ca.
-Mở docs/M2_DEMO_CHECKLIST_V1.md; không nhận nghiệm thu hiệu năng khi chưa có kết quả đo.
+Không. Refresh nạp và xử lý dữ liệu là phép đo riêng với lọc visual khi người dùng tương tác.
+Ngày 09/12 nhóm đã đo trực tiếp bằng **Performance Analyzer** trên máy demo qua 8 thao tác:
+mỗi lần đổi slicer vẽ xong trong **205–244 ms (`0,20–0,24 giây`)**, Refresh trang 2 hết **357 ms**,
+chuyển trang hết **359 ms**, DAX lâu nhất **221 ms** → đạt rõ ràng tiêu chí lọc `< 2 giây`.
+Mở `dashboard/performance_analyzer_0912_tom_tat.csv` và `docs/M2_DEMO_CHECKLIST_V1.md`.

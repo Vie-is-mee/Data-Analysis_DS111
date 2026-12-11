@@ -6,15 +6,13 @@
 |---|---|
 | Chương phân tích Q1, Q1b, Q2, Q3, ranking và dashboard | [M2_REPORT_V1.md](M2_REPORT_V1.md) |
 | Năm slide 5–9 và lời nói, khoảng 4 phút 30 giây | [M2_SLIDES_5_9_V1.md](M2_SLIDES_5_9_V1.md) |
-| Hai ảnh dashboard sau sửa và bốn hình 300 DPI | [assets/m2_v1](assets/m2_v1) |
+| Bốn ảnh Power BI sạch `09/12` (gồm cả `Classic 0–80` và `Manage relationships`) và bốn hình 300 DPI | [assets/m2_v1](assets/m2_v1) |
 | 132 key numbers và phiếu kiểm số | [CSV](M2_CONTENT_NUMBERS_V1.csv), [phiếu kiểm](M2_CONTENT_AUDIT_V1.json) |
 | 20 câu vấn đáp | [M2_DEFENSE_QA.md](../src/analysis/M2_DEFENSE_QA.md) |
 | Checklist và kịch bản máy demo | [M2_DEMO_CHECKLIST_V1.md](M2_DEMO_CHECKLIST_V1.md) |
-| Bằng chứng KPI sau sửa | [GATE2_FOLLOWUP_20261206.md](../dashboard/GATE2_FOLLOWUP_20261206.md) |
+| Bằng chứng KPI & đo hiệu năng `< 2s` | [GATE2_FOLLOWUP_20261206.md](../dashboard/GATE2_FOLLOWUP_20261206.md), [performance_analyzer_0912_tom_tat.csv](../dashboard/performance_analyzer_0912_tom_tat.csv) |
 
-Bản Word 7 trang và gói `M2_NOI_DUNG_V1_20261206.zip` được bàn giao ngoài Git trong thư mục đồ án.
-Bản trình chiếu chỉnh sửa được bàn giao trong chat M2; có thể xuất PPTX từ trình xem.
-Markdown, bảng và hình trên repo đủ để nhóm ghép vào mẫu chung mà không cần truy cập chat.
+Toàn bộ nội dung Markdown, bảng số liệu và hình 300 DPI trên repo là nguồn chuẩn thống nhất để ghép báo cáo Word và bộ slide trình chiếu chung của nhóm (bản `.pbix` đầy đủ lưu tại thư mục Drive `hoan_thien_09-12`).
 
 ## Kiểm tra đã làm
 
@@ -27,11 +25,11 @@ Khung nhóm được sửa ở nội dung M2: DE làm tròn đúng −7,39%/năm
 giới hạn kết luận JP trong bảy hãng trọng tâm; log giảm độ lệch chứ không chứng minh chuẩn.
 Các phần mô hình và lời nói M3 giữ nguyên.
 
-## Những phần cần con người chốt
+## Cập nhật hoàn thiện ngày 09–11/12
 
-Nhóm duyệt và ghép chương/deck vào sản phẩm chung, khóa Gate 3 ngày 11/12.
-Người có Power BI kiểm quan hệ, tương tác và thời gian lọc trên máy demo theo checklist.
-Tuấn tập trình bày, tham gia diễn tập và kiểm/nộp gói cuối theo kênh môn học.
+- Power BI bản chốt `09/12` đã hoàn thiện nhãn trục/chú giải tiếng Việt, bổ sung `Số tin (n)` vào tooltip 3 biểu đồ giá trung vị, xác nhận 4 quan hệ `*:1` lọc một chiều (`anh_quan_he_4_dim.png`) và đo Performance Analyzer trên máy demo đạt **`0,20–0,24 giây/lần lọc`** (`0,36 giây` đổi trang — đạt chuẩn `< 2 giây`).
+- Đồng bộ lại code vẽ hình xuất bản Q2 (`eda_Q2_depreciation_by_cluster.png`) và Q3 (`eda_Q3_rho_by_era.png`) vào `src/analysis/figures.py` để tái lập trực tiếp từ `run_m2`.
 
-Chưa có bằng chứng đo lọc <2 giây, xác nhận Gate 3 chung hay xác nhận đã nộp.
-Bản riêng M2 đã hoàn thiện nội dung để nhóm review; trạng thái này không tự thay thế nghiệm thu nhóm.
+## Những phần còn lại trước khi nộp 20/12
+
+- Nhóm ghép báo cáo tổng hợp 5 chương và bộ slide 15 trang, hoàn tất diễn tập thuyết trình/demo và đóng gói nộp cuối theo quy định môn học.

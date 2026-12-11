@@ -103,12 +103,12 @@ Nguồn: correlation_results.csv, scope=year_era, x=car_age, y=log_price; era_ra
 
 Nội dung hiển thị:
 
-- Một Fact và bốn Dim, hai trang lõi trên V1.0.
-- DAX/Python 30/30 PASS; KPI đại lý bổ sung khớp 10/10 ngữ cảnh.
+- Một Fact và bốn Dim (`*:1`, lọc một chiều, đã kiểm *Manage relationships*), hai trang lõi trên V1.0.
+- DAX/Python 30/30 PASS; KPI đại lý khớp 10/10 ngữ cảnh; Performance Analyzer lọc **`0,20–0,24 giây`** (`< 2 giây`).
 - Hệ số động là liên hệ biên, bảng OLS có kiểm soát là bảng tĩnh.
 
-Hình: [trang 1 sau sửa](assets/m2_v1/anh_trang1_tong_quan.png) và
-[trang 2 sau sửa](assets/m2_v1/anh_trang2_tuong_quan_khau_hao.png).
+Hình: [trang 1 hoàn thiện](assets/m2_v1/anh_trang1_tong_quan.png),
+[trang 2 mặc định 1–20](assets/m2_v1/anh_trang2_tuong_quan_khau_hao.png) và ảnh dự phòng mở Classic [trang 2 tuổi 0–80](assets/m2_v1/anh_trang2_mo_classic_tuoi_0_80.png).
 
 Lời nói khoảng 25 giây trước demo:
 
@@ -119,9 +119,10 @@ số dặm và loại xe; bảng OLS bên cạnh là kết quả Python tĩnh v�
 Em minh họa nhanh cách bộ lọc làm đổi số mẫu và KPI.”
 
 Demo khoảng 40 giây: trang 1 private → 69.809 tin, 0%; dealer → 123.590 tin, 100%;
-trang 2 bỏ các bộ lọc khác, giữ tuổi 1–20 → 159.740 tin, khoảng −9,7%/năm.
-Chỉ ra bảng tĩnh không đổi. Chuyển tiếp: “Phần M3 sẽ kiểm chứng các lựa chọn
-đặc trưng và đánh giá dự báo trên tập test đã khóa theo nhóm xe.”
+trang 2 giữ tuổi 1–20 → 159.740 tin, khoảng −9,7%/năm; sau đó kéo slicer tuổi lên 0–80
+để mở đường chữ U và cột Classic dương (**Pearson +0,431** trên Power BI, khác nhẹ
+Spearman +0,427 trên slide 8). Chỉ ra bảng tĩnh không đổi. Chuyển tiếp: “Phần M3 sẽ
+kiểm chứng các lựa chọn đặc trưng và đánh giá dự báo trên tập test đã khóa theo nhóm xe.”
 
 Nếu không chạy được demo: dùng hai ảnh mới và bảng DAX, nói rõ đang minh họa bằng ảnh,
 không nhận là tương tác trực tiếp. Checklist máy demo ở [M2_DEMO_CHECKLIST_V1.md](M2_DEMO_CHECKLIST_V1.md).

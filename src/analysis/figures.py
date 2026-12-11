@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from src.analysis.eda_summary import vn_number
 from src.analysis.group_analysis import FOCUS_CLUSTERS
@@ -201,28 +202,106 @@ def plot_depreciation_forest(
     )
 
 
+def _vn_dec(value: float, decimals: int = 2, *, signed: bool = False) -> str:
+    sign = "+" if signed and value > 0 else ("−" if value < 0 else "")
+    return f"{sign}{abs(value):.{decimals}f}".replace(".", ",")
+
+
+def plot_cluster_controlled_depreciation(
+    slopes: pd.DataFrame,
+    groups: Sequence[str],
+    out_dir: Path,
+    version: str | None,
+    *,
+    name: str = "eda_Q2_depreciation_by_cluster",
+    title: str = "Q2 · Độ dốc có kiểm soát trong ba cụm hãng trọng tâm",
+) -> Path:
+    """Q2 · Bản xuất bản gọn: %/năm và %/10.000 dặm (cấu hình kiểm soát đầy đủ, KTC 95% HC3)."""
+    spec = "odometer_type" if "odometer_type" in set(slopes["controls"]) else (
+        slopes["controls"].iloc[0] if len(slopes) else "odometer_type"
+    )
+    part = slopes[slopes["controls"] == spec].set_index("group_value").reindex(list(groups))
+    fig, (ax_year, ax_miles) = new_figure(11.5, 4.4, ncols=2, sharey=False)
+    y_pos = np.arange(len(groups))
+    y_labels = [
+        f"{g}   n={vn_number(part.loc[g, 'n'])}" if pd.notna(part.loc[g, "n"]) else str(g)
+        for g in groups
+    ]
+    for idx, g in enumerate(groups):
+        color = CLUSTER_COLORS.get(g, PALETTE[0])
+        val_y = float(part.loc[g, "pct_per_year"])
+        lo_y, hi_y = float(part.loc[g, "pct_ci_low"]), float(part.loc[g, "pct_ci_high"])
+        if np.isfinite(val_y):
+            ax_year.errorbar(
+                val_y, idx, xerr=[[max(0.0, val_y - lo_y)], [max(0.0, hi_y - val_y)]],
+                fmt="o", color=color, capsize=4, markersize=7, linewidth=1.6,
+            )
+            ax_year.text(val_y, idx - 0.16, _vn_dec(val_y, 2), ha="center", va="bottom",
+                         fontsize=BASE_FONT, fontweight="bold", color="#111111")
+        if "pct_per_10k_miles" in part.columns:
+            val_m = float(part.loc[g, "pct_per_10k_miles"])
+            lo_m = float(part.loc[g, "pct_10k_ci_low"])
+            hi_m = float(part.loc[g, "pct_10k_ci_high"])
+            if np.isfinite(val_m):
+                ax_miles.errorbar(
+                    val_m, idx, xerr=[[max(0.0, val_m - lo_m)], [max(0.0, hi_m - val_m)]],
+                    fmt="o", color=color, capsize=4, markersize=7, linewidth=1.6,
+                )
+                ax_miles.text(val_m, idx - 0.16, _vn_dec(val_m, 2), ha="center", va="bottom",
+                              fontsize=BASE_FONT, fontweight="bold", color="#111111")
+
+    axis_fmt = FuncFormatter(lambda v, _: _vn_dec(v, 1))
+    for ax, panel_title in (
+        (ax_year, "Theo mỗi năm tuổi (%)"),
+        (ax_miles, "Theo mỗi 10.000 dặm (%)"),
+    ):
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(y_labels, fontsize=BASE_FONT - 0.5)
+        ax.set_ylim(len(groups) - 0.55, -0.65)
+        ax.grid(axis="x", alpha=0.25, linewidth=0.6)
+        ax.grid(axis="y", visible=False)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+        ax.xaxis.set_major_formatter(axis_fmt)
+        ax.set_title(panel_title, fontsize=BASE_FONT + 0.5, pad=10)
+    ver_label = (version or "v1.0").upper() if version else "chưa ghi phiên bản"
+    return save_figure(
+        fig, out_dir, name, title=title,
+        subtitle=f"{ver_label} · Tuổi 1–20 · OLS log giá · Kiểm soát số dặm và loại xe · KTC 95% HC3",
+    )
+
+
 def plot_era_correlation(era_corr: pd.DataFrame, out_dir: Path, version: str | None) -> Path:
-    """Q3 · Spearman ρ (tuổi xe, log giá) trong từng đời xe, kèm n."""
+    """Q3 · Spearman ρ (tuổi xe, log giá) trong từng đời xe, kèm hệ số và n."""
     order = ["Classic", "Old", "Mid", "Modern"]
+    era_labels = ["Classic\n<2000", "Old\n2000–2010", "Mid\n2011–2016", "Modern\n≥2017"]
     part = era_corr[(era_corr["x"] == "car_age") & (era_corr["y"] == "log_price")]
     part = part.set_index("group_value").reindex(order)
     rho = part["spearman_rho"].to_numpy(dtype=float)
-    err = np.vstack([rho - part["spearman_ci_low"].to_numpy(dtype=float),
-                     part["spearman_ci_high"].to_numpy(dtype=float) - rho])
-    fig, (ax,) = new_figure(9, 5)
+    ci_lo = part["spearman_ci_low"].to_numpy(dtype=float)
+    ci_hi = part["spearman_ci_high"].to_numpy(dtype=float)
+    err = np.vstack([np.maximum(0.0, rho - ci_lo), np.maximum(0.0, ci_hi - rho)])
+    fig, (ax,) = new_figure(9.5, 4.7)
+    x_pos = np.arange(len(order))
     colors = [PALETTE[1] if np.isfinite(v) and v > 0 else PALETTE[0] for v in rho]
-    ax.bar(order, np.nan_to_num(rho), yerr=np.nan_to_num(err), capsize=3, color=colors)
-    for i, (value, n) in enumerate(zip(rho, part["n_samples"].to_numpy(dtype=float))):
+    ax.bar(x_pos, np.nan_to_num(rho), width=0.58, yerr=np.nan_to_num(err), capsize=3, color=colors)
+    for i, (value, hi, n) in enumerate(zip(rho, ci_hi, part["n_samples"].to_numpy(dtype=float))):
         if np.isfinite(value):
-            ax.text(i, value + (0.03 if value >= 0 else -0.07), f"n = {vn_number(n)}", ha="center",
-                    fontsize=BASE_FONT - 2)
-    ax.axhline(0, color="black", linewidth=0.8)
+            label = f"{_vn_dec(value, 3, signed=True)}\nn={vn_number(n)}"
+            y_text = (hi if np.isfinite(hi) else value) + 0.035 if value >= 0 else 0.045
+            ax.text(i, y_text, label, ha="center", va="bottom", fontsize=BASE_FONT - 0.5,
+                    fontweight="bold" if value > 0 else "normal", color="#111111")
+    ax.axhline(0, color="black", linewidth=0.9)
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(era_labels, fontsize=BASE_FONT)
+    ax.set_ylim(-0.65, 0.70)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: _vn_dec(v, 1)))
     ax.set_ylabel("Spearman ρ (tuổi xe, log giá)")
+    ver_label = (version or "v1.0").upper() if version else "chưa ghi phiên bản"
+    total_n = np.nansum(part["n_samples"].to_numpy(dtype=float))
     return save_figure(
         fig, out_dir, "eda_Q3_rho_by_era",
-        title="Q3 · Spearman ρ giữa tuổi xe và log(giá) trong từng đời xe",
-        subtitle=subtitle("Thanh = KTC 95% (Bonett–Wright); các nhóm có độ rộng năm khác nhau",
-                          np.nansum(part["n_samples"].to_numpy(dtype=float)), version),
+        title="Q3 · Liên hệ tuổi–giá đổi dấu giữa các nhóm đời xe",
+        subtitle=f"{ver_label} · n toàn ABT = {vn_number(total_n)} · KTC 95% (Bonett–Wright) · Miền năm của các nhóm khác nhau",
     )
 
 

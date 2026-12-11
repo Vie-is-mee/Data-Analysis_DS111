@@ -18,9 +18,7 @@ Người dùng/người dựng phụ trách thao tác Power BI Desktop.
 - [132 số V1.0](../../docs/M2_CONTENT_NUMBERS_V1.csv) và
   [phiếu kiểm](../../docs/M2_CONTENT_AUDIT_V1.json), gồm 28 kiểm độc lập từ ABT/nguồn.
 - [20 câu vấn đáp](M2_DEFENSE_QA.md), [kịch bản máy demo](../../docs/M2_DEMO_CHECKLIST_V1.md).
-- Gói Word và nội dung chia sẻ: `M2_NOI_DUNG_V1_20261206.zip` ngoài repo.
-  Bản trình chiếu chỉnh sửa trong Spaces, xuất PPTX từ trình xem nếu cần ghép file chung.
-  Nội dung đã chuẩn bị không đồng nghĩa nhóm đã khóa Gate 3 hoặc nộp sản phẩm.
+- Bản `.pbix` chốt `09/12` kèm ảnh sạch và log đo Performance Analyzer (`0,20–0,24s < 2s`) lưu tại Drive `hoan_thien_09-12` và đồng bộ ảnh/bảng tóm tắt vào `docs/assets/m2_v1/` và `dashboard/performance_analyzer_0912_tom_tat.csv`.
 
 ## Đầu ra đã chuẩn bị
 
@@ -110,12 +108,12 @@ Model View, tương tác và thời gian lọc trên máy demo; xuất ảnh sau
 | M2-01 | Có kế hoạch; còn xác nhận của nhóm |
 | M2-03 | Gate 1 đã đạt; đã bổ sung sửa phần dư suy biến |
 | M2-04/05/06/07/18/19/20 | Đã chạy trên ABT V1.0; ranking đã khớp M3/08b; còn biên tập diễn giải |
-| M2-02/08/09 | DAX 30/30, KPI sau sửa khớp 10/10; còn đo hiệu năng và kiểm máy demo |
-| M2-10 | Hai trang đã dựng trên V1.0 theo ảnh/CSV; refresh và kiểm máy demo còn chờ |
-| M2-11 | Tùy chọn; đã nhận và kiểm 28.999 dự báo test V1.0 cùng sáu hình M3 |
-| M2-12/13/21 | Tài liệu đã điền số, 12 hình và 132 key numbers V1.0; Gate 3 chung chưa khóa |
-| M2-22 | Đã soạn chương M2, 5 slide và lời nói, 20 câu vấn đáp; còn ghép và nhóm duyệt bản chung |
-| M2-14/15/16 | Chờ kiểm tra hiệu năng Power BI, diễn tập và đóng gói cuối |
+| M2-02/08/09 | DAX 30/30, KPI sau sửa khớp 10/10; đã kiểm 4 quan hệ `*:1` và đo Performance Analyzer `0,20–0,24s < 2s` (09/12) |
+| M2-10 | Hai trang hoàn thiện `09/12` (nhãn tiếng Việt, tooltip `n`, ảnh sạch + bản mở `Classic 0–80`) |
+| M2-11 | Tùy chọn; đã nhận và kiểm 28.999 dự báo test V1.0 cùng bảy hình M3 (kèm biểu đồ sai số theo dải giá `MdAPE 16,03%`) |
+| M2-12/13/21 | Tài liệu đã điền số, 12 hình (đồng bộ code `figures.py`) và 132 key numbers V1.0; khóa Gate 3 `11/12` |
+| M2-22 | Đã hoàn thiện chương M2 (Chương 3), 5 slide và lời nói, 20 câu vấn đáp; sẵn sàng ghép bản chung |
+| M2-14/15/16 | Đã đạt hiệu năng Power BI (`0,20–0,24s`); còn diễn tập nhóm và đóng gói nộp cuối 20/12 |
 
 M2-17…M2-22 là mã bổ sung trong kế hoạch, chưa được thêm vào bảng 16 việc hiện tại.
 Không quy đổi “có mã” thành 100% cho các việc còn nghiệm thu, BI hoặc dữ liệu thật.

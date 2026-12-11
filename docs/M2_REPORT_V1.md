@@ -123,7 +123,7 @@ KPI bổ sung tỷ lệ đại lý dùng KEEPFILTERS và COALESCE để giữ l�
 
 Các measure Pearson và độ dốc động là liên hệ biên trong bộ lọc. Với tuổi 1–20, n = 159.740 và mức biên khoảng −9,68%/năm. Kết quả này khác mức có kiểm soát toàn ABT cùng cửa sổ tuổi là −6,76%/năm do hai mô hình có tập biến giải thích khác nhau. Không dùng một số thay cho số còn lại.
 
-Bảng phễu làm sạch và bảng OLS từ Python không nối quan hệ và ghi rõ không đổi theo slicer. Khoảng giá trên histogram là cận dưới của nhóm rộng 5 nghìn USD. Tốc độ Refresh và tốc độ lọc visual là hai phép đo riêng; nghiệm thu số không thay thế kiểm tra trên máy demo.
+Bảng phễu làm sạch và bảng OLS từ Python không nối quan hệ và ghi rõ không đổi theo slicer. Khoảng giá trên histogram là cận dưới của nhóm rộng 5 nghìn USD. Bản hoàn thiện ngày 09/12 đã chuyển toàn bộ nhãn trục/chú giải sang tiếng Việt, bổ sung `Số tin (n)` vào tooltip của ba biểu đồ giá trung vị, xác nhận cả bốn quan hệ `*:1` lọc một chiều (`Active`) trong *Manage relationships*, và đo Performance Analyzer trên máy demo qua 8 thao tác: mỗi lần đổi slicer hoàn tất trong **205–244 ms (`0,20–0,24 giây`)**, chuyển trang **359 ms**, đạt tiêu chí lọc `< 2 giây`. Khi trình bày nhóm `Classic` (tuổi 27–76) trên trang 2, cần kéo slicer tuổi lên tối thiểu 27 (ví dụ 0–80); cột `Classic` trong Power BI hiển thị Pearson `+0,431`, khác nhẹ Spearman `+0,427` từ Python.
 
 ## 3.9 Giới hạn và kết luận
 

@@ -1,0 +1,9 @@
+﻿thu_tu,thao_tac,mo_ta,so_visual_cap_nhat,tong_ms_den_visual_cuoi,visual_cham_nhat,visual_cham_nhat_ms,dax_lau_nhat_ms,dax_lau_nhat_visual
+1,UserAction_Refresh,Trang 2: Refresh visuals (tuổi 1–20),11,357,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi",325,221,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi"
+2,UserAction_ChangeSlicer,Trang 2: Cụm hãng = JP,11,227,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi",173,103,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi"
+3,UserAction_ChangeSlicer,Trang 2: thêm Loại xe = suv,11,205,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi",158,52,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi"
+4,UserAction_ChangeSlicer,Trang 2: tuổi tới 80,11,231,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi",180,53,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi"
+5,UserAction_ChangeSlicer,Trang 2: tuổi từ 0 (mở cả Classic),11,244,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi",186,48,"Theo hãng: n, Pearson động và % giá thay đổi mỗi năm tuổi"
+6,UserAction_ChangePage,Chuyển sang trang 1,13,359,Giá phân bố thế nào? Số tin theo khoảng giá 5 nghìn USD,233,30,Loại xe nào có giá trung vị cao nhất?
+7,UserAction_ChangeSlicer,Trang 1: Loại người bán = private,13,221,Giá phân bố thế nào? Số tin theo khoảng giá 5 nghìn USD,173,24,Giá trung vị theo tình trạng xe
+8,UserAction_ChangeSlicer,Trang 1: thêm Bang = California,13,225,Giá phân bố thế nào? Số tin theo khoảng giá 5 nghìn USD,167,25,Loại xe nào có giá trung vị cao nhất?

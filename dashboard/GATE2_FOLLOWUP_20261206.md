@@ -32,14 +32,14 @@ Hai bảng tĩnh nay ghi rõ không đổi theo slicer; phụ đề Pearson theo
 Ảnh dealer có Windows Start che một phần dưới nên dùng ảnh All sạch khi ghép báo cáo/slide.
 Hai ảnh All và trang 2 nằm trong `docs/assets/m2_v1/`.
 
-## Phạm vi nghiệm thu
+## Cập nhật hoàn thiện 09/12/2026 (đóng nốt tiêu chí demo)
 
-- Chấp nhận bằng chứng sửa KPI theo query, bảng xuất và ảnh.
-- Đối chiếu gốc vẫn 30/30 PASS; người dựng báo đã chạy lại query sau sửa và kết quả không đổi.
-- M2 không tự thực thi DAX, thao tác slicer hay đo hiệu năng trực tiếp trên máy này.
-- Người dựng báo Refresh khoảng 12 giây. Đây không phải thời gian lọc visual,
-  chưa chứng minh tiêu chí lọc <2 giây trên máy demo.
-- Gate 3 chung, kiểm demo và nộp vẫn cần nhóm xác nhận.
+- Nguồn: thư mục `hoan_thien_09-12` trên Drive (`UsedCars_Analytics.pbix` bản chốt, 8 ảnh và bảng đo hiệu năng).
+- Nhãn trục và chú giải toàn bộ hai trang đã đổi sang tên hiển thị tiếng Việt (giữ nguyên tên cột mô hình nên DAX và parity 30/30 + 10/10 không đổi); tooltip ba biểu đồ giá trung vị đã hiển thị `Số tin (n)`.
+- Ảnh *Manage relationships* (`docs/assets/m2_v1/anh_quan_he_4_dim.png`) xác nhận 4/4 quan hệ Dim–Fact đều là `*:1`, lọc một chiều (`Single`), `Active` (kể cả `Dim_YearEra`).
+- **Performance Analyzer (`dashboard/performance_analyzer_0912_tom_tat.csv`):** đo 8 thao tác thực tế trên máy demo — mỗi lần đổi slicer hoàn tất trong **205–244 ms (`0,20–0,24 giây`)**, Refresh trang 2 hết **357 ms**, chuyển trang hết **359 ms**, truy vấn DAX lâu nhất **221 ms** → **ĐẠT tiêu chí lọc `< 2 giây`**.
+- **Lưu ý trình bày `Classic`:** ở slicer mặc định `1–20` trên trang 2, nhóm `Classic` (tuổi `27–76`) bị ẩn; khi kéo slicer tuổi lên `0–80`, cột `Classic` hiện **Pearson `+0,431`** (khác nhẹ Spearman `+0,427` từ Python; xem ảnh `docs/assets/m2_v1/anh_trang2_mo_classic_tuoi_0_80.png`).
 
 Nguồn nhận cục bộ: `outputs/reports/m2_status_20261206/received/`.
 Kết quả kiểm Python: `outputs/reports/m2_status_20261206/dealer_kpi_check_result.csv`.
+Kết quả đo Performance Analyzer: `dashboard/performance_analyzer_0912_tom_tat.csv`.

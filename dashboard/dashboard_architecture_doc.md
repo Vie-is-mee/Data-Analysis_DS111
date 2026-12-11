@@ -1,8 +1,8 @@
 # Dashboard Power BI V1.0 · Mục tiêu và kết quả
 
-> Cập nhật 06/12/2026. Số đại diện lấy từ V1.0 đã đối chiếu; Gate 3 chung còn chờ nhóm xác nhận.
+> Cập nhật 11/12/2026. Số đại diện lấy từ V1.0 đã đối chiếu; bản Power BI hoàn thiện `09/12` đạt đủ 4 quan hệ `*:1` (`Single`, `Active`), nhãn tiếng Việt, tooltip `Số tin (n)` và đo Performance Analyzer `0,20–0,24s/lần lọc` (`< 2s`).
 
-Đã review ảnh hai trang và Model View; CSV DAX V1.0 đạt 30/30 PASS.
+Đã review ảnh hai trang, ảnh `Manage relationships` và kết quả Performance Analyzer (`performance_analyzer_0912_tom_tat.csv`); CSV DAX V1.0 đạt 30/30 PASS.
 KPI bổ sung `% đại lý` khớp 10/10 ngữ cảnh sau sửa theo
 [bổ sung nghiệm thu](GATE2_FOLLOWUP_20261206.md).
 
