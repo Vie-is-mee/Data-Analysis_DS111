@@ -862,3 +862,35 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
 - Performance Analyzer trên máy TV1 (máy demo), 8 thao tác trên 2 trang: mỗi lần lọc vẽ xong sau 205–244 ms, Refresh trang 2 357 ms, chuyển trang 359 ms; DAX lâu nhất 221 ms (bảng hãng, Pearson hai lượt).
 - Ghi chú demo: Classic có tuổi 27–76 nên slicer mặc định 1–20 loại hết Classic. Pearson Classic trong Power BI 0,431, còn +0,427 trên slide là Spearman (pandas 0,4308 và 0,4273).
 - Lưu đè `UsedCars_Analytics.pbix`; chụp lại ảnh sạch hai trang ở trạng thái mặc định. Bản 05/12 giữ trong thư mục tạm.
+
+## 09/12 — Rà toàn bộ sau khi gộp PR #16
+- PR #16 đã gộp vào `main` (commit gộp `6236d1b`); `main` trùng nhánh `feature/m1-data-workbook`, 109/109 test đạt, `compileall` không lỗi. 7 cảnh báo khi test đều là UserWarning của sklearn trong test M3 (nhãn lạ khi One-Hot), không phải lỗi.
+- Tính lại từ ABT, nhật ký, báo cáo VIN, Sheet 01 và Sheet 06 mọi số trong `M1_REPORT_V1.md` và `M1_SLIDES_2_4_V1.md`: tất cả khớp. Cụ thể:
+  - phễu 8.242 / 15.397 / 78.413, tổng 102.052 (34,5%);
+  - cứu hãng 4.586 + 1.106 + 506 + 118 = 6.316; unknown 762 (0,39%);
+  - tình trạng unknown 37,71%; xi-lanh điền 25,61% (49.520); dẫn động unknown 24,69%;
+  - 111 nhãn hãng, 69 nhãn < 0,1%; tỷ trọng year_era 7,5 / 22,3 / 33,1 / 37,1%; độ lệch 2,84 → −0,29 và −4,77;
+  - cờ IQR theo tập 1,61 / 1,79 / 1,82%; tỷ trọng đại lý 73,8% → 63,9%.
+- Đường dẫn hình trong hai file đều đúng. Quét dữ liệu cá nhân toàn bộ file trên git: không có (chỉ VIN mẫu công khai và số hư cấu trong test). Không có file dữ liệu nào bị đưa lên git.
+- Dữ liệu ở máy: md5 ABT `7d728efc…`, manifest `da16316d…`, Workbook `01162ce0…` đúng như bàn giao. ABT khớp 1–1 với manifest (193.399 dòng, cùng nhãn chia tập), không có cột VIN.
+- Workbook FINAL trên Drive: cả 2 bản vẫn 116.669 byte, sửa lần cuối 06/12, chưa ai sửa sau lần xác nhận.
+- Hai chỗ nhỏ trong chương M1:
+  - bảng VIN ghi trung vị chính chủ trước gộp là 7.592; số gốc 7.592,5;
+  - câu "Mọi căn cứ ở Sheet 06 chỉ tính trên tập train" chưa chính xác, vì Sheet 06 còn có bảng tương quan mô tả tính trên toàn ABT (n = 193.399). Các quyết định chọn biến thì đúng là tính trên train: Spearman/Pearson của `car_age` trên train là −0,536 / −0,249.
+- Ba số lệch trong `docs/Defense_QA_Playbook.md` (file của TV3):
+  - Q7 ghi tỷ trọng đại lý 74,3% → 63,9%. Số đúng là 73,8% trước gộp; 73,9% ở dữ liệu gốc.
+  - Q9 ghi "448 xe ghi 1 dặm". Đây là số train của v0.9. Ở V1.0: train 376, toàn ABT 558.
+  - Q21 ghi `model_clean` 20.200 chuỗi. Ở V1.0: train 19.379, toàn ABT 24.261 (Sheet 06). Cần TV3 cho biết nguồn.
+
+## 12/12 — Kiểm repo mới nhất; sửa 2 chỗ nhỏ trong chương M1
+- `main` có thêm 3 commit của TV3 (11–12/12), không đụng file của M1:
+  - `51bf623`: Q7 sửa tỷ trọng đại lý thành 73,8% → 63,9%; thêm r² toàn ABT 25,53% / 10,74% (khớp);
+  - `673f392`: tài sản Power BI 09/12, `figures.py`, tài liệu M2;
+  - `2a99c33`: xe 1 dặm 376 train / 558 ABT; `model_clean` 19.379 train / 24.261 ABT; độ phủ `model_stem` 96,7% / 97,4%. Đã chạy lại bằng `extract_model_stem` trên `main`: khớp.
+- Còn số "Ford F-150 có 622 / 500 biến thể" chưa ra đúng: đếm theo gốc `f150` của Ford được 603 / 484, đếm theo chuỗi chứa f150/f-150 được 631 / 508. Cùng cỡ, không sai về ý.
+- 109/109 test trên `main` `673f392`, chạy trong thư mục tạm. `2a99c33` chỉ sửa tài liệu.
+- Nhánh M1 đã cập nhật theo `main` (fast-forward, 0 lệch).
+- Sửa chương M1 và slide 4:
+  - bảng gộp VIN: trung vị chính chủ trước gộp ghi đúng 7.592,5;
+  - mục 2.6: "Mọi căn cứ cho quyết định chọn biến" tính trên train; ghi rõ 2 chỗ tính trên toàn ABT không dùng để chọn biến (bảng tương quan mô tả, dòng `split_set`). Câu này khớp test `test_m1_workbook_exporter.py`, test bỏ qua đúng dòng `split_set`;
+  - slide 4: đổi thành "Mọi căn cứ chọn biến … không làm đổi bảng quyết định".
