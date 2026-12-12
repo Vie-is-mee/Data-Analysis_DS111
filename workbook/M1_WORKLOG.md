@@ -894,3 +894,25 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
   - bảng gộp VIN: trung vị chính chủ trước gộp ghi đúng 7.592,5;
   - mục 2.6: "Mọi căn cứ cho quyết định chọn biến" tính trên train; ghi rõ 2 chỗ tính trên toàn ABT không dùng để chọn biến (bảng tương quan mô tả, dòng `split_set`). Câu này khớp test `test_m1_workbook_exporter.py`, test bỏ qua đúng dòng `split_set`;
   - slide 4: đổi thành "Mọi căn cứ chọn biến … không làm đổi bảng quyết định".
+
+## 13/12 — Bản nháp báo cáo nhóm theo template của môn
+- Soạn trước toàn bộ báo cáo từ nội dung trên repo; TV3 sẽ tổng hợp nội dung sau. Bám template `Template_DS111.docx` (bản rút gọn): giữ nguyên bìa, header/footer, 3 section, style đề mục, thân bài, tài liệu tham khảo và kiểu bảng của template.
+- Nơi lưu: `outputs/reports/bao_cao_v1/`, git bỏ qua vì có họ tên và MSSV. Gồm file báo cáo `.docx`, bản PDF để xem và thư mục `scripts/`:
+  - `noi_dung.py`: toàn bộ chữ, bảng, tài liệu tham khảo, bảng phân công;
+  - `build_bao_cao.py`: ghép nội dung vào template, chỉ dùng thư viện chuẩn của Python;
+  - `ve_hinh_bao_cao.py`: vẽ Hình 1 (quy trình) và Hình 7 (sai số theo dải giá, số chép từ mục 4.4.2 của `docs/M3_REPORT_DRAFT_V1.md`);
+  - `xuat_pdf.ps1`, `pdf_sang_anh.ps1`: xuất PDF bằng Word, ghi trang của từng đề mục, đổi trang thành ảnh để rà.
+- Cấu trúc: 1 Giới thiệu; 2 Mô tả bộ dữ liệu (Bảng 1 gồm 22 cột được dùng); 3 Quy trình và phương pháp; 4 Phân tích thăm dò Q1–Q3 và Power BI; 5 Kết quả Q4–Q5; 6 Kết luận; 11 tài liệu tham khảo; phụ lục phân công. Có 7 hình, 5 bảng, không có mã nguồn trong thân bài.
+- Số liệu lấy từ `M1_REPORT_V1.md`, `docs/M2_REPORT_V1.md`, `docs/M3_REPORT_DRAFT_V1.md` và `01_Raw_Profile.csv`, không tính mới.
+- Tổng 13 trang; Giới thiệu → Kết luận đúng 10 trang (template cho 5–10). Đã sửa khi rà ảnh từng trang:
+  - hàng Bảng 1 và Bảng 5 còn một dòng;
+  - thu nhỏ hình; đặt Hình 7 giữa mục 5.4 để không trống nửa trang;
+  - bảng phân công gọn một trang, hết trang trắng cuối;
+  - bỏ tên người tạo template và chữ "Bản nháp" trong thuộc tính tệp.
+- Đã điền theo thông tin nhóm. Họ tên và MSSV chỉ có trong file báo cáo ở máy, không đưa lên git. Tên file đổi theo quy định `Nhom<số>_Bao_cao.docx`.
+  - Header đổi mã môn từ IE313 (của template) sang DS111.
+  - Khai báo công cụ AI: Codex và Claude Code. Đề tài và bộ dữ liệu chưa từng dùng cho môn khác.
+  - Thứ tự thành viên ở bìa, footer và phụ lục theo TV1–TV3.
+  - Footer ghi tắt họ tên theo hướng dẫn của template (giữ họ và tên, viết tắt tên đệm): ghi đủ 3 họ tên dài 12,7 cm, vượt điểm dừng tab giữa ở 11,5 cm.
+  - Bảng thành viên ở bìa: cột Họ tên chỉ có 3,9 cm chỗ chữ, họ tên dài nhất 4,5 cm. Nới cột này, lấy bớt từ cột Ngành (ngành ghi tắt như mẫu); tổng bề rộng bảng giữ nguyên.
+- Còn để trống (tô vàng): nguồn bộ dữ liệu [1], ngày truy cập trang eCFR [6]. Còn chờ nhóm chốt: tên đề tài; có thay Hình 7 bằng hình gốc của TV3 trên Drive không.
