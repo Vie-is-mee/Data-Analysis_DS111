@@ -40,7 +40,7 @@ Sau làm sạch còn 593 tin từ 100.000 USD trở lên (0,31%); các tin này 
 | Người bán | Trước gộp | Sau gộp | Thay đổi | Giá trung vị trước → sau (USD) |
 |---|---:|---:|---:|---|
 | Đại lý | 200.578 | 123.590 | −38,38% | 14.999 → 13.500 |
-| Chính chủ | 71.234 | 69.809 | −2,00% | 7.592 → 7.500 |
+| Chính chủ | 71.234 | 69.809 | −2,00% | 7.592,5 → 7.500 |
 | Tổng | 271.812 | 193.399 | −28,85% | 12.995 → 10.999 |
 
 Giá trung vị chung giảm 15,4% sau gộp, nhưng một phần là do cơ cấu: tỷ trọng tin đại lý giảm từ 73,8% xuống 63,9%. Trong từng nhóm người bán, trung vị chỉ giảm 10,0% (đại lý) và 1,2% (chính chủ).
@@ -83,7 +83,7 @@ Nguyên tắc chung: bước nào phải học từ dữ liệu thì chỉ học
 
 ## 2.6 Đề xuất chọn biến (Sheet 06)
 
-Mọi căn cứ ở Sheet 06 chỉ tính trên tập train (135.352 dòng). Một test tự động xáo giá ở val và test rồi kiểm rằng bảng không đổi. Mỗi cột của ABT có một quyết định cho nhánh tuyến tính (OLS/Ridge) và một cho nhánh cây, kèm bằng chứng định lượng. Các đề xuất được TV3 kiểm lại bằng CV trên train V1.0 trước khi chốt.
+Mọi căn cứ cho quyết định chọn biến ở Sheet 06 chỉ tính trên tập train (135.352 dòng). Một test tự động xáo giá ở val và test rồi kiểm rằng bảng quyết định không đổi. Hai chỗ tính trên toàn ABT (193.399 dòng) không dùng để chọn biến: bảng tương quan mô tả, và dòng `split_set` (η² ≈ 0, kiểm rằng việc chia tập không phụ thuộc giá). Mỗi cột của ABT có một quyết định cho nhánh tuyến tính (OLS/Ridge) và một cho nhánh cây, kèm bằng chứng định lượng. Các đề xuất được TV3 kiểm lại bằng CV trên train V1.0 trước khi chốt.
 
 ![Căn cứ chọn biến](slides_m1/slide4_chon_bien.png)
 

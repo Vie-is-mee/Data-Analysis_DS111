@@ -68,7 +68,7 @@ Nếu bị hỏi:
 
 Nội dung hiển thị:
 
-- Mọi căn cứ chỉ tính trên **train 135.352 dòng**; có test chứng minh xáo giá val/test không làm đổi bảng.
+- Mọi căn cứ chọn biến chỉ tính trên **train 135.352 dòng**; có test chứng minh xáo giá val/test không làm đổi bảng quyết định.
 - `odometer` gốc **r² = 25,6%**, mạnh hơn `log_odometer` (10,9%): 1,6% xe dưới 1.000 dặm là điểm đòn bẩy của log. CV của TV3: thêm `log_odometer` làm RMSE tăng 131 USD → Bỏ.
 - `car_age²` nâng R² từ **6,2% lên 30,2%** (quan hệ cong: Spearman −0,54, Pearson −0,25).
 - `year_era`: giữ cho OLS/Ridge, bỏ ở cây; `seller_type`: giữ cả hai nhánh; bỏ `year` (r = −1,000 với `car_age`).
