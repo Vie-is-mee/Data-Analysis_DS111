@@ -915,4 +915,18 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
   - Thứ tự thành viên ở bìa, footer và phụ lục theo TV1–TV3.
   - Footer ghi tắt họ tên theo hướng dẫn của template (giữ họ và tên, viết tắt tên đệm): ghi đủ 3 họ tên dài 12,7 cm, vượt điểm dừng tab giữa ở 11,5 cm.
   - Bảng thành viên ở bìa: cột Họ tên chỉ có 3,9 cm chỗ chữ, họ tên dài nhất 4,5 cm. Nới cột này, lấy bớt từ cột Ngành (ngành ghi tắt như mẫu); tổng bề rộng bảng giữ nguyên.
-- Còn để trống (tô vàng): nguồn bộ dữ liệu [1], ngày truy cập trang eCFR [6]. Còn chờ nhóm chốt: tên đề tài; có thay Hình 7 bằng hình gốc của TV3 trên Drive không.
+- Đối chiếu với bản tổng hợp và nội dung báo cáo của TV3, sửa sau khi được duyệt:
+  - Tên đề tài và tên các mục lấy theo bản của TV3.
+  - Bỏ các câu khẳng định quá mức: "không rò rỉ" ở Kết luận đổi thành "các nhóm xe nhận diện qua VIN không chồng lấn giữa train và test"; bỏ phần so sánh test với CV và so với bản v0.9; ghi rõ Exp0 và Exp1 chạy trên cùng tập tin sạch.
+  - Mục 5.2: WearAdjHier kèm hiệu chỉnh Duan theo phân vị giảm CV RMSE 1.346 USD (Ridge) và 543 USD (LightGBM); Huber_Reg giảm thêm 414 USD nhưng đổi cùng lúc hàm mất mát và siêu tham số, nên chỉ khẳng định hiệu quả của cả gói.
+  - Mục 5.3: ghi rõ hệ số lấy từ mô hình Ridge diễn giải, là liên hệ chứ không phải quan hệ nhân quả.
+  - Mục 5.4: thêm đoạn hạn chế. Thăm dò chạy trên toàn ABT, test V1.0 dùng chung 28.999 mã tin với v0.9, và việc không chồng nhóm chỉ đúng với xe có VIN, nên test chưa phải kiểm chứng hoàn toàn độc lập.
+  - Thêm: đầu vào/đầu ra của mô hình khi dự báo xe mới; câu "mô hình chỉ ước lượng giá rao tham khảo"; Spearman riêng phần (−0,403 tuổi, −0,440 số dặm); xếp hạng hệ số chuẩn hóa (β số dặm −0,544, n = 100.667); "giảm 49,94% CV RMSE so với Exp0" ở 5.2 và Kết luận.
+  - Thêm tài liệu [2] là bài giảng môn (để trống tác giả, tên bài, năm); các số trích dẫn sau dời lên 1, nay đủ 12 tài liệu, trích theo đúng thứ tự xuất hiện. Thêm số trang cho bài của Duan (605–610) và Huber (73–101).
+  - Ảnh dashboard chuyển xuống phụ lục; Hình 7 cũ thành Hình 6.
+  - Thêm "PHỤ LỤC KẾT QUẢ CHI TIẾT" (trang mới sau bảng phân công): Bảng PL1 đủ 17 cấu hình, PL2 sai số theo dải giá, PL3 theo đời xe và loại người bán, PL4 tác động gộp VIN, PL5 12 sheet Workbook; Hình PL1–PL2 là hai trang dashboard.
+- Sửa bảng phân công cho đúng người làm (kiểm bằng `git log`): FormulaStore, bộ kiểm định 36 điều kiện, xác định tin đăng lại theo VIN (`vin_reposts.py`) và manifest chia tập (`split_manifest.py`) là của TV3. Phần TV1 ghi: tạo 6 đặc trưng bằng FormulaStore của TV3, áp dụng manifest VIN để gộp tin đăng lại.
+- Kiểm cột `posting_date` trên `vehicles.csv`: 295.451 dòng, không thiếu, không lỗi định dạng, có múi giờ (−0400 đến −0800). Theo UTC từ 30/09 đến 03/11/2026; theo giờ địa phương trong tin từ 29/09 đến 02/11. Mục 2 ghi cả hai, Bảng 1 thêm "(UTC)".
+- Để vẫn đúng 10 trang nội dung: rút gọn câu chữ ở 5.1, 5.4, 4.5, Kết luận; thu nhỏ Hình 6; phần hạn chế đưa "cần tập dữ liệu mới theo thời gian" vào hướng phát triển. Không bỏ số liệu nào. Các bảng phụ lục nhỏ đặt không tách trang.
+- Bản hiện tại 16 trang: bìa, 10 trang nội dung, 1 trang tài liệu tham khảo, 1 trang phân công, 3 trang phụ lục kết quả.
+- Còn để trống (tô vàng): nguồn bộ dữ liệu [1]; thông tin bài giảng [2]; ngày truy cập trang eCFR [7]. Còn chờ nhóm chốt: có ghi thêm ChatGPT trong phần khai báo AI không; có thay Hình 6 bằng hình gốc của TV3 trên Drive không.
