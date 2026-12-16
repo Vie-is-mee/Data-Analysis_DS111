@@ -930,3 +930,21 @@ Mục tiêu (bảng theo dõi): chạy lại `main_pipeline.py`, đối chiếu 
 - Để vẫn đúng 10 trang nội dung: rút gọn câu chữ ở 5.1, 5.4, 4.5, Kết luận; thu nhỏ Hình 6; phần hạn chế đưa "cần tập dữ liệu mới theo thời gian" vào hướng phát triển. Không bỏ số liệu nào. Các bảng phụ lục nhỏ đặt không tách trang.
 - Bản hiện tại 16 trang: bìa, 10 trang nội dung, 1 trang tài liệu tham khảo, 1 trang phân công, 3 trang phụ lục kết quả.
 - Còn để trống (tô vàng): nguồn bộ dữ liệu [1]; thông tin bài giảng [2]; ngày truy cập trang eCFR [7]. Còn chờ nhóm chốt: có ghi thêm ChatGPT trong phần khai báo AI không; có thay Hình 6 bằng hình gốc của TV3 trên Drive không.
+
+## 16/12 — Sắp lại bố cục Power BI theo góp ý thứ ba của TV2
+- Giữ 2 trang, khổ 16:9, nền sáng, không thanh cuộn; thêm 3 trang tooltip ẩn. Bố cục sinh bằng script trên bản PBIP, chi tiết ở mục 8 của `HUONG_DAN_POWERBI.md` (thư mục `outputs/reports/m1_powerbi_v1_20261205/`, git bỏ qua).
+- Trang 1:
+  - Tách hàng bộ lọc (3 slicer và nút Xóa bộ lọc) khỏi 4 thẻ KPI bằng nhau.
+  - Histogram giá đủ 0–150 nghìn USD; giá theo loại xe đủ 14 loại, không cuộn.
+  - Tình trạng xe dạng thanh ngang, nhãn tiếng Việt, xếp từ tốt nhất xuống; unknown thành "Không khai báo", màu xám, đứng riêng cuối.
+  - Bảng 13 bước làm sạch thay bằng phễu 4 mốc 295.451 → 287.209 → 271.812 → 193.399. Rê chuột vào mốc để xem các bước trong mốc; ghi rõ số tĩnh, không đổi theo bộ lọc.
+- Trang 2:
+  - Khối Q2: cụm JP/US/DE, tuổi mặc định 1–20, thẻ % ghi "liên hệ biên". Dot plot 3 cụm kèm KTC 95% (ảnh tĩnh từ `group_depreciation.csv`); bảng 7 hãng và bảng hãng động chuyển vào tooltip.
+  - Khối Q3: Pearson theo 4 đời xe, có năm sản xuất. Slicer tuổi không lọc khối Q3 (Edit interactions = None), nên Classic luôn hiện. Tên measure Pearson giữ nguyên; ghi chú Pearson (BI) khác Spearman (slide).
+- Sửa phát hiện khi kiểm: thẻ n của Q2 ban đầu đếm cả cụm other (159.740), trong khi đường giá chỉ có JP/US/DE. Đã cho thẻ n và thẻ % dùng cùng bộ lọc cụm với đường giá. Kết quả 80.594 tin và −9,8%/năm, khớp pandas (−9,755%).
+- Kiểm lại vì có thêm quan hệ và đổi tương tác lọc:
+  - parity và KPI `% đại lý` 10 ngữ cảnh chạy lại trong DAX query view, trùng từng ký tự với kết quả cũ;
+  - tuổi 1–5: Q2 n = 13.269, Q3 vẫn 193.399; Classic n = 14.579, Pearson 0,431;
+  - nút Xóa bộ lọc: từ dealer (123.590 tin, 100%) về 193.399 tin, 63,9%.
+- Lưu đè `UsedCars_Analytics.pbix`; ảnh `anh_v3_*.png` (2 trang mặc định, Q3 có Classic, 2 tooltip). Bản 09/12 giữ trong thư mục tạm.
+- Còn chờ file logo và mã màu đỏ nâu của slide; hiện dùng màu tạm `#9C3B2B`, chưa có logo.
