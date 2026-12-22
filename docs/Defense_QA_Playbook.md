@@ -11,8 +11,8 @@
 - **Trả lời 30 giây:** $R^2 = 1 - SS_{\text{res}} / SS_{\text{tot}}$ đo mức mô hình tốt hơn bao nhiêu so với **một mô hình ngây thơ luôn đoán bằng giá trung bình $\bar{y}$**. Nếu $R^2 = 0$ nghĩa là mô hình ngang đoán trung bình, còn $R^2 < 0$ là tệ hơn cả đoán trung bình (như `Exp2_OLS = −4,19` khi thiếu `car_age²`). Nhóm báo thêm **Adjusted $R^2$** để phạt việc thêm biến vô ích, **RMSE** (USD, phạt nặng sai số lớn ở đuôi) và **MAE / MdAPE** để biết độ lệch trung bình và trung vị thực tế.
 - **Mở bằng chứng (3 giây):** Workbook `08c_Metrics_Explanation`; code `src/models/metrics.py` (`evaluate_regression`).
 
-### Q2. Nhóm đã biến đổi quan hệ phi tuyến / đa thức bậc cao thành tuyến tính bậc 1 như thế nào?
-- **Trả lời 30 giây:** Giá xe cũ giảm theo tỷ lệ phần trăm mỗi năm/mỗi 10.000 dặm (hàm mũ phi tuyến), nên nhóm lấy `log_price = ln(price)` để đưa về tuyến tính theo tham số. Ngoài ra vì tuổi xe có hình chữ U (xe cổ >25 năm tăng giá ngược), nhóm đặt biến phụ `z₁ = car_age`, `z₂ = car_age²` (và ở `Exp5` thêm 2 khớp gãy `age_hinge_15`, `age_hinge_25`): mô hình cong theo tuổi xe nhưng **vẫn tuyến tính bậc 1 theo hệ số $\beta$**, nên OLS/Ridge giải trực tiếp được.
+### Q2. Nhóm biểu diễn quan hệ phi tuyến trong mô hình tuyến tính theo hệ số như thế nào?
+- **Trả lời 30 giây:** EDA ghi nhận giá rao lệch phải và quan hệ tuổi–giá khác nhau giữa các đời xe. Nhóm thử `log_price = ln(price)`, `z₁ = car_age`, `z₂ = car_age²`, rồi ở Exp5 thêm `age_hinge_15` và `age_hinge_25`. OLS/Ridge vẫn tuyến tính theo hệ số $\beta$ khi dùng các biến đã biến đổi này. Các đối chứng CV kiểm tra giá trị dự báo của từng biểu diễn. Đường cong ước lượng mô tả khác biệt giữa các xe trong mẫu cắt ngang và phụ thuộc đặc tả mô hình.
 - **Mở bằng chứng (3 giây):** Workbook `04_Features` (FormulaStore); code `src/models/domain_features.py`.
 
 ### Q3. Cơ sở chọn Ordinal vs One-Hot và tại sao cấm dùng Label Encoding bừa bãi?
@@ -67,8 +67,8 @@
 - **Trả lời 30 giây:** Với gần 200.000 dòng, ngay cả liên hệ rất yếu cũng cho `p < 10⁻¹⁰`. Do đó nhóm không dựa vào `p-value` mà đọc **độ lớn hiệu ứng** (`r`, `ρ`, `r²`, `η²/ω²`), **khoảng tin cậy 95%** (Fisher z / Bonett–Wright) và **ý nghĩa kinh tế** (ví dụ `%/năm` giảm giá).
 - **Mở bằng chứng (3 giây):** `m2_v1_20261205/correlation_results.csv`.
 
-### Q14. Hệ số tương quan âm mạnh hơn có nghĩa là hãng đó mất giá nhanh hơn không?
-- **Trả lời 30 giây:** **Không!** Tương quan (`r`/`ρ`) đo *độ chặt* quanh đường xu hướng (ít nhiễu), còn *tốc độ mất giá* là độ dốc hồi quy `b` quy đổi sang `100 × (exp(b) − 1) %/năm` sau khi kiểm soát số dặm và loại xe. Ví dụ trên tuổi `1–20` (7 hãng trọng tâm): xe Nhật (JP) giảm **`−6,54%/năm`**, Mỹ (US) **`−7,04%/năm`**, Đức (DE) **`−7,39%/năm`** (báo cáo kèm KTC 95% với sai số vững HC3).
+### Q14. Tương quan và độ dốc giá theo tuổi trả lời hai câu hỏi nào?
+- **Trả lời 30 giây:** Pearson đo mức liên hệ tuyến tính, Spearman đo liên hệ đơn điệu theo hạng. Độ dốc OLS log giá được quy đổi bằng `100 × (exp(b) − 1)` để mô tả chênh lệch giá rao theo mỗi năm tuổi khi kiểm soát số dặm và loại xe. Trong mẫu 7 hãng, tuổi `1–20`, các ước lượng là JP **`−6,54%/năm`**, US **`−7,04%/năm`**, DE **`−7,39%/năm`**, kèm KTC 95% HC3. Đây là liên hệ cắt ngang giữa các xe khác nhau. Đánh giá diễn biến giá của cùng một xe qua các năm cần dữ liệu theo dõi theo thời gian.
 - **Mở bằng chứng (3 giây):** Power BI Trang 2 bảng `Độ dốc có kiểm soát`; `group_depreciation.csv`.
 
 ### Q15. Trình bày kiến trúc Star Schema và các DAX Measures trong Power BI?
@@ -80,7 +80,7 @@
 - **Mở bằng chứng (3 giây):** `dashboard/GATE2_REVIEW_20261205.md`; ảnh `anh_trang1_kpi_private.png`.
 
 ### Q17. Tại sao có chênh lệch thiếu tình trạng giữa đại lý (`50,6%`) và chính chủ (`14,9%`)?
-- **Trả lời 30 giây:** Đại lý đăng hàng loạt bằng phần mềm đẩy tin tự động nên hay bỏ trống trường `condition` hơn cá nhân tự gõ tay. Nếu gộp bừa `unknown` thành mức thấp nhất sẽ bóp méo giá đại lý, nên nhóm tách riêng `unknown` và phân tầng theo `seller_type` khi phân tích.
+- **Trả lời 30 giây:** Dữ liệu ghi nhận đại lý thiếu tình trạng xe nhiều hơn chính chủ. Cách đăng tin hoặc mức độ khai báo có thể góp phần giải thích, nhưng dataset chưa đo trực tiếp các cơ chế này. Nhóm giữ `unknown` thành một trạng thái khai báo riêng và phân tầng theo `seller_type` khi phân tích. Kết quả này cung cấp bằng chứng về liên hệ với nhóm quan sát được, còn cơ chế MAR/MNAR cần giả định và kiểm tra bổ sung.
 - **Mở bằng chứng (3 giây):** `src/analysis/M2_V1_RESULTS_20261204.md`; Power BI Trang 1 cột `unknown`.
 
 ---
@@ -102,7 +102,7 @@
 ### Q21. Giải thích thật dễ hiểu phương pháp sáng tạo `Exp5` (`WearAdjustedHierarchicalEncoder`) của TV3 làm gì và sao nó thắng áp đảo?
 - **Trả lời 30 giây:** Cột tên dòng xe `model_clean` có tới **24.261 chuỗi lộn xộn trên toàn ABT** (`19.379` chuỗi riêng biệt trên `train`; riêng `Ford F-150` xuất hiện dưới `622` biến thể toàn ABT / `500` trên `train`), nên One-Hot truyền thống (`Exp4`) không học nổi dòng xe, còn Target Encoding phẳng (`FlatOOF`) dễ nhầm xe cổ đắt tiền là xe bình dân nếu chỉ lấy trung bình giá lẫn tuổi. **TV3 giải quyết 3 bước hoàn toàn trong từng fold `train` (`GroupKFold` → 0% rò rỉ):**
   1. Rút gọn chuỗi về gốc 1 từ (`f150`) & 2 từ (`silverado_hd` vs `silverado_lt`) + 6 cờ phiên bản (`AMG/GT`, tải nặng `HD`, `Limited`, `Hybrid/EV`...).
-  2. **Trừ phần hao mòn vật lý trước (Stage-1)** bằng đường khấu hao cơ sở (tuổi 3 chế độ + `odometer` + xi-lanh) để lấy **giá trị nội tại thuần của dòng xe**.
+  2. **Khớp Ridge nền theo tuổi, số dặm và xi-lanh (Stage-1)** rồi lấy phần dư log giá so với dự báo nền. Tín hiệu phần dư phụ thuộc đặc tả và dữ liệu quan sát.
   3. **Co mượt Bayes phân cấp 5 tầng** (`Toàn tập → Hãng → Hãng|Kiểu → Hãng|Gốc1 → Hãng|Gốc2 → Hãng|Dòng` + nhánh theo đời xe `Hãng|Gốc1|Đời xe`): dòng xe lạ/ít tin tự lùi về tầng cha gần nhất.
   - **Kết quả:** trên cùng siêu tham số, nó đẩy mô hình tuyến tính **`Exp5_Ridge` từ `9.180 → 7.834 USD` (`R² 0,721`, thắng cả Decision Tree `8.818 USD`!)**, đẩy `LightGBM` từ `7.395 → 6.852 USD`, và chiếm **hạng `#1` đóng góp Gain (`33,3%`)** của toàn mô hình!
 - **Mở bằng chứng (3 giây):** `src/models/domain_features.py`; hình `model_feature_importance.png` & `m3_intrinsic_model_ranking.csv`.
@@ -113,8 +113,8 @@
 
 ### Q23. Tại sao phải dùng Duan Smearing phân vị (`Binned Duan`) và hàm mất mát `Huber` ở `Exp5`?
 - **Trả lời 30 giây:**
-  - **Duan Smearing:** Do bất đẳng thức Jensen ($\mathbb{E}[e^X] > e^{\mathbb{E}[X]}$), đổi ngược bằng `exp(ŷ)` đơn thuần luôn dự báo **thấp hơn giá thật**. Dùng 1 hệ số Duan chung giả định độ nhiễu ở mọi tầm giá là như nhau, nhưng thực tế xe rẻ/xe cổ nhiễu hơn xe mới rất nhiều → **Binned Duan (10 phân vị giá dự báo, học hoàn toàn trên phần dư OOF của `train`)** hiệu chỉnh đúng phương sai từng phân khúc.
-  - **Huber loss (`alpha = 0,8`):** Giảm lực kéo của các tin giá dị thường còn sót trên Craigslist (như tin trả góp `$500` hay xe rao ảo) thay vì bình phương sai số như MSE → vừa giảm `CV RMSE` từ `6.852 → 6.438 USD` vừa giữ `Train−CV gap = +0,037 < 0,05`.
+  - **Duan Smearing:** Khi mô hình học kỳ vọng log giá, phép exp dự báo cần được xét cùng phân phối phần dư để ước lượng kỳ vọng USD. Binned Duan dùng trung bình exp(phần dư) theo tối đa 10 phân vị dự báo log giá. Khi chấm CV, phần dư lấy từ dự báo lại fold-train. Mô hình cuối học hệ số từ phần dư OOF toàn train rồi áp dụng cho val/test. Các bin ít mẫu dùng hệ số toàn cục.
+  - **Huber loss (`alpha = 0,8`):** Giảm ảnh hưởng của các phần dư lớn trên thang log. Cấu hình `Huber_Reg` đồng thời đổi loss và siêu tham số điều chuẩn, đạt `CV RMSE 6.852 → 6.438 USD`, `Train−CV gap = +0,037`. Đối chứng hiện có đánh giá hiệu quả cả gói thay đổi.
 - **Mở bằng chứng (3 giây):** `src/models/metrics.py` (`fit_binned_duan_smearing`); `tests/test_m3_domain_innovation.py::test_binned_duan_smearing_beats_global_under_heteroscedasticity`.
 
 ### Q24. Trên đồ thị đường cong `Ridge α` (`model_validation_curve_ridge.png`), sao `CV R²` (`0,7213`) lại hơi cao hơn `Train R²` (`0,7188`) khoảng `0,002`?
@@ -122,8 +122,9 @@
 - **Mở bằng chứng (3 giây):** Hình `model_validation_curve_ridge.png`; `src/models/interpretability.py` (`compute_ridge_validation_curve`).
 
 ### Q25. Giới hạn lớn nhất của cả đồ án là gì và mô hình dự báo kém nhất ở nhóm xe nào?
-- **Trả lời 30 giây:** Có 3 giới hạn trung thực cần nêu rõ:
+- **Trả lời 30 giây:** Có 4 giới hạn cần nêu rõ:
   1. **Dữ liệu cắt ngang giá rao (5 tuần năm 2026):** không phải giá giao dịch thực tế và không theo dõi cùng 1 chiếc xe qua nhiều năm → chỉ kết luận **liên hệ có kiểm soát**, không khẳng định nhân quả.
-  2. **Thiếu thông tin vi mô:** không có lịch sử tai nạn, số chủ trước, gói option nội thất hay tình trạng phục chế. Do đó trên tập Test, xe phổ thông `Old/Mid` (2000–2016) dự báo rất sát (`MAE 2.188–2.240 USD`), nhưng nhóm **xe cổ `Classic` (`<2000`, `n=2.191`)** có sai số cao nhất (`MAE 6.351 USD`, `RMSE 12.069 USD`) vì giá xe cổ phụ thuộc mạnh vào độ nguyên bản & phục chế.
+  2. **Thiếu thông tin vi mô:** dữ liệu thiếu lịch sử tai nạn, số chủ trước, gói option và tình trạng phục chế. Trên test, `Old/Mid` (2000–2016) có `MAE 2.188–2.240 USD`. Nhóm **`Classic` (`<2000`, `n=2.191`)** có RMSE cao nhất trong bốn đời xe (`MAE 6.351 USD`, `RMSE 12.069 USD`). Phục chế, độ hiếm và cơ cấu mẫu là các giả thuyết cần thông tin bổ sung để kiểm chứng.
   3. **Tin trả góp theo tháng ở dải `500–1.500 USD`** vẫn lọt qua ngưỡng lọc cứng `≥ 500 USD` và là hướng làm sạch ưu tiên cho phiên bản tương lai (ví dụ lọc kết hợp `price < 2.000` với xe đời mới `car_age ≤ 5` hoặc trích từ khóa `/mo`, `down` trong mô tả).
+  4. **Lịch sử sử dụng test và EDA:** `28.999` ID test V1.0 đã xuất hiện trong test v0.9, kết quả test được tham khảo ở phiên bản trước và EDA dùng toàn ABT. Mô hình chốt V1.0 được lựa chọn bằng CV RMSE trên train. Kiểm chứng khả năng khái quát cần dữ liệu mới độc lập theo thời gian hoặc nguồn.
 - **Mở bằng chứng (3 giây):** `m3_residual_segments.csv` & `m3_error_by_price_band.csv`; hình `model_residuals.png` & `model_error_by_price_band.png`.

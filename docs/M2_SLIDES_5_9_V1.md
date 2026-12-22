@@ -22,7 +22,7 @@ trung vị là 10.999 USD, một nửa số tin nằm trong khoảng gần 6 đ�
 Vì vậy, chỉ nhìn giá trung bình sẽ khó mô tả chiếc xe điển hình. Sau log tự nhiên,
 độ lệch tuyệt đối giảm rõ, nhưng em không xem đây là bằng chứng phân phối chuẩn.
 Các kết quả tiếp theo là liên hệ với giá rao trên dữ liệu cắt ngang, không phải
-giá giao dịch hay lịch sử mất giá của cùng một chiếc xe.”
+giá giao dịch hay diễn biến giá của cùng một chiếc xe qua thời gian.”
 
 Nguồn: eda_numeric.csv; m2_key_numbers.csv, các khóa n_listings, price_median, price_q1, price_q3.
 
@@ -65,13 +65,13 @@ DE = BMW/Mercedes-Benz/Audi.
 
 Lời nói khoảng 55 giây:
 
-“Tương quan âm hơn không đồng nghĩa khấu hao nhanh hơn. Để nói về mức thay đổi,
+“Nhóm phân biệt độ lớn tương quan với độ dốc giá theo tuổi. Để ước lượng độ dốc,
 em hồi quy log giá theo tuổi, kiểm soát số dặm và loại xe, giới hạn tuổi từ 1 đến 20.
 Sau quy đổi từ hệ số log, độ dốc tuổi của JP là âm 6,54%, US âm 7,04% và DE âm
 7,39% mỗi năm tuổi. JP có ước lượng âm nhẹ nhất trong ba cụm trọng tâm. Hình kèm
 khoảng tin cậy HC3 và số mẫu thực sự ước lượng. Tuy nhiên, mỗi cụm chỉ gồm các hãng
 đã chọn; kết quả không đại diện mọi xe cùng quốc gia và chưa phải phép kiểm định
-mọi chênh lệch cặp cụm. Đây cũng chưa phải mức mất giá theo thời gian của cùng xe.”
+mọi chênh lệch cặp cụm. Các hệ số mô tả liên hệ cắt ngang giữa những xe khác nhau.”
 
 Nguồn: group_depreciation.csv, group_type=cluster, controls=odometer_type, age_window=1-20.
 Dự phòng: trong SUV, JP −5,81%, US −8,26%, DE −8,28%/năm khi kiểm soát số dặm.

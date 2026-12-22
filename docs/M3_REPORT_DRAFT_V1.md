@@ -2,7 +2,7 @@
 
 > **Tệp nguồn:** ABT V1.0 (`used_cars_clean_v1.parquet`, `193.399 × 29`, MD5 `7d728efc010e83386da6f2f4b555188b`, SHA-256 `b372a912a9be22feb330c251a0e380ec29d6603802893eb924a1d8b0168be067`).
 > **Khóa chia tập:** `split_manifest_v1.parquet` (MD5 `da16316ded4e510f7f3e8f761af75bec`) — `train = 135.352` (69,99%), `val = 29.048` (15,02%), `test = 28.999` (14,99%).
-> **Nguyên tắc nghiệm thu:** Mọi phép biến đổi, điền khuyết, chuẩn hóa, mã hóa và hệ số hiệu chỉnh Duan đều chỉ được khớp trong từng fold huấn luyện (`GroupKFold` 5 fold theo `vehicle_group_id`). Tập `test` (`28.999` xe) chỉ mở **đúng một lần duy nhất** cho mô hình thắng cuộc theo `CV RMSE (USD)`.
+> **Nguyên tắc nghiệm thu:** Các bước biến đổi, điền khuyết, chuẩn hóa và mã hóa được học trên phần train của từng fold (`GroupKFold` 5 fold theo `vehicle_group_id`). Khi chấm CV, Duan được học từ phần dư dự báo trên fold-train. Với mô hình cuối, Duan được học từ phần dư OOF toàn train, rồi pipeline được khớp trên toàn train và áp dụng cho val/test. Mô hình V1.0 được lựa chọn theo `CV RMSE (USD)` trên train. Cả `28.999` ID test V1.0 đã xuất hiện trong test v0.9 có kết quả được tham khảo trước đó, và EDA sử dụng toàn ABT. Khả năng khái quát cần được kiểm chứng trên dữ liệu mới độc lập.
 
 ---
 
@@ -19,7 +19,7 @@ Do đó TV3 áp dụng 3 lớp khóa chặt chẽ trong [split_manifest.py](../s
 ### 4.1.2. Phát hiện phối hợp 3 thành viên về biến số dặm và Kiểm định VIF (`Sheet 08b`)
 Ban đầu nhóm đặt giả thuyết tuyến tính hóa lũy thừa $\ln(P) = \ln(P_0) - k\cdot\text{car\_age} - \beta\ln(1+\text{odometer})$. Tuy nhiên, phân tích Sheet `06` của TV1 và EDA của TV2 độc lập phát hiện `1,6%` tin có `odometer < 1.000` dặm (nhiều tin ghi `1` dặm) trở thành điểm đòn bẩy cực đoan cho hàm `log_odometer` (chỉ giải thích `10,9%` phương sai `log_price` so với `25,6%` của `odometer` gốc).
 
-Kiểm chứng 5-fold `GroupKFold` trên `train V1.0` (`135.352` dòng) của TV3 khẳng định quy luật **khấu hao hàm mũ theo số dặm** với biến `odometer` gốc vượt trội tuyệt đối:
+Các đối chứng 5-fold `GroupKFold` trên `train V1.0` (`135.352` dòng) của TV3 ghi nhận sai số dự báo thấp hơn khi dùng `odometer` gốc trong các cấu hình dưới đây. Những kết quả này cung cấp căn cứ lựa chọn biểu diễn số dặm trong phạm vi thực nghiệm đã xét.
 - **`odometer` gốc thay `log_odometer`:** giảm `CV RMSE` tới **`−1.492 USD`** ở `Exp2 (+age²)`, **`−1.280 USD`** ở `Exp4_Ridge`, **`−437 USD`** ở `Exp5_Ridge` và **`−12 USD`** ở `Exp5_LightGBM_Huber`. Khi giữ cả hai biến `odometer + log_odometer` cùng lúc, `CV RMSE` thậm chí tệ hơn `+131 USD` so với chỉ dùng `odometer` gốc.
 - **`seller_type` (One-Hot):** biết trước tại thời điểm đăng tin (`0%` rò rỉ), giúp giảm đồng đều `−91 USD` ở `Exp4_Ridge`, `−32 USD` ở `Exp5_Ridge` và `−39 USD` ở `Exp5_LightGBM_Huber`.
 - **`year_era` (One-Hot):** giúp mạnh nhánh tuyến tính (`Exp4_Ridge −305 USD`, `Exp5_Ridge −9 USD`) nhưng làm kém nhánh cây (`+6 USD`) vì cây đã tự phân ngưỡng trên `car_age` — khớp 100% nhận định Sheet `06`.
@@ -38,18 +38,18 @@ Trên tập `train V1.0` chỉ gồm các dòng có **xi-lanh quan sát thực**
 
 ## 4.2. Chuỗi thực nghiệm đối chứng `Exp0–Exp4` và Đóng góp sáng tạo `Exp5`
 
-### 4.2.1. Ý tưởng sáng tạo `Exp5`: Mã hóa Phần dư Hao mòn Phân cấp 5 tầng + Binned Duan + Huber
+### 4.2.1. Ý tưởng sáng tạo `Exp5`: Mã hóa phân cấp phần dư giá + Binned Duan + Huber
 Phân tích sâu dữ liệu ABT V1.0 cho thấy 3 nút thắt khiến các mô hình chuẩn giáo trình (`Exp4`) bị chững quanh `CV RMSE ≈ 7.700 USD`:
 1. **Phân mảnh chuỗi dòng xe:** Cột `model_clean` có **`24.261` giá trị chuỗi tự do trên toàn ABT** (`19.379` giá trị trên tập `train`; riêng `Ford F-150` xuất hiện dưới `622` biến thể chính tả/trim trên toàn ABT, `500` trên `train`), nên `One-Hot` chuẩn (`Exp4`) không thể sử dụng `model_clean` và `region`.
-2. **Nhiễu lẫn giữa tuổi xe và đẳng cấp dòng xe:** Nếu áp dụng `Target Encoding` phẳng (`FlatOOF`) trực tiếp lên `log_price`, các dòng xe cổ đắt tiền hoặc dòng xe trung bình nhiều tuổi sẽ bị đánh giá sai lệch vì giá trung bình đang gộp chung cả hao mòn vật lý lẫn giá trị thương hiệu.
+2. **Khác biệt tuổi và số dặm giữa các dòng xe:** `Target Encoding` phẳng (`FlatOOF`) trực tiếp trên `log_price` gộp tín hiệu dòng xe với khác biệt về tuổi, số dặm và cơ cấu mẫu. Exp5 thử mã hóa phần dư sau một mô hình nền theo tuổi, số dặm và xi-lanh để kiểm tra giá trị dự báo của cách biểu diễn này.
 3. **Phương sai không đồng nhất & ngoại lai giá rao:** Sai số log ở phân khúc xe rẻ/xe cổ rộng hơn nhiều so với xe mới, đồng thời trên Craigslist vẫn còn sót các tin rao giá trả góp hoặc rao ảo.
 
 TV3 đề xuất kiến trúc **3 thành phần bổ trợ nhau** trong [domain_features.py](../src/models/domain_features.py) và [metrics.py](../src/models/metrics.py):
-- **Khấu hao gãy khúc 3 chế độ tuổi + Chuẩn hóa gốc dòng xe 1–2 từ:** Bổ sung `age_hinge_15 = max(car_age − 15, 0)` và `age_hinge_25 = max(car_age − 25, 0)` để nắm đúng 3 giai đoạn khấu hao; rút gọn `model_clean` thành gốc 1 từ (`model_stem`, vd `f150`, phủ `97,4%` toàn ABT / `96,7%` tập `train` ở `n ≥ 10`), gốc con 2 từ (`model_stem2`, tách được `silverado_hd` vs `silverado_lt`, `1500_trx` vs `1500_quad`) và 6 cờ phiên bản (`tok_performance`, `tok_heavy_duty`, `tok_luxury_trim`, `tok_hybrid_ev`, `tok_awd_4wd`, `tok_commercial_van`).
-- **Bộ mã hóa Phần dư Hao mòn Phân cấp 5 tầng theo nhóm xe (`WearAdjustedHierarchicalEncoder`):**
-  - *Stage-1 (trong từng fold `train`):* Khớp đường hao mòn cơ sở từ `(car_age, car_age², age_hinge_15, age_hinge_25, odometer, cylinders_num)` bằng Ridge rồi tính **phần dư giá trị nội tại** $r_i = \ln(P_i) - \hat{y}_{\text{wear}, i}$.
-  - *Stage-2 (Out-of-Fold theo `GroupKFold(vehicle_group_id)` → 0% rò rỉ):* Co mượt Bayes thực nghiệm (Empirical Bayes shrinkage) phần dư $r_i$ qua **5 tầng kế thừa**: `Toàn tập → Hãng → Hãng|Kiểu xe → Hãng|Gốc1 → Hãng|Gốc2 → Hãng|Dòng`, song song nhánh theo đời xe (`Hãng|Gốc1 → Hãng|Gốc1|Đời xe`) và địa lý (`Bang → Vùng`), bổ sung độ lệch số dặm so với xe cùng tuổi (`rel_odometer_by_age`), độ lệch tuổi trong dòng xe (`rel_age_within_stem`) và độ phân tán giá nội tại. Khi gặp phiên bản xe mới chưa xuất hiện trong `train`, hệ thống tự lùi về đúng tầng cha gần nhất.
-- **Hiệu chỉnh Duan theo 10 phân vị (`Binned Duan Smearing`) & Hàm mất mát `Huber` (`alpha = 0,8`):** Thay vì nhân một hệ số Duan toàn cục khi đổi ngược `log_price → USD`, nhóm ước lượng hệ số Duan riêng trên 10 phân vị giá dự báo từ phần dư OOF của `train` để xử lý phương sai không đồng nhất; kết hợp hàm mất mát `Huber` + điều chuẩn L2 (`reg_lambda = 5,0`, `subsample = 0,8`, `colsample_bytree = 0,8`) cho LightGBM để bền vững trước các tin giá bất thường.
+- **Biểu diễn tuổi gãy khúc theo 3 khoảng + Chuẩn hóa gốc dòng xe 1–2 từ:** Bổ sung `age_hinge_15 = max(car_age − 15, 0)` và `age_hinge_25 = max(car_age − 25, 0)` để cho phép độ dốc giá theo tuổi thay đổi tại hai mốc đặc tả; rút gọn `model_clean` thành gốc 1 từ (`model_stem`, vd `f150`, phủ `97,4%` toàn ABT / `96,7%` tập `train` ở `n ≥ 10`), gốc con 2 từ (`model_stem2`, tách được `silverado_hd` vs `silverado_lt`, `1500_trx` vs `1500_quad`) và 6 cờ phiên bản (`tok_performance`, `tok_heavy_duty`, `tok_luxury_trim`, `tok_hybrid_ev`, `tok_awd_4wd`, `tok_commercial_van`).
+- **Bộ mã hóa phân cấp phần dư giá theo nhóm xe (`WearAdjustedHierarchicalEncoder`):**
+  - *Stage-1 (trong từng fold `train`):* Khớp mô hình Ridge nền từ `(car_age, car_age², age_hinge_15, age_hinge_25, odometer, cylinders_num)` rồi tính phần dư log giá $r_i = \ln(P_i) - \hat{y}_{\text{wear}, i}$. Phần dư phụ thuộc đặc tả và các biến quan sát trong mô hình.
+  - *Stage-2 (Out-of-Fold theo `GroupKFold(vehicle_group_id)`):* Co mượt Bayes thực nghiệm (Empirical Bayes shrinkage) phần dư $r_i$ qua **5 tầng kế thừa**: `Toàn tập → Hãng → Hãng|Kiểu xe → Hãng|Gốc1 → Hãng|Gốc2 → Hãng|Dòng`, song song nhánh theo đời xe (`Hãng|Gốc1 → Hãng|Gốc1|Đời xe`) và địa lý (`Bang → Vùng`), bổ sung độ lệch số dặm so với xe cùng tuổi (`rel_odometer_by_age`), độ lệch tuổi trong dòng xe (`rel_age_within_stem`) và độ phân tán phần dư. Khi gặp phiên bản xe mới chưa xuất hiện trong `train`, hệ thống tự lùi về đúng tầng cha gần nhất.
+- **Hiệu chỉnh Duan theo phân vị (`Binned Duan Smearing`) & Hàm mất mát `Huber` (`alpha = 0,8`):** Nhóm học hệ số Duan riêng theo tối đa 10 phân vị dự báo log giá để xét khác biệt phân phối phần dư giữa các vùng dự báo. Khi tính điểm CV, phần dư được tính từ dự báo lại trên fold-train. Khi xây mô hình cuối, phần dư lấy từ dự báo OOF toàn train. Hệ số chỉ học từ dữ liệu train. Cấu hình cuối kết hợp `Huber` và điều chuẩn L2 (`reg_lambda = 5,0`, `subsample = 0,8`, `colsample_bytree = 0,8`) cho LightGBM.
 
 ### 4.2.2. Bảng tổng hợp kết quả 17 mô hình `Exp0–Exp5` trên ABT V1.0
 
@@ -82,18 +82,18 @@ TV3 đề xuất kiến trúc **3 thành phần bổ trợ nhau** trong [domain_
 4. **Sức mạnh của kỹ thuật sáng tạo `Exp5` (đối chứng 2×2 trên cùng siêu tham số):**
    - Trên mô hình tuyến tính (`Ridge α=10`), `WearAdjHier` đánh bại `FlatOOF` tới **`−1.346 USD`** (`9.180 → 7.834 USD`, `R² 0,617 → 0,721`), vượt xa `Decision Tree` (`8.818 USD`) và tiệm cận `Exp4_LightGBM` (`7.715 USD`).
    - Trên `LightGBM` cố định `31/300` lá/cây (tách thuần hiệu quả đặc trưng), `WearAdjHier` giảm thêm **`−543 USD`** so với `FlatOOF` (`7.395 → 6.852 USD`) và **`−863 USD`** so với `Exp4_LightGBM` (`7.715 → 6.852 USD`).
-   - Bổ sung hàm mất mát `Huber` + điều chuẩn (`Exp5_LightGBM_Huber_Reg`) hạ `CV RMSE` xuống **`6.438 USD`** với độ chênh `Train − CV R² = +0,0373 < 0,05` (khái quát tốt, không overfit như `Exp4_RandomForest` gap `+0,0655`). Trên tập Test độc lập `n = 28.999`, mô hình đạt **`Test R² = 0,8153`**, **`Test RMSE = 6.374,59 USD`**, **`Test MAE = 3.244,36 USD`** — giảm tròn **`50,0%` RMSE** và tăng `R²` gấp **3,3 lần** so với mốc nền thô `Exp0`.
+   - Cấu hình `Huber` và điều chuẩn (`Exp5_LightGBM_Huber_Reg`) đạt **`CV RMSE = 6.438 USD`**, độ chênh `Train − CV R² = +0,0373`, so với `+0,0655` ở `Exp4_RandomForest`. Gap được dùng như một chỉ báo chẩn đoán cùng các metric khác. So với Exp0 trên cùng thiết kế CV, RMSE giảm khoảng **`50,0%`** và CV `R²` tăng khoảng **3,3 lần**. Trên test V1.0 `n = 28.999`, mô hình đạt **`Test R² = 0,8153`**, **`Test RMSE = 6.374,59 USD`**, **`Test MAE = 3.244,36 USD`**. Lịch sử tham khảo test giữa các phiên bản được nêu trong phần giới hạn.
 
 ---
 
 ## 4.3. Diễn giải kinh tế học và Mức đóng góp đặc trưng
 
-Khớp mô hình diễn giải trên tập `train V1.0` (`m3_depreciation_slopes.csv`) và gom mức đóng góp Gain của `Exp5_LightGBM_Huber_Reg` (`m3_feature_importance_grouped.csv`, hình `model_feature_importance.png`) cho các quy luật kinh tế nhất quán với phân tích EDA của TV2:
+Mô hình Ridge diễn giải trên tập `train V1.0` (`m3_depreciation_slopes.csv`) mô tả liên hệ có điều kiện giữa thuộc tính và log giá rao trong dữ liệu cắt ngang. Các phần trăm dưới đây được quy đổi từ hệ số của Ridge diễn giải riêng. Giá trị sưu tầm, phục chế và chi phí người bán là các giả thuyết cần dữ liệu bổ sung để kiểm chứng. Gain của `Exp5_LightGBM_Huber_Reg` (`m3_feature_importance_grouped.csv`, hình `model_feature_importance.png`) mô tả cách mô hình cây sử dụng các nhóm đặc trưng.
 
-- **Khấu hao 3 chế độ theo tuổi xe:** `0–15 năm: −9,46%/năm`; `15–25 năm: −3,53%/năm` (chậm lại khi chạm đáy sử dụng); `>25 năm (xe cổ): +2,98%/năm` (tăng giá ngược do tính sưu tầm).
-- **Khấu hao theo quãng đường:** giảm `−1,51%` mỗi `+10.000 dặm` và phạt thêm `−2,77%` mỗi `+10.000 dặm` chạy vượt mức trung vị của xe cùng tuổi.
-- **Chênh lệch kênh bán & phiên bản:** Sau khi kiểm soát tuổi, số dặm, xi-lanh và dòng xe, giá rao từ **đại lý cao hơn chính chủ `+17,65%`** (phản ánh chi phí bảo hành, kiểm định, hỗ trợ trả góp và biên lợi nhuận salon); mỗi xi-lanh động cơ tăng **`+13,52%`**; các phiên bản đặc biệt mang phụ trội rõ: thể thao (AMG/GT/911/Raptor) `+10,29%`, tải nặng (2500/3500/HD) `+6,62%`, Hybrid/EV `+4,03%`, bản cao cấp (Limited/Denali) `+3,58%`.
-- **Cơ cấu đóng góp Gain (%) của mô hình chốt:** Trụ cột sáng tạo **Mã hóa phân cấp phần dư dòng xe & vùng (`Exp5`) đứng hạng #1 với `33,3%`** (vượt xa `One-Hot` Hãng & Bang truyền thống chỉ `1,3%`), kế đến là Tuổi xe & 3 chế độ khấu hao (`30,7%`), Số dặm & độ lệch cùng tuổi (`20,1%`), Thông số kỹ thuật (`8,7%`), Tình trạng & Pháp lý (`3,7%`) và Loại người bán (`1,9%`).
+- **Độ dốc giá rao theo 3 khoảng tuổi xe:** `0–15 năm: −9,46%/năm`; `15–25 năm: −3,53%/năm`; `>25 năm: +2,98%/năm`, theo đặc tả Ridge và các biến kiểm soát đã xét.
+- **Liên hệ với quãng đường:** hệ số theo mỗi `+10.000 dặm` tương ứng `−1,51%`. Hệ số riêng của độ lệch dặm so với trung vị xe cùng tuổi tương ứng `−2,77%` mỗi `+10.000 dặm`. Khi diễn giải thay đổi đồng thời hai biến cần xác định rõ phép so sánh trong mô hình.
+- **Chênh lệch kênh bán & phiên bản:** Sau khi kiểm soát các biến trong đặc tả, giá rao của **đại lý cao hơn chính chủ `+17,65%`**, số xi-lanh có hệ số `+13,52%` mỗi đơn vị. Các cờ phiên bản có hệ số thể thao (AMG/GT/911/Raptor) `+10,29%`, tải nặng (2500/3500/HD) `+6,62%`, Hybrid/EV `+4,03%`, bản cao cấp (Limited/Denali) `+3,58%`.
+- **Cơ cấu Gain (%) của mô hình chốt:** Nhóm mã hóa phân cấp phần dư dòng xe & vùng (`Exp5`) chiếm `33,3%`, Tuổi xe & biểu diễn phi tuyến `30,7%`, Số dặm & độ lệch cùng tuổi `20,1%`, Thông số kỹ thuật `8,7%`, Tình trạng & Pháp lý `3,7%`, Loại người bán `1,9%`, Hãng & Bang One-Hot `1,3%`. Các nhóm biểu diễn có thể cùng sử dụng thông tin hãng và dòng xe. Tỷ trọng Gain cần được đọc cùng các đối chứng CV khi đánh giá giá trị dự báo.
 
 ---
 
@@ -106,7 +106,7 @@ Khớp mô hình diễn giải trên tập `train V1.0` (`m3_depreciation_slopes
 | `Old` (2000–2010) | 6.453 | **2.188** | **4.251** | +45 | Chính xác cao, biên giá ổn định |
 | `Mid` (2011–2016) | 9.614 | **2.240** | **4.121** | −178 | Chính xác cao nhất theo RMSE |
 | `Modern` (≥ 2017) | 10.741 | 4.144 | 7.344 | −243 | Biên giá rộng (`25k–150k`), thiếu gói option |
-| `Classic` (< 2000) | 2.191 | 6.351 | 12.069 | +1.544 | Sai số cao nhất do yếu tố phục chế/độ hiếm |
+| `Classic` (< 2000) | 2.191 | 6.351 | 12.069 | +1.544 | RMSE cao nhất trong bốn đời xe, nguyên nhân cần dữ liệu bổ sung |
 | `dealer` (đại lý) | 18.510 | 3.251 | 6.079 | −226 | Ổn định hơn chính chủ theo RMSE |
 | `private` (chính chủ) | 10.489 | 3.232 | 6.866 | +337 | Phân tán cao hơn ở đuôi xe cổ & tự định giá |
 
@@ -128,4 +128,5 @@ Chỉ **`2,43%` tin ở dải `≤ 1.500 USD`** gây ra tới **`37,33%` tổng 
 ### 4.4.3. Giới hạn thực tế và Hướng cải thiện tương lai
 1. **Dữ liệu cắt ngang về giá rao (5 tuần năm 2026):** Chưa phải giá giao dịch chốt thực tế và không theo dõi cùng một chiếc xe theo thời gian, nên các hệ số chỉ phản ánh liên hệ có kiểm soát.
 2. **Thiếu đặc trưng vi mô:** Dữ liệu bảng không có lịch sử tai nạn, số chủ sở hữu, tình trạng phục chế (yếu tố quyết định giá xe cổ `Classic`) hay gói trang bị chi tiết của xe mới (`Modern`).
-3. **Hướng mở rộng V2:** Lọc kết hợp tin trả góp theo tháng (`price < 2.000 USD` ở xe `car_age ≤ 5` hoặc trích xuất mẫu `/mo`, `down` từ cột mô tả `description`) và kết hợp thêm đặc trưng văn bản/hình ảnh xe để thu hẹp thêm sai số ở phân khúc `Classic` và `Modern`.
+3. **Lịch sử sử dụng test:** Cả `28.999` ID test V1.0 đã nằm trong test v0.9 và kết quả test đã được tham khảo trong quá trình phát triển. EDA dùng toàn ABT. Các số test công bố cần được đọc cùng giới hạn này, và việc kiểm chứng khả năng khái quát cần một tập dữ liệu mới độc lập theo thời gian hoặc nguồn.
+4. **Hướng mở rộng V2:** Lọc kết hợp tin trả góp theo tháng (`price < 2.000 USD` ở xe `car_age ≤ 5` hoặc trích xuất mẫu `/mo`, `down` từ cột mô tả `description`) và kết hợp thêm đặc trưng văn bản/hình ảnh xe để thu hẹp thêm sai số ở phân khúc `Classic` và `Modern`.

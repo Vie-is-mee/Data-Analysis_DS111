@@ -1,12 +1,12 @@
 # DS111 – Phân tích dữ liệu & Định giá xe cũ Craigslist (2026)
 
-Đồ án nhóm 3 thành viên (Python 3.11+, CPU-only) thực hiện trọn quy trình **CRISP-DM**: làm sạch & truy vết dữ liệu bằng `FormulaStore` + Workbook 12 sheet (TV1), khám phá tương quan cấp `pd.Series` + Power BI Star Schema/DAX (TV2), và đối chứng mô hình **`Exp0–Exp5`** từ truyền thống (`OLS`, `Ridge`) đến Ensemble (`Decision Tree`, `Random Forest`, `LightGBM`) cùng phương pháp sáng tạo **Mã hóa Phân cấp Phần dư Hao mòn 5 tầng + Binned Duan + Huber** (TV3).
+Đồ án nhóm 3 thành viên (Python 3.11+, CPU-only) thực hiện trọn quy trình **CRISP-DM**: làm sạch & truy vết dữ liệu bằng `FormulaStore` + Workbook 12 sheet (TV1), khám phá tương quan cấp `pd.Series` + Power BI Star Schema/DAX (TV2), và đối chứng mô hình **`Exp0–Exp5`** từ truyền thống (`OLS`, `Ridge`) đến Ensemble (`Decision Tree`, `Random Forest`, `LightGBM`) cùng **mã hóa phân cấp phần dư giá theo tuổi và số dặm (`WearAdjHier`) + Binned Duan + Huber** (TV3).
 
 ## 1. Kết quả chính thức trên ABT V1.0 (`193.399` tin sạch từ `295.451` tin gốc)
 
 - **ABT V1.0 (`used_cars_clean_v1.parquet`):** `193.399 × 29` cột, MD5 `7d728efc010e83386da6f2f4b555188b`, kiểm định hợp đồng **`36/36 PASS`**, chạy lại từ bản clone sạch khớp **`18/18`** (`M1-16`).
 - **Chia tập chống rò rỉ (`split_manifest_v1.parquet`, MD5 `da16316d...`):** gộp `78.413` tin đăng lại trùng VIN (`dealer −38,4%`, `private −2,0%`), khóa theo `vehicle_group_id` (`train 135.352` / `val 29.048` / `test 28.999`, `0` chồng lấn nhóm).
-- **EDA & Power BI (TV2):** giá trung vị `10.999 USD` (Q1–Q3 `5.995–19.900 USD`); tốc độ giảm giá có kiểm soát tuổi `1–20` (7 hãng trọng tâm): JP `−6,54%/năm`, US `−7,04%/năm`, DE `−7,39%/năm`; xe cổ `Classic` đảo dấu dương (`ρ = +0,427`); xếp hạng `odometer` khớp **`52/52`** với Sheet `08b`; đối chiếu DAX Gate 2 đạt **`30/30 PASS`** (sai lệch tối đa `1,55e-13`) và KPI `% đại lý` khớp **`10/10`** ngữ cảnh.
+- **EDA & Power BI (TV2):** giá trung vị `10.999 USD` (Q1–Q3 `5.995–19.900 USD`); độ dốc giá rao theo tuổi, kiểm soát số dặm và loại xe trong miền tuổi `1–20` (7 hãng trọng tâm): JP `−6,54%/năm`, US `−7,04%/năm`, DE `−7,39%/năm`; xe cổ `Classic` có liên hệ tuổi–giá dương (`ρ = +0,427`); xếp hạng `odometer` khớp **`52/52`** với Sheet `08b`; đối chiếu DAX Gate 2 đạt **`30/30 PASS`** (sai lệch tối đa `1,55e-13`) và KPI `% đại lý` khớp **`10/10`** ngữ cảnh.
 - **Mô hình chốt theo CV USD (`Exp5_LightGBM_Huber_Reg`, TV3):**
 
 | Giai đoạn đối chứng | Mô hình tiêu biểu | CV R² (USD) | CV RMSE (USD) | Test R² | Test RMSE (USD) | Test MAE (USD) |
@@ -71,7 +71,13 @@ py -3.11 -m venv .venv
 ## 5. Đầu ra chính
 
 - `outputs/models/ablation_summary.csv` & `outputs/reports/m3_v1_0/m3_ablation_compact.csv`: đối chứng 17 mô hình `Exp0–Exp5` (kèm `Train vs CV R²` kiểm tra Underfit/Overfit).
-- `outputs/predictions/predictions_test.parquet`: `28.999` dự báo tập `test` của mô hình chốt (`Exp5_LightGBM_Huber_Reg`), chỉ mở test một lần duy nhất sau khi khóa theo CV USD.
+- `outputs/predictions/predictions_test.parquet`: `28.999` dự báo tập `test` V1.0 của mô hình chốt (`Exp5_LightGBM_Huber_Reg`), được chọn theo CV RMSE trên train.
 - `outputs/reports/m3_v1_0/`: `m3_key_numbers.csv` (gồm cả `test_mdape_pct`), `m3_residual_segments.csv`, `m3_error_by_price_band.csv`, `residual_run_manifest.json` và các biểu đồ 300 DPI.
 - `workbook/Project_Workbook_M3_Tracking.xlsx`: 4 sheet TV3 (`08_Experiment_Tracking` bảng gọn 17 cột, `08b_VIF_Feature_Ranking`, `08c_Metrics_Explanation`, `08d_Full_Metrics` đầy đủ 121 cột) để ghép cùng Sheet `00–07` của TV1.
 - Mọi dữ liệu thô, Parquet/Joblib/Workbook/PBIX đều được loại khỏi Git qua `.gitignore`; tuyệt đối không đưa VIN thô hay thông tin cá nhân lên repository.
+
+## 6. Phạm vi diễn giải và giới hạn đánh giá
+
+Dữ liệu gồm các tin rao trong khoảng 5 tuần. Các hệ số theo tuổi và số dặm mô tả liên hệ cắt ngang trong mẫu và theo đặc tả mô hình. Nhóm cần dữ liệu theo dõi cùng xe qua thời gian để đánh giá diễn biến giá của từng xe và thiết kế nghiên cứu phù hợp để kết luận nhân quả.
+
+Trong lần chạy chốt V1.0, mô hình được lựa chọn theo CV RMSE USD trên train. Toàn bộ `28.999` ID test V1.0 đã xuất hiện trong test v0.9, và kết quả test đã được tham khảo ở phiên bản trước. EDA cũng sử dụng toàn ABT. Vì vậy, kết quả test cần được đọc cùng lịch sử phát triển này. Khả năng khái quát cần được kiểm chứng tiếp trên dữ liệu mới độc lập theo thời gian hoặc nguồn.
