@@ -129,9 +129,9 @@ Bảng phễu làm sạch và bảng OLS từ Python không nối quan hệ và 
 
 Dữ liệu phản ánh các tin đăng trong khoảng thu thập năm 2026, không phải một mẫu xác suất đại diện toàn thị trường. Các mô tả có thể chịu ảnh hưởng của quy tắc lọc, tự khai thông tin, giá trả góp được rao như giá xe và phụ thuộc còn lại giữa các tin. Không có đầy đủ trim, option, tình trạng tai nạn, mức phục chế và giá giao dịch.
 
-Chênh lệch giá giữa các xe khác tuổi tại một thời điểm gồm cả khác biệt đời xe và cơ cấu mẫu. Vì vậy, cụm từ khấu hao trong chương được dùng cho liên hệ cắt ngang đã mô tả, không phải mức giảm giá của cùng một chiếc xe sau một năm. HC3 giúp điều chỉnh suy luận trước phương sai thay đổi, không giải quyết mọi dạng nhiễu, phụ thuộc hay sai đặc tả.
+Chênh lệch giá giữa các xe khác tuổi tại một thời điểm gồm cả khác biệt đời xe và cơ cấu mẫu. Các độ dốc trong chương mô tả liên hệ giá rao theo tuổi và số dặm có điều kiện trong mẫu. Muốn đánh giá diễn biến giá của cùng một xe qua các năm cần dữ liệu theo dõi xe theo thời gian. HC3 điều chỉnh sai số chuẩn trước phương sai thay đổi, trong khi nhiễu còn sót, phụ thuộc giữa tin và sai đặc tả vẫn cần được xem xét.
 
-Q1 cho thấy cần kết hợp mô tả giá, số dặm và nhóm đời xe, đồng thời đọc tình trạng xe cùng dữ liệu thiếu. Q2 cho thấy các cụm trọng tâm có ước lượng độ dốc khác nhau trong miền tuổi đã chọn. Q3 cho thấy quan hệ tuổi–giá thay đổi giữa xe hiện đại và Classic. Các kết quả này cung cấp căn cứ diễn giải và định hướng đặc trưng cho M3; đánh giá dự báo ngoài mẫu vẫn dựa trên quy trình chống rò rỉ và tập test riêng của M3.
+Q1 cho thấy cần kết hợp mô tả giá, số dặm và nhóm đời xe, đồng thời đọc tình trạng xe cùng dữ liệu thiếu. Q2 cho thấy các cụm trọng tâm có ước lượng độ dốc khác nhau trong miền tuổi đã chọn. Q3 cho thấy quan hệ tuổi–giá thay đổi giữa xe hiện đại và Classic. Các kết quả này cung cấp căn cứ diễn giải và định hướng đặc trưng cho M3. Ranking và CV được tính trên train. EDA dùng toàn ABT và 28.999 ID test V1.0 đã xuất hiện trong test v0.9 có kết quả được tham khảo trước đó, nên cần đánh giá thêm trên dữ liệu mới độc lập để kiểm chứng khả năng khái quát.
 
 ## Nguồn kết quả và khả năng tái lập
 
