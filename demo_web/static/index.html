@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DS111 Studio · Định giá xe cũ · Nhóm 29</title>
+  <meta name="description" content="Ứng dụng demo thuyết trình 5 phút (7 chặng) và định giá xe cũ trực tiếp từ checkpoint Exp5 LightGBM Huber cho đồ án DS111 Nhóm 29." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23143A59'/%3E%3Cpath d='M7 22h18M8.5 22l1.6-6.8A2.5 2.5 0 0 1 12.5 13h7a2.5 2.5 0 0 1 2.4 2.2L23.5 22' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='22' r='2.3' fill='%23143A59' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='21' cy='22' r='2.3' fill='%23143A59' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E" />
+  <link href="/static/vendor/fonts.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/studio.css" />
+  <script src="/static/vendor/echarts.min.js" defer></script>
+  <script src="/static/studio.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Bỏ qua điều hướng, tới nội dung chính</a>
+  <!-- ============================ LANDING (DS111 Studio) ============================ -->
+  <div id="landing" class="landing">
+    <header class="ln-nav" id="ln-nav">
+      <div class="ln-nav-in">
+        <a class="ln-brand" href="#landing" aria-label="DS111 Studio — đầu trang">
+          <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#logo-sym"/></svg>
+          <span>DS111 Studio<small>Định giá xe cũ · Nhóm 29</small></span>
+        </a>
+        <nav class="ln-links" aria-label="Mục trang giới thiệu">
+          <a href="#ln-journey">Hành trình dữ liệu</a>
+          <a href="#ln-show">Trưng bày</a>
+          <a href="#ln-results">Kết quả</a>
+        </nav>
+        <button class="btn-x primary sm magnet" type="button" data-enter="s1">Vào Studio <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </header>
+
+    <section class="ln-hero" aria-labelledby="ln-title">
+      <div class="ln-bg" aria-hidden="true"><div class="dots"></div><div class="blob b1"></div><div class="blob b2"></div><div class="grain"></div></div>
+      <div class="ln-wrap">
+        <div class="hero-copy">
+          <div class="eyebrow">Đồ án DS111 · Nhóm 29 · Craigslist 2026</div>
+          <h1 class="ln-h1" id="ln-title">
+            <span class="ln-line" data-words>Đọc giá xe cũ</span>
+            <span class="ln-line l2" data-words>từ chính thị trường.</span>
+          </h1>
+          <p class="ln-rot" aria-live="polite"><span id="ln-rot-text"></span><span class="caret" aria-hidden="true"></span></p>
+          <p class="ln-lead">Một luồng nối Workbook làm sạch, hai trang Power BI và mô hình dự đoán. Số liệu lấy từ dữ liệu V1.0 đã khóa; phần định giá do checkpoint tính trực tiếp.</p>
+          <div class="ln-cta">
+            <button class="btn-x primary magnet" type="button" data-enter="s1">Vào Studio <span class="arr" aria-hidden="true">→</span></button>
+            <button class="btn-x ghost magnet" type="button" data-enter="model">Thử định giá một xe</button>
+          </div>
+          <div class="ln-trust">
+            <div><b data-meta="raw_rows" data-fmt="int">—</b><span>tin rao gốc</span></div>
+            <div><b data-meta="abt_rows" data-fmt="int">—</b><span>tin sạch (ABT V1.0)</span></div>
+            <div><b data-meta="test_r2" data-fmt="d3">—</b><span>R² trên tập Test</span></div>
+            <div><b><span data-meta="test_mdape" data-fmt="d1">—</span><em>%</em></b><span>sai số trung vị</span></div>
+          </div>
+        </div>
+
+        <div class="scene" id="scene" aria-label="Mô hình định giá trực tiếp vài xe thật trong tập Test">
+          <div class="scene-dots" id="scene-dots" role="group" aria-label="Chọn xe mẫu"></div>
+          <div class="scene-plate">
+            <div class="sp-head"><b>Định giá trực tiếp</b><span class="live-dot">checkpoint Exp5</span></div>
+            <div class="sp-car"><h4 id="sp-name">Đang gọi mô hình…</h4><p id="sp-sub">Xe thật từ tập Test, mô hình chưa từng thấy</p></div>
+            <div class="sp-chart" aria-hidden="true">
+              <svg id="sp-svg" viewBox="0 0 520 190" preserveAspectRatio="none">
+                <defs><linearGradient id="spArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143A59" stop-opacity=".16"/><stop offset="1" stop-color="#143A59" stop-opacity="0"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div class="sp-foot">
+              <div class="sp-kv"><span>Giá rao thật</span><b id="sp-actual">—</b></div>
+              <div class="sp-kv pred"><span>Mô hình ước</span><b id="sp-pred">—</b></div>
+              <div class="sp-kv sp-range"><span>Khoảng tin cậy theo phân khúc · vạch đen là giá thật</span>
+                <div class="bar"><div class="fill" id="sp-fill"></div><div class="mk" id="sp-mk"></div></div>
+                <div class="lbls"><span id="sp-lo">—</span><span id="sp-hi">—</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="price-tag" aria-hidden="true"><span>Sai lệch so với giá rao</span><b id="tag-ape">—</b><i id="tag-band">phân khúc —</i></div>
+          <div class="float-card fc-1" aria-hidden="true"><small>Workbook · phễu làm sạch</small><b><span data-meta="abt_rows" data-fmt="int">—</span> tin giữ lại</b><div class="mini-funnel" id="mini-funnel"></div></div>
+          <div class="float-card fc-2" aria-hidden="true"><small>Power BI · DAX khớp Python</small><b data-meta="dax_parity" data-fmt="raw">—</b></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ln-marquee" aria-hidden="true"><div class="track" id="ln-marquee"></div></div>
+
+    <section class="ln-sec" id="ln-journey" aria-labelledby="ln-j-title">
+      <div class="ln-wrap">
+        <div class="ln-sec-head reveal">
+          <div class="eyebrow">Hành trình dữ liệu</div>
+          <h2 id="ln-j-title">Từ một bảng tin rao lộn xộn đến một con số có căn cứ.</h2>
+        </div>
+        <div class="story">
+          <div class="story-chapters">
+            <article class="chapter on" data-ch="0">
+              <span class="kick">Workbook</span>
+              <h3>Làm sạch có nhật ký, không xóa tay.</h3>
+              <p>41 bước ghi lại trước và sau, từ ép kiểu, lọc miền giá đến gộp tin đăng lại theo VIN.</p>
+              <div class="big"><span data-meta="raw_rows" data-fmt="int">—</span> → <span data-meta="abt_rows" data-fmt="int">—</span><small>tin rao gốc → tin sạch đưa vào phân tích</small></div>
+              <button class="btn-x ghost sm go" type="button" data-enter="s1">Mở phần làm sạch <span class="arr" aria-hidden="true">→</span></button>
+            </article>
+            <article class="chapter" data-ch="1">
+              <span class="kick">Power BI</span>
+              <h3>Hai trang báo cáo trả lời ba câu hỏi.</h3>
+              <p>Giá phân bố thế nào, hãng nào mất giá nhanh, và vì sao xe Classic làm đảo chiều tương quan tuổi–giá.</p>
+              <div class="big"><span data-meta="dax_parity" data-fmt="raw">—</span><small>measure DAX khớp số liệu Python</small></div>
+              <button class="btn-x ghost sm go" type="button" data-enter="g-pbi">Xem các trang Power BI <span class="arr" aria-hidden="true">→</span></button>
+            </article>
+            <article class="chapter" data-ch="2">
+              <span class="kick">Mô hình</span>
+              <h3><span data-abl>—</span> cấu hình thử nghiệm, chốt một checkpoint.</h3>
+              <p>LightGBM với hàm mất mát Huber và mã hóa phân cấp dòng xe, đánh giá trên tập Test mô hình chưa từng thấy.</p>
+              <div class="big"><span data-meta="test_r2" data-fmt="d4">—</span><small>R² trên <span data-meta="test_rows" data-fmt="int">—</span> tin Test</small></div>
+              <button class="btn-x ghost sm go" type="button" data-enter="s7">Xem kết quả mô hình <span class="arr" aria-hidden="true">→</span></button>
+            </article>
+          </div>
+          <div class="story-stage" aria-hidden="true">
+            <div class="story-frame">
+              <figure class="on"><div class="bar"><i></i><i></i><i></i><b>Workbook · Phễu làm sạch</b></div><img src="/static/gallery/wb_pheu.webp" alt="" loading="lazy" /></figure>
+              <figure><div class="bar"><i></i><i></i><i></i><b>Power BI · Trang tổng quan</b></div><img src="/static/gallery/pbi_tong_quan.webp" alt="" loading="lazy" /></figure>
+              <figure><div class="bar"><i></i><i></i><i></i><b>Mô hình · Giá thật và giá dự đoán</b></div><img src="/static/gallery/md_thuc_vs_du.webp" alt="" loading="lazy" /></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ln-sec" id="ln-show" aria-labelledby="ln-s-title" style="padding-top:40px">
+      <div class="ln-wrap">
+        <div class="ln-sec-head reveal">
+          <div class="eyebrow">Trưng bày</div>
+          <h2 id="ln-s-title">Bản gốc từ Power BI và Workbook, không vẽ lại.</h2>
+          <p id="ln-s-sub">Bấm vào hình để xem cỡ lớn.</p>
+        </div>
+        <div class="show-strip g-grid reveal" id="ln-show-strip"></div>
+      </div>
+    </section>
+
+    <section class="ln-sec ln-dark" id="ln-results" aria-labelledby="ln-r-title">
+      <div class="ln-wrap" style="position:relative">
+        <div class="ln-sec-head reveal">
+          <div class="eyebrow">Kết quả trên tập Test</div>
+          <h2 id="ln-r-title">Đủ tốt để tham khảo, chưa đủ để thay người thẩm định.</h2>
+          <p>Bốn thước đo đã khóa của V1.0, tính trên <span data-meta="test_rows" data-fmt="int">—</span> tin mô hình chưa từng thấy.</p>
+        </div>
+        <div class="metric-row reveal">
+          <div class="metric"><span>R²</span><b data-meta="test_r2" data-fmt="d4" data-count>—</b><p>Tỷ lệ biến thiên giá được giải thích.</p></div>
+          <div class="metric"><span>RMSE</span><b><span data-meta="test_rmse" data-fmt="int" data-count>—</span><em>USD</em></b><p>Phạt nặng các lần đoán lệch lớn.</p></div>
+          <div class="metric"><span>MAE</span><b><span data-meta="test_mae" data-fmt="int" data-count>—</span><em>USD</em></b><p>Lệch tuyệt đối trung bình mỗi xe.</p></div>
+          <div class="metric"><span>MdAPE</span><b><span data-meta="test_mdape" data-fmt="d2" data-count>—</span><em>%</em></b><p>Một nửa số xe lệch ít hơn mức này.</p></div>
+        </div>
+        <div class="honest reveal">
+          <div>
+            <h3>Đã kiểm chứng</h3>
+            <ul id="ln-done">
+              <li id="ln-parity">Checkpoint nạp lại và chấm lại trên tập Test: đang kiểm…</li>
+              <li>Measure DAX trên Power BI khớp số liệu Python: <span data-meta="dax_parity" data-fmt="raw">—</span>.</li>
+              <li>Tập Test tách riêng trước khi huấn luyện, không dùng để chọn mô hình.</li>
+            </ul>
+          </div>
+          <div class="lim">
+            <h3>Giới hạn còn lại</h3>
+            <ul>
+              <li>MAPE <span data-meta="test_mape" data-fmt="d1">—</span>% bị kéo lên bởi các tin ≤ 1.500 USD (nhiều tin là giá trả góp hoặc đặt cọc).</li>
+              <li>Dữ liệu là tin rao Craigslist tại Mỹ; giá rao không phải giá chốt bán.</li>
+              <li>Mô hình không thấy ảnh hay mô tả tự do, nên không biết xe trầy xước hay độ thêm.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ln-sec ln-final">
+      <div class="ln-wrap">
+        <div class="final-card reveal">
+          <div class="orb" aria-hidden="true"></div>
+          <div><h2>Mở Studio và kể lại câu chuyện trong 5 phút.</h2><p>Bảy chặng thuyết trình, phòng trưng bày và màn định giá trực tiếp nằm chung một chỗ.</p></div>
+          <div class="ln-cta">
+            <button class="btn-x primary magnet" type="button" data-enter="s1">Vào Studio <span class="arr" aria-hidden="true">→</span></button>
+            <button class="btn-x ghost magnet" type="button" data-enter="g-all">Phòng trưng bày</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="ln-footer">
+      <div class="ln-wrap">
+        <span>DS111 · Nhóm 29: Trần Đăng Khắc Triệu · Nguyễn Châu Anh Tuấn · Nguyễn Võ An Vi</span>
+        <span>Dữ liệu: tin rao Craigslist (Mỹ), ABT V1.0 · Hình trưng bày xuất từ Power BI Desktop và pipeline Python của nhóm</span>
+      </div>
+    </footer>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-sym" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#143A59"/>
+      <path d="M8.5 13.2c.9-3.6 3.4-5.6 6.4-5.9" stroke="#F0A07E" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M15.5 9.5h14a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5h-14L9 20z" fill="#B4431E"/>
+      <circle cx="14.6" cy="20" r="1.8" fill="#143A59"/>
+      <path d="M18.6 23.6h10.2M19.6 23.6l.75-3.1a1.4 1.4 0 0 1 1.36-1.07h3.96a1.4 1.4 0 0 1 1.36 1.07l.75 3.1" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="21.3" cy="24.7" r="1.25" fill="#fff"/><circle cx="26.1" cy="24.7" r="1.25" fill="#fff"/>
+    </symbol>
+  </svg>
+  <!-- ========================== HẾT LANDING ========================== -->
+
+
+  <!-- Top Application Shell Header -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14M6 17l1.2-5.2A2 2 0 0 1 9.15 10h5.7a2 2 0 0 1 1.95 1.8L18 17" />
+            <circle cx="8" cy="17" r="2" />
+            <circle cx="16" cy="17" r="2" />
+            <path d="M3 7h4l2-3h6l2 3h4" opacity="0.55" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">DS111 · Nhóm 29</span>
+          <span class="brand-sub">Demo Thuyết trình &amp; Định giá Xe Cũ (V1.0)</span>
+        </div>
+      </div>
+
+      <nav class="primary-tabs" role="tablist" aria-label="Chế độ xem ứng dụng">
+        <button
+          id="tab-btn-viz"
+          class="tab-btn is-active"
+          role="tab"
+          type="button"
+          aria-selected="true"
+          aria-controls="panel-viz"
+          data-tab="viz"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 3 3 5-7" />
+          </svg>
+          <span>Kịch bản Trực quan hóa (0:00–5:00)</span>
+        </button>
+        <button
+          id="tab-btn-model"
+          class="tab-btn"
+          role="tab"
+          type="button"
+          aria-selected="false"
+          aria-controls="panel-model"
+          data-tab="model"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+          </svg>
+          <span>Định giá &amp; Đánh giá Mô hình</span>
+        </button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="status-pill" id="engine-status" title="Trạng thái checkpoint mô hình và dữ liệu V1.0">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="mono">ABT V1.0 · 193.399 tin</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <!-- ================================================================ -->
+    <!-- TAB 1: 7-STAGE PRESENTATION SCRIPT & INTERACTIVE VISUALIZATION   -->
+    <!-- ================================================================ -->
+    <section
+      id="panel-viz"
+      class="tab-panel is-active"
+      role="tabpanel"
+      aria-labelledby="tab-btn-viz"
+    >
+      <!-- 7-Stage Chronological Script Stepper (0:00 -> 5:00) -->
+      <nav class="script-rail" aria-label="Kịch bản thuyết trình 7 chặng trong 5 phút">
+        <button type="button" class="stage-step is-active" data-stage="1" aria-current="step">
+          <span class="step-time mono">0:00–0:40</span>
+          <span class="step-title">1. Workbook · Tiền xử lý</span>
+        </button>
+        <button type="button" class="stage-step" data-stage="2">
+          <span class="step-time mono">0:40–1:20</span>
+          <span class="step-title">2. Power BI · Tổng quan</span>
+        </button>
+        <button type="button" class="stage-step" data-stage="3">
+          <span class="step-time mono">1:20–2:00</span>
+          <span class="step-title">3. Power BI · Người bán</span>
+        </button>
+        <button type="button" class="stage-step" data-stage="4">
+          <span class="step-time mono">2:00–2:50</span>
+          <span class="step-title">4. Power BI · Q2 Cụm hãng</span>
+        </button>
+        <button type="button" class="stage-step" data-stage="5">
+          <span class="step-time mono">2:50–3:40</span>
+          <span class="step-title">5. Power BI · Q3 Đời xe</span>
+        </button>
+        <button type="button" class="stage-step" data-stage="6">
+          <span class="step-time mono">3:40–4:25</span>
+          <span class="step-title">6. Chọn biến &amp; 17 Exp</span>
+        </button>
+        <button type="button" class="stage-step" data-stage="7">
+          <span class="step-time mono">4:25–5:00</span>
+          <span class="step-title">7. Kết quả mô hình</span>
+        </button>
+      </nav>
+
+      <!-- Active Stage Banner + Prev/Next Presentation Controls -->
+      <div class="stage-topbar">
+        <div class="stage-heading-wrap">
+          <h1 id="stage-main-title" class="page-title">0:00–0:40 · Workbook: Tiền xử lý dữ liệu</h1>
+          <p id="stage-main-cue" class="page-lead">
+            Trọng tâm trình bày: Nhật ký 41 bước xử lý (295.451 → 193.399), minh họa quyết định giữ/loại/biến đổi thuộc tính và truy vết công thức trước/sau.
+          </p>
+        </div>
+        <div class="stage-nav-controls">
+          <button id="btn-stage-prev" class="btn btn-ghost btn-sm" type="button" disabled>← Chặng trước</button>
+          <span id="stage-counter" class="stage-counter mono">Chặng 1 / 7</span>
+          <button id="btn-stage-next" class="btn btn-primary btn-sm" type="button">Chặng tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 1 (0:00–0:40): WORKBOOK — TIỀN XỬ LÝ                     -->
+      <!-- ============================================================== -->
+      <div id="stage-1" class="script-stage is-active">
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <span class="kpi-label">Dữ liệu gốc đọc vào</span>
+            <span class="kpi-val mono">295.451</span>
+            <span class="kpi-note">dùng 22/41 cột gốc Craigslist 2026</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Dữ liệu sạch ABT V1.0</span>
+            <span class="kpi-val mono">193.399</span>
+            <span class="kpi-note">Giữ 65,5% · 29 cột bàn giao</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Bước bỏ nhiều nhất</span>
+            <span class="kpi-val mono">−78.413</span>
+            <span class="kpi-note">Gộp tin đăng lại trùng VIN</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Kiểm định tự động</span>
+            <span class="kpi-val mono">36 / 36</span>
+            <span class="kpi-note">41 bước có log trước/sau</span>
+          </div>
+        </div>
+
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Phễu làm sạch 4 chặng (Sheet 00_Log)</h2>
+                <p class="section-sub">Giảm từ 295.451 xuống 193.399 tin sạch; loại 8.242 dòng thiếu/dặm lỗi và 93.810 dòng sai miền/trùng VIN.</p>
+              </div>
+            </div>
+            <div id="chart-s1-funnel" class="chart-box chart-lg"></div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Quyết định Giữ / Loại / Biến đổi &amp; Công thức</h2>
+                <p class="section-sub">Chọn từng trường hợp tiêu biểu từ Sheet 04_Features và 06_Selection để truy vết kết quả trước/sau.</p>
+              </div>
+            </div>
+            <div class="chip-row s1-case-bar" id="s1-case-tabs" role="group" aria-label="Chọn quyết định tiền xử lý">
+              <button type="button" class="chip is-active" data-case="log_price">Biến đổi: log_price</button>
+              <button type="button" class="chip" data-case="car_age">Loại year · giữ car_age</button>
+              <button type="button" class="chip" data-case="odometer">Loại log_odometer</button>
+              <button type="button" class="chip" data-case="vin_missing">Gộp VIN &amp; Bẫy thiếu</button>
+            </div>
+            <div id="s1-case-detail" class="case-box"></div>
+          </article>
+        </div>
+
+        <article class="surface chart-panel" style="margin-bottom:18px;">
+          <div class="panel-head-row">
+            <div>
+              <h2 class="section-heading">Nhật ký xử lý dữ liệu đầy đủ 41 bước (Sheet 00_Log)</h2>
+              <p class="section-sub">Ghi rõ hành động, cơ sở kỹ thuật, số dòng trước/sau và tác động thực tế của từng bước.</p>
+            </div>
+            <div class="s1-log-controls">
+              <div class="chip-row" id="s1-log-filter">
+                <button type="button" class="chip is-active" data-sheet="all">Tất cả (41)</button>
+                <button type="button" class="chip" data-sheet="02_Missing">02_Missing</button>
+                <button type="button" class="chip" data-sheet="03_Format">03_Format</button>
+                <button type="button" class="chip" data-sheet="04_Features">04_Features</button>
+                <button type="button" class="chip" data-sheet="06_Selection">06_Selection</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-scroll log-scroll">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Sheet</th>
+                  <th>Hành động</th>
+                  <th>Cơ sở kỹ thuật</th>
+                  <th class="num">Dòng trước → sau</th>
+                  <th>Tác động</th>
+                </tr>
+              </thead>
+              <tbody id="s1-log-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="surface chart-panel">
+          <div class="panel-head-row">
+            <div>
+              <h2 class="section-heading">Truy vết mẫu trước/sau (Sheet 07_Sample_Comparison)</h2>
+              <p class="section-sub">Đối chiếu trực tiếp các dòng thực tế (seed 42) đã cứu hãng, điền xi-lanh, chuẩn hóa dẫn động hoặc tình trạng.</p>
+            </div>
+          </div>
+          <div class="table-scroll log-scroll">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>listing_id · Trường đổi</th>
+                  <th>Trước xử lý (dữ liệu gốc)</th>
+                  <th>Sau xử lý (ABT V1.0)</th>
+                </tr>
+              </thead>
+              <tbody id="s1-sample-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 2 (0:40–1:20): POWER BI — TỔNG QUAN THỊ TRƯỜNG           -->
+      <!-- ============================================================== -->
+      <div id="stage-2" class="script-stage" hidden>
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <span class="kpi-label">Tổng số tin sạch V1.0</span>
+            <span class="kpi-val mono">193.399</span>
+            <span class="kpi-note">51 bang Mỹ · 400 vùng rao</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Giá rao trung vị</span>
+            <span class="kpi-val mono">10.999 USD</span>
+            <span class="kpi-note">50% giữa: 5.995 – 19.900 USD</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Tuổi xe trung vị</span>
+            <span class="kpi-val mono">11,0 năm</span>
+            <span class="kpi-note">Skew giá: 2,838 → log −0,290</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Tỷ trọng đại lý (Dealer)</span>
+            <span class="kpi-val mono">63,9%</span>
+            <span class="kpi-note">DAX khớp Python 30/30</span>
+          </div>
+        </div>
+
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Q1 · Phân phối giá rao bán toàn thị trường</h2>
+                <p class="section-sub" id="sub-s2-hist">Phân phối giá USD lệch phải mạnh (Skew 2,84); đổi sang ln(giá) khử lệch còn −0,29.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s2hist="usd">Thang USD</button>
+                <button type="button" class="seg-btn" data-s2hist="log">Thang ln(giá)</button>
+              </div>
+            </div>
+            <div id="chart-s2-hist" class="chart-box chart-lg"></div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Khám phá theo Top 10 Hãng xe</h2>
+                <p class="section-sub">Ford và Chevrolet dẫn đầu số tin; chuyển giữa quy mô số tin và mặt bằng giá trung vị theo hãng.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s2brand="count">Số tin</button>
+                <button type="button" class="seg-btn" data-s2brand="median">Giá trung vị (USD)</button>
+              </div>
+            </div>
+            <div id="chart-s2-brands" class="chart-box chart-lg"></div>
+          </article>
+        </div>
+
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Khám phá theo Loại xe (Body Type)</h2>
+                <p class="section-sub">SUV, Sedan và Pickup chiếm hơn 65% thị trường; bán tải (Pickup/Truck) giữ mặt bằng giá cao nhất.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s2type="count">Số tin</button>
+                <button type="button" class="seg-btn" data-s2type="median">Giá trung vị (USD)</button>
+              </div>
+            </div>
+            <div id="chart-s2-types" class="chart-box chart-lg"></div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Độ mạnh liên hệ đơn biến cùng thang đo (η² / r²)</h2>
+                <p class="section-sub">Đặt biến định tính (η²) và biến số (r²) trên cùng thang giải thích phương sai ln(giá).</p>
+              </div>
+            </div>
+            <div id="chart-s2-scale" class="chart-box chart-lg"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 3 (1:20–2:00): POWER BI — PHÂN TÍCH NGƯỜI BÁN            -->
+      <!-- ============================================================== -->
+      <div id="stage-3" class="script-stage" hidden>
+        <div class="slicer-bar" role="region" aria-label="Bộ lọc người bán Dealer và Private">
+          <div class="slicer-group">
+            <span class="slicer-label">Thao tác lọc người bán</span>
+            <div class="chip-row" id="s3-seller-filter">
+              <button type="button" class="chip is-active" data-val="all">Tất cả (193.399 tin)</button>
+              <button type="button" class="chip" data-val="dealer">Đại lý · Dealer (123.590 tin)</button>
+              <button type="button" class="chip chip-accent" data-val="private">Chính chủ · Private (69.809 tin)</button>
+            </div>
+          </div>
+          <span class="inline-tag mono" id="s3-active-summary">Đang xem: Toàn thị trường · 63,9% Đại lý</span>
+        </div>
+
+        <!-- Side-by-Side Seller Comparison Cards -->
+        <div class="seller-compare-grid">
+          <div class="surface seller-card" id="card-seller-dealer">
+            <div class="seller-card-head">
+              <span class="seller-name">Dealer · Đại lý</span>
+              <span class="pill-neutral mono">63,9% · 123.590 tin</span>
+            </div>
+            <div class="seller-price-row">
+              <span class="seller-price mono">13.500</span>
+              <span class="seller-unit">USD (giá trung vị)</span>
+            </div>
+            <div class="seller-meta-row">
+              <span>50% giữa: <strong class="mono">7.900 – 22.500 USD</strong></span>
+              <span>Tuổi TV: <strong class="mono">10,0 năm</strong> · Thiếu tình trạng: <strong class="mono">50,6%</strong></span>
+            </div>
+          </div>
+
+          <div class="surface seller-card" id="card-seller-private">
+            <div class="seller-card-head">
+              <span class="seller-name">Private · Chính chủ</span>
+              <span class="pill-neutral mono">36,1% · 69.809 tin</span>
+            </div>
+            <div class="seller-price-row">
+              <span class="seller-price mono">7.500</span>
+              <span class="seller-unit">USD (giá trung vị)</span>
+            </div>
+            <div class="seller-meta-row">
+              <span>50% giữa: <strong class="mono">4.250 – 14.500 USD</strong></span>
+              <span>Tuổi TV: <strong class="mono">15,0 năm</strong> · Thiếu tình trạng: <strong class="mono">14,9%</strong></span>
+            </div>
+          </div>
+
+          <div class="surface seller-card seller-card-delta">
+            <div class="seller-card-head">
+              <span class="seller-name">Chênh lệch &amp; Cơ cấu</span>
+              <span class="pill-pos mono">Cramér's V = 0,353</span>
+            </div>
+            <div class="seller-price-row">
+              <span class="seller-price mono">+6.000</span>
+              <span class="seller-unit">USD (+80,0% cao hơn ở Dealer)</span>
+            </div>
+            <div class="seller-meta-row">
+              <span>Đại lý bán xe trẻ hơn 5 năm (trung vị) và thường bỏ trống trường tình trạng (giá TV 15.082 USD vs 6.000 USD ở Private).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Phân phối giá rao theo bộ lọc người bán</h2>
+                <p class="section-sub" id="sub-s3-hist">Chuyển giữa Dealer và Private ở thanh lọc phía trên để quan sát đỉnh giá dịch chuyển rõ rệt.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s3hist="usd">Thang USD</button>
+                <button type="button" class="seg-btn" data-s3hist="log">Thang ln(giá)</button>
+              </div>
+            </div>
+            <div id="chart-s3-hist" class="chart-box chart-lg"></div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Khác biệt cơ cấu giữa Dealer và Private</h2>
+                <p class="section-sub" id="sub-s3-struct">So sánh giá theo tình trạng (bẫy thiếu 50,6%), cơ cấu đời xe và cơ cấu loại xe giữa hai kênh.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s3view="condition">Bẫy tình trạng</button>
+                <button type="button" class="seg-btn" data-s3view="era">Cơ cấu đời xe</button>
+                <button type="button" class="seg-btn" data-s3view="type">Cơ cấu loại xe</button>
+              </div>
+            </div>
+            <div id="chart-s3-struct" class="chart-box chart-lg"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 4 (2:00–2:50): POWER BI — Q2 PHÂN TÍCH CỤM HÃNG          -->
+      <!-- ============================================================== -->
+      <div id="stage-4" class="script-stage" hidden>
+        <div class="slicer-bar" role="region" aria-label="Bộ lọc tương quan động theo cụm hãng và kênh bán">
+          <div class="slicer-group">
+            <span class="slicer-label">Cụm hãng (tác động khối trái)</span>
+            <div class="chip-row" id="s4-cluster-filter">
+              <button type="button" class="chip is-active" data-val="all">So sánh 3 cụm (JP · US · DE)</button>
+              <button type="button" class="chip" data-val="JP">JP (Toyota, Honda)</button>
+              <button type="button" class="chip" data-val="US">US (Ford, Chevrolet)</button>
+              <button type="button" class="chip" data-val="DE">DE (BMW, Merc, Audi)</button>
+            </div>
+          </div>
+          <div class="slicer-group">
+            <span class="slicer-label">Kênh bán</span>
+            <div class="chip-row" id="s4-seller-filter">
+              <button type="button" class="chip is-active" data-val="all">Tất cả</button>
+              <button type="button" class="chip" data-val="dealer">Đại lý</button>
+              <button type="button" class="chip" data-val="private">Chính chủ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-grid-2">
+          <!-- LEFT: DYNAMIC CORRELATION (REACTS TO SLICERS) -->
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Tương quan động &amp; Đường giá theo tuổi / số dặm</h2>
+                <p class="section-sub" id="sub-s4-dyn">Thay đổi trực tiếp theo bộ lọc cụm hãng và kênh bán phía trên (cửa sổ tuổi 1–20 năm).</p>
+              </div>
+              <span class="badge-dynamic mono">Động · Đổi theo bộ lọc</span>
+            </div>
+
+            <div class="dyn-metric-strip" id="s4-dyn-strip">
+              <div class="dyn-cell">
+                <span class="dyn-label">Mẫu tuổi 1–20</span>
+                <strong id="s4-dyn-n" class="mono">...</strong>
+              </div>
+              <div class="dyn-cell">
+                <span class="dyn-label">r / ρ (Tuổi ↔ ln giá)</span>
+                <strong id="s4-dyn-age-corr" class="mono">...</strong>
+              </div>
+              <div class="dyn-cell">
+                <span class="dyn-label">r / ρ (Dặm ↔ ln giá)</span>
+                <strong id="s4-dyn-odo-corr" class="mono">...</strong>
+              </div>
+            </div>
+
+            <div class="subbar-inline">
+              <span class="subbar-hint">Chọn trục khảo sát:</span>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s4axis="age">Theo tuổi (1–20 năm)</button>
+                <button type="button" class="seg-btn" data-s4axis="odo">Theo số dặm (0–250k+ mi)</button>
+              </div>
+            </div>
+            <div id="chart-s4-dynamic" class="chart-box chart-lg"></div>
+          </article>
+
+          <!-- RIGHT: STATIC CONTROLLED OLS HC3 REFERENCE (DOES NOT CHANGE WITH SLICERS) -->
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">OLS HC3 tham chiếu có kiểm soát (KTC 95%)</h2>
+                <p class="section-sub">Cố định đồng thời số dặm &amp; loại xe trên tuổi 1–20; tách thuần tốc độ %/năm và %/10.000 dặm.</p>
+              </div>
+              <span class="badge-static mono">Bảng tĩnh · Không đổi theo bộ lọc</span>
+            </div>
+
+            <div class="subbar-inline">
+              <span class="subbar-hint">Cấp độ so sánh:</span>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s4ols="cluster">3 Cụm hãng (JP · US · DE)</button>
+                <button type="button" class="seg-btn" data-s4ols="brand">7 Hãng trọng tâm</button>
+              </div>
+            </div>
+            <div id="chart-s4-ols" class="chart-box chart-lg-tall"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 5 (2:50–3:40): POWER BI — Q3 PHÂN TÍCH ĐỜI XE & CLASSIC  -->
+      <!-- ============================================================== -->
+      <div id="stage-5" class="script-stage" hidden>
+        <div class="slicer-bar q3-control-bar" role="region" aria-label="Thanh trượt phạm vi tuổi xe Q3">
+          <div class="q3-slider-block">
+            <div class="q3-slider-head">
+              <label for="s5-age-slider" class="slicer-label">Kéo phạm vi tuổi tối đa (mở Classic từ tuổi ≥ 27):</label>
+              <span id="s5-age-badge" class="inline-tag mono">0 – 20 năm (đang ẩn Classic)</span>
+            </div>
+            <input id="s5-age-slider" name="s5_age_slider" type="range" min="0" max="10" step="1" value="2" aria-label="Chọn ngưỡng tuổi xe tối đa" aria-valuetext="0 đến 20 năm" />
+            <div class="range-ticks mono">
+              <span>10 năm</span><span>20 năm</span><span>26 năm</span><span>27 (Classic)</span><span>45 năm</span><span>76 năm</span>
+            </div>
+          </div>
+
+          <div class="slicer-group">
+            <span class="slicer-label">Mốc nhanh</span>
+            <div class="chip-row" id="s5-age-presets">
+              <button type="button" class="chip is-active" data-idx="2">0–20 năm (Chuẩn)</button>
+              <button type="button" class="chip" data-idx="4">0–26 năm (Trước Classic)</button>
+              <button type="button" class="chip chip-accent" data-idx="10">0–76 năm (Mở Classic ≥27)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Classic Status Strip -->
+        <div id="s5-classic-status" class="classic-banner" aria-live="polite">
+          <div>
+            <strong id="s5-classic-title">Đang ở cửa sổ 0–20 năm: nhóm Classic (tuổi 27–76) chưa xuất hiện</strong>
+            <p id="s5-classic-desc" class="classic-desc">Kéo thanh trượt lên từ 27 năm trở lên hoặc bấm “Mở Classic ≥27” để quan sát đường cong giá chữ U và hiện tượng đảo dấu tương quan.</p>
+          </div>
+          <div class="classic-nums">
+            <div class="ab-stat">
+              <span>Tin trong phạm vi</span>
+              <strong id="s5-stat-total" class="mono">161.874</strong>
+            </div>
+            <div class="ab-stat">
+              <span>Tin Classic hiển thị</span>
+              <strong id="s5-stat-classic-n" class="mono">0</strong>
+            </div>
+            <div class="ab-stat">
+              <span>Spearman toàn phạm vi</span>
+              <strong id="s5-stat-corr-all" class="mono">−0,641</strong>
+            </div>
+            <div class="ab-stat">
+              <span>Tương quan nhóm Classic</span>
+              <strong id="s5-stat-corr-classic" class="mono">Chưa mở</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Đường cong giá trung vị theo tuổi (0 – <span id="s5-max-age-lbl" class="mono">20</span> năm)</h2>
+                <p class="section-sub">Giá giảm gần như liên tục ở 0–20 năm, chạm đáy quanh 20–25 năm rồi bật tăng trở lại ở nhóm xe cổ Classic (≥ 27 năm).</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s5seller="all">Tất cả</button>
+                <button type="button" class="seg-btn" data-s5seller="dealer">Đại lý</button>
+                <button type="button" class="seg-btn" data-s5seller="private">Chính chủ</button>
+              </div>
+            </div>
+            <div id="chart-s5-curve" class="chart-box chart-lg"></div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Hiện tượng đảo dấu tương quan theo 4 đời xe</h2>
+                <p class="section-sub">Tương quan (tuổi, ln giá) âm ở Modern/Mid/Old nhưng đảo chiều dương mạnh ở Classic (Spearman +0,427 · Pearson +0,431).</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s5metric="spearman">Spearman ρ</button>
+                <button type="button" class="seg-btn" data-s5metric="pearson">Pearson r (Power BI)</button>
+              </div>
+            </div>
+            <div id="chart-s5-eras" class="chart-box chart-lg"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 6 (3:40–4:25): WORKBOOK — LỰA CHỌN BIẾN & 17 THỰC NGHIỆM -->
+      <!-- ============================================================== -->
+      <div id="stage-6" class="script-stage" hidden>
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Feature Ranking, VIF &amp; Cơ sở chọn biến (Sheet 06 &amp; 08b)</h2>
+                <p class="section-sub" id="sub-s6-left">Xếp hạng hệ số chuẩn hóa |β| (n = 100.667), kiểm định cộng tuyến VIF 3 bộ biến và bảng chọn biến định lượng.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s6left="ranking">Feature Ranking</button>
+                <button type="button" class="seg-btn" data-s6left="vif">Kiểm định VIF</button>
+                <button type="button" class="seg-btn" data-s6left="selection">Bảng chọn biến</button>
+              </div>
+            </div>
+            <div id="chart-s6-ranking" class="chart-box chart-lg"></div>
+            <div id="s6-vif-wrap" class="table-scroll log-scroll" hidden>
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Bộ biến kiểm định (train n=135.352)</th>
+                    <th>Biến số</th>
+                    <th class="num">VIF</th>
+                    <th>Đánh giá &amp; Kết luận</th>
+                  </tr>
+                </thead>
+                <tbody id="s6-vif-tbody"></tbody>
+              </table>
+            </div>
+            <div id="s6-sel-wrap" class="table-scroll log-scroll" hidden>
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Thuộc tính</th>
+                    <th>Thước đo</th>
+                    <th>OLS/Ridge</th>
+                    <th>Cây</th>
+                    <th>Bằng chứng định lượng (Sheet 06)</th>
+                  </tr>
+                </thead>
+                <tbody id="s6-sel-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">17 Cấu hình Thực nghiệm Exp0–Exp5 (Sheet 08)</h2>
+                <p class="section-sub">Cùng 5-fold GroupKFold (khóa VIN): CV RMSE giảm từ 12.861 xuống 6.438 USD (−49,94%), không quá khớp.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s6right="rmse">CV RMSE</button>
+                <button type="button" class="seg-btn" data-s6right="r2">Train vs CV R²</button>
+                <button type="button" class="seg-btn" data-s6right="table">Bảng 17 Exp</button>
+              </div>
+            </div>
+            <div id="chart-s6-ablation" class="chart-box chart-xl"></div>
+            <div id="s6-ab-table-wrap" class="table-scroll ab-scroll" hidden>
+              <table class="data-table compact-ab-table">
+                <thead>
+                  <tr>
+                    <th>Model ID</th>
+                    <th class="num">RMSE (USD)</th>
+                    <th class="num">MAE (USD)</th>
+                    <th class="num">Train R²</th>
+                    <th class="num">CV R²</th>
+                    <th class="num">Gap</th>
+                  </tr>
+                </thead>
+                <tbody id="s6-ab-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- STAGE 7 (4:25–5:00): KẾT QUẢ MÔ HÌNH DỰ ĐOÁN (TEST n=28.999)   -->
+      <!-- ============================================================== -->
+      <div id="stage-7" class="script-stage" hidden>
+        <div class="s7-metrics-bar">
+          <div class="kpi-strip s7-kpi-5">
+            <div class="kpi-cell">
+              <span class="kpi-label">Test R² (n=28.999)</span>
+              <span class="kpi-val mono">0,8153</span>
+              <span class="kpi-note">Chia tập theo nhóm VIN</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Test RMSE</span>
+              <span class="kpi-val mono">6.375 USD</span>
+              <span class="kpi-note">CV RMSE giảm 49,9% so với Exp0</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Test MAE</span>
+              <span class="kpi-val mono">3.244 USD</span>
+              <span class="kpi-note">Sai số tuyệt đối trung bình</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Test MdAPE</span>
+              <span class="kpi-val mono">16,03%</span>
+              <span class="kpi-note">Xe phổ thông 10k–50k: 12,7%</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Test MAPE</span>
+              <span class="kpi-val mono">40,01%</span>
+              <span class="kpi-note">37,3% đến từ 2,4% tin ≤1,5k</span>
+            </div>
+          </div>
+          <button id="btn-jump-live" class="btn btn-primary s7-cta" type="button">
+            <span>Mở định giá trực tiếp (Tab 2) →</span>
+          </button>
+        </div>
+
+        <div class="viz-grid-2">
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Giá thực tế vs Giá dự đoán (Tập Test chưa từng thấy)</h2>
+                <p class="section-sub">Mẫu phân tầng thực tế từ tập Test (đường chéo y = x); tam giác đất nung là nhóm bẫy tin trả góp ≤ 1.500 USD.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s7sc="usd">Thang USD</button>
+                <button type="button" class="seg-btn" data-s7sc="log">Thang ln(giá)</button>
+              </div>
+            </div>
+            <div id="chart-s7-scatter" class="chart-box chart-lg"></div>
+          </article>
+
+          <article class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Sai số theo 7 phân khúc giá &amp; Giải phẫu đóng góp</h2>
+                <p class="section-sub" id="sub-s7-right">50% xe phổ thông (10k–50k USD) chỉ lệch 12,7%–12,8%; soi trực tiếp tin trả góp, Gain và tín hiệu của 358 dòng xe.</p>
+              </div>
+              <div class="segmented segmented-sm">
+                <button type="button" class="seg-btn is-active" data-s7right="bands">7 phân khúc</button>
+                <button type="button" class="seg-btn" data-s7right="traps">Tin trả góp</button>
+                <button type="button" class="seg-btn" data-s7right="gain">Gain (%)</button>
+                <button type="button" class="seg-btn" data-s7right="slopes">Tác động KT</button>
+              </div>
+            </div>
+            <div id="chart-s7-right" class="chart-box chart-lg"></div>
+            <div id="s7-traps-wrap" class="table-scroll log-scroll" hidden>
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Xe thực tế (tập Test)</th>
+                    <th class="num">Số dặm</th>
+                    <th>Kênh</th>
+                    <th class="num">Giá rao</th>
+                    <th class="num">Dự báo Exp5</th>
+                    <th class="num">APE</th>
+                  </tr>
+                </thead>
+                <tbody id="s7-traps-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <article class="surface chart-panel">
+          <div class="panel-head-row">
+            <div>
+              <h2 class="section-heading">Tra cứu phần dư giá của 358 dòng xe (so với mô hình nền theo tuổi, số dặm &amp; xi-lanh)</h2>
+              <p class="section-sub">Ước lượng trên tập train V1.0 (n ≥ 50): mức chênh giá còn lại của từng dòng xe mà mô hình nền chưa giải thích.</p>
+            </div>
+            <div class="search-wrap">
+              <input id="intrinsic-search" name="intrinsic_search" type="search" autocomplete="off" placeholder="Tìm hãng / dòng xe (vd: porsche, f150)" aria-label="Tìm kiếm dòng xe" />
+            </div>
+          </div>
+          <div class="table-scroll intrinsic-scroll">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Hãng · Gốc dòng xe</th>
+                  <th class="num">Số tin train</th>
+                  <th class="num">Tuổi TV</th>
+                  <th class="num">Giá TV (USD)</th>
+                  <th class="num">Chênh so với mô hình nền</th>
+                </tr>
+              </thead>
+              <tbody id="intrinsic-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: LIVE MODEL VALUATION WORKBENCH (SAVED CHECKPOINT)         -->
+    <!-- ================================================================ -->
+    <section
+      id="panel-model"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-model"
+      hidden
+    >
+      <div class="panel-header">
+        <div>
+          <h1 class="page-title">Định giá xe cũ trực tiếp từ Checkpoint chốt V1.0</h1>
+          <p class="page-lead">
+            Nạp trực tiếp gói <strong>exp5_model_bundle.joblib</strong> (đầy đủ Imputer, bộ mã hóa 5 tầng Exp5, One-Hot/Ordinal, LightGBM Huber &amp; Binned Duan Smearing), hoàn toàn không huấn luyện lại khi demo.
+          </p>
+        </div>
+        <div class="header-metrics" aria-label="Kiểm chứng checkpoint so với tập Test đã lưu">
+          <div class="hm-item">
+            <span class="hm-label">Test R² (n=28.999)</span>
+            <span id="hm-parity-r2" class="hm-val mono">0,8153</span>
+          </div>
+          <div class="hm-item">
+            <span class="hm-label">Test RMSE</span>
+            <span id="hm-parity-rmse" class="hm-val mono">6.375 USD</span>
+          </div>
+          <div class="hm-item">
+            <span class="hm-label">Khớp file Test lưu</span>
+            <span id="hm-parity-diff" class="hm-val mono">Đang kiểm...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated Real Unseen Test Presets Strip -->
+      <div class="preset-bar" aria-label="Mẫu xe thực tế từ tập Test chưa từng huấn luyện">
+        <span class="preset-label">Thử nhanh xe thật từ tập Test:</span>
+        <div id="preset-list" class="preset-list"></div>
+        <button id="btn-random-test" class="btn btn-ghost btn-sm" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+          <span>Ngẫu nhiên tập Test</span>
+        </button>
+      </div>
+
+      <!-- Two-column Workbench: Form (left) + Live Appraisal & Diagnostics (right) -->
+      <div class="workbench-grid">
+        <aside class="input-rail" aria-label="Nhập thông số xe cần định giá">
+          <form id="valuation-form" class="v-form" novalidate>
+            <div class="form-section">
+              <h2 class="form-section-title">Thông tin xe chính</h2>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="in-manufacturer">Hãng sản xuất</label>
+                  <select id="in-manufacturer" name="manufacturer_clean" required></select>
+                </div>
+                <div class="field">
+                  <label for="in-model">Tên dòng xe (tự do)</label>
+                  <input
+                    id="in-model"
+                    name="model_clean"
+                    type="text"
+                    list="model-suggestions"
+                    placeholder="vd: camry le, f-150 xlt, 911"
+                    autocomplete="off"
+                    required
+                  />
+                  <datalist id="model-suggestions"></datalist>
+                </div>
+              </div>
+
+              <div class="field-range-group">
+                <div class="field-range-head">
+                  <label for="in-year">Năm sản xuất</label>
+                  <div class="range-input-wrap">
+                    <input id="in-year" name="year" type="number" min="1950" max="2027" step="1" value="2019" class="mono num-input" />
+                    <span id="badge-age-era" class="inline-tag mono">7 năm · Modern</span>
+                  </div>
+                </div>
+                <input id="range-year" name="range_year" type="range" min="1955" max="2026" step="1" value="2019" aria-label="Thanh trượt năm sản xuất" />
+                <div class="range-ticks mono"><span>1955 (Classic)</span><span>2000</span><span>2016</span><span>2026</span></div>
+              </div>
+
+              <div class="field-range-group">
+                <div class="field-range-head">
+                  <label for="in-odometer">Số dặm đã đi (miles)</label>
+                  <div class="range-input-wrap">
+                    <input id="in-odometer" name="odometer" type="number" min="0" max="500000" step="1" value="62000" class="mono num-input" />
+                    <span id="badge-mpy" class="inline-tag mono">8.857 mi/năm</span>
+                  </div>
+                </div>
+                <input id="range-odometer" name="range_odometer" type="range" min="0" max="300000" step="1000" value="62000" aria-label="Thanh trượt số dặm" />
+                <div class="range-ticks mono"><span>0</span><span>75k</span><span>150k</span><span>300k mi</span></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="form-section-title">Tình trạng, pháp lý &amp; kênh bán</h2>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="in-condition">Tình trạng xe</label>
+                  <select id="in-condition" name="condition_clean"></select>
+                </div>
+                <div class="field">
+                  <label for="in-title">Giấy tờ pháp lý</label>
+                  <select id="in-title" name="title_status_clean"></select>
+                </div>
+                <div class="field">
+                  <label for="in-type">Kiểu dáng</label>
+                  <select id="in-type" name="type"></select>
+                </div>
+                <div class="field">
+                  <span class="field-label" id="lbl-seller">Kênh bán</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="lbl-seller">
+                    <label class="seg-opt">
+                      <input type="radio" name="seller_type" value="dealer" checked />
+                      <span>Đại lý</span>
+                    </label>
+                    <label class="seg-opt">
+                      <input type="radio" name="seller_type" value="private" />
+                      <span>Chính chủ</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2 class="form-section-title">Thông số kỹ thuật &amp; khu vực</h2>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label for="in-cylinders">Số xi-lanh</label>
+                  <select id="in-cylinders" name="cylinders_num">
+                    <option value="">Không khai báo</option>
+                    <option value="0">0 (Xe điện)</option>
+                    <option value="3">3 xi-lanh</option>
+                    <option value="4" selected>4 xi-lanh</option>
+                    <option value="5">5 xi-lanh</option>
+                    <option value="6">6 xi-lanh</option>
+                    <option value="8">8 xi-lanh</option>
+                    <option value="10">10 xi-lanh</option>
+                    <option value="12">12 xi-lanh</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="in-fuel">Nhiên liệu</label>
+                  <select id="in-fuel" name="fuel"></select>
+                </div>
+                <div class="field">
+                  <label for="in-transmission">Hộp số</label>
+                  <select id="in-transmission" name="transmission"></select>
+                </div>
+                <div class="field">
+                  <label for="in-drive">Hệ dẫn động</label>
+                  <select id="in-drive" name="drive"></select>
+                </div>
+                <div class="field">
+                  <label for="in-state">Bang (Mỹ)</label>
+                  <select id="in-state" name="state"></select>
+                </div>
+                <div class="field">
+                  <label for="in-region">Vùng rao tin</label>
+                  <select id="in-region" name="region" autocomplete="off"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="btn-predict" class="btn btn-primary btn-full" type="submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span>Tính giá dự báo</span>
+              </button>
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+            </div>
+          </form>
+        </aside>
+
+        <div class="output-stage">
+          <div class="surface valuation-panel" id="valuation-result-panel" aria-live="polite">
+            <div class="val-top">
+              <div class="val-primary">
+                <div class="val-caption">Giá rao ước lượng (Checkpoint Exp5 LightGBM Huber)</div>
+                <div class="val-price-row">
+                  <span id="out-price" class="val-price mono">...</span>
+                  <span class="val-currency">USD</span>
+                </div>
+                <div id="out-range" class="val-range">
+                  Khoảng tham khảo hiệu chỉnh theo phân khúc: <strong class="mono">Đang tính...</strong>
+                </div>
+              </div>
+
+              <div class="val-compare-strip">
+                <div class="vc-cell">
+                  <span class="vc-label">Đối chứng tuyến tính (Exp5 Ridge)</span>
+                  <span id="out-ridge" class="vc-val mono">...</span>
+                  <span id="out-ridge-diff" class="vc-sub mono">Đang đối chiếu</span>
+                </div>
+                <div class="vc-cell">
+                  <span class="vc-label">Trung vị thị trường cùng gốc dòng</span>
+                  <span id="out-peer-median" class="vc-val mono">...</span>
+                  <span id="out-peer-meta" class="vc-sub">Đang tra cứu ABT</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="actual-compare-banner" class="actual-banner" hidden>
+              <div class="actual-banner-grid">
+                <div>
+                  <span class="ab-label">Xe thật từ tập Test (chưa từng huấn luyện)</span>
+                  <strong id="ab-car-title" class="ab-title">Đang nạp mẫu</strong>
+                </div>
+                <div class="ab-nums">
+                  <div class="ab-stat">
+                    <span>Giá rao thực tế</span>
+                    <strong id="ab-actual" class="mono">...</strong>
+                  </div>
+                  <div class="ab-stat">
+                    <span>Chênh lệch dự báo</span>
+                    <strong id="ab-diff" class="mono">...</strong>
+                  </div>
+                  <div class="ab-stat">
+                    <span>Sai số % (APE)</span>
+                    <strong id="ab-ape" class="mono">...</strong>
+                  </div>
+                </div>
+              </div>
+              <p id="ab-trap-note" class="ab-trap-note" hidden></p>
+            </div>
+          </div>
+
+          <div class="surface chart-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Phân tích độ nhạy trực tiếp cho đúng chiếc xe này</h2>
+                <p class="section-sub">Đường cong dự báo tính thực tế bởi Exp5 LightGBM khi chỉ thay đổi tuổi xe hoặc số dặm (giữ cố định mọi thông số khác).</p>
+              </div>
+              <div class="segmented segmented-sm" role="group" aria-label="Chế độ đường cong độ nhạy">
+                <button type="button" class="seg-btn is-active" data-sens="age">Theo tuổi (1–35 năm)</button>
+                <button type="button" class="seg-btn" data-sens="odometer">Theo số dặm (10k–260k)</button>
+              </div>
+            </div>
+            <div id="chart-sensitivity" class="chart-box chart-md" role="img" aria-label="Biểu đồ đường cong độ nhạy định giá"></div>
+          </div>
+
+          <div class="surface anatomy-panel">
+            <div class="panel-head-row">
+              <div>
+                <h2 class="section-heading">Cách mô hình Exp5 giải mã chiếc xe này</h2>
+                <p class="section-sub">Truy vết trực tiếp đầu ra của bộ mã hóa phân cấp phần dư 5 tầng và hiệu chỉnh Binned Duan Smearing.</p>
+              </div>
+              <span id="out-tier-badge" class="tier-badge mono">Tầng tra cứu</span>
+            </div>
+
+            <div class="anatomy-table-wrap">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Thành phần</th>
+                    <th>Giá trị mô hình trích xuất</th>
+                    <th>Ý nghĩa khi định giá</th>
+                  </tr>
+                </thead>
+                <tbody id="anatomy-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>DS111 · Nhóm 29 (Trần Đăng Khắc Triệu · Nguyễn Châu Anh Tuấn · Nguyễn Võ An Vi)</span>
+      <span class="mono">ABT V1.0 · Workbook 12 sheet · Checkpoint đã chấm lại trên Test n=28.999</span>
+    </div>
+  </footer>
+</body>
+</html>

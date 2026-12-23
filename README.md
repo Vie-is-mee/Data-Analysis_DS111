@@ -81,3 +81,9 @@ py -3.11 -m venv .venv
 Dữ liệu gồm các tin rao trong khoảng 5 tuần. Các hệ số theo tuổi và số dặm mô tả liên hệ cắt ngang trong mẫu và theo đặc tả mô hình. Nhóm cần dữ liệu theo dõi cùng xe qua thời gian để đánh giá diễn biến giá của từng xe và thiết kế nghiên cứu phù hợp để kết luận nhân quả.
 
 Trong lần chạy chốt V1.0, mô hình được lựa chọn theo CV RMSE USD trên train. Toàn bộ `28.999` ID test V1.0 đã xuất hiện trong test v0.9, và kết quả test đã được tham khảo ở phiên bản trước. EDA cũng sử dụng toàn ABT. Vì vậy, kết quả test cần được đọc cùng lịch sử phát triển này. Khả năng khái quát cần được kiểm chứng tiếp trên dữ liệu mới độc lập theo thời gian hoặc nguồn.
+
+## 7. Website Demo & Ứng dụng Định giá Trực tiếp (`demo_web/`)
+
+- **Website Demo 7 chặng thuyết trình** (`demo_web/server.py` + `demo_web/static/`): chạy trên cổng `8050`, tích hợp biểu đồ tương tác ECharts từ `demo_web/artifacts/analytics_data.json` và API `/api/predict` định giá trực tiếp từ checkpoint `Exp5_LightGBM_Huber_Reg` (kèm đối chứng `Exp5_Ridge_WearAdjHier`).
+- **Ứng dụng Streamlit Checkpoint** (`demo_web/streamlit_app.py`): chạy trên cổng `8501`, nạp nguyên vẹn pipeline đã huấn luyện (Imputer → WearAdjHier 5 tầng → ColumnTransformer → LightGBM Huber → Binned Duan) không huấn luyện lại và đối chiếu trực tiếp với tập Test `n = 28.999`.
+- **Chi tiết khởi chạy & tái tạo checkpoint:** xem [demo_web/README.md](demo_web/README.md).

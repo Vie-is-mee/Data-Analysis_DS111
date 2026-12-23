@@ -47,3 +47,7 @@ Thumbs.db
 /workbook/*.xlsx
 /workbook/*.xlsm
 /dashboard/*.pbix
+
+# Demo web binary artifacts (rebuilt locally via demo_web/build_demo_artifacts.py)
+/demo_web/artifacts/*.parquet
+/demo_web/DS111_Demo_DuPhong.html
