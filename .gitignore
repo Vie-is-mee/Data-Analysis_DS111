@@ -50,4 +50,7 @@ Thumbs.db
 
 # Demo web binary artifacts (rebuilt locally via demo_web/build_demo_artifacts.py)
 /demo_web/artifacts/*.parquet
+/demo_web/lib/
 /demo_web/DS111_Demo_DuPhong.html
+/deploy/vercel/public/
+/deploy/vercel/_runtime/

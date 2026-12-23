@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "python3 build_vercel.py",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "_runtime/**",
+      "excludeFiles": "public/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/bootstrap",
+      "destination": "/data/bootstrap.json"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/data/health.json"
+    },
+    {
+      "source": "/api/predict",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/api/random-test",
+      "destination": "/api/index"
+    }
+  ]
+}
